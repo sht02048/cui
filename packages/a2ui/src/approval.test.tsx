@@ -17,7 +17,7 @@ import { createCatalog } from "./index.js";
 
 const CATALOG_ID = "https://example.com/catalogs/chat/v1.json";
 const APPROVAL_DESCRIPTION =
-  "Asks the user to approve or decline one action before the agent takes it. Emits `approve` or `decline`.";
+  "Asks the user to approve or decline one action before the agent takes it. When to use: The agent is about to take an action that needs the user's consent. When not to use: For a question with more than two answers, use a choice question instead. Emits `approve` or `decline`.";
 const surfaceId = "chat";
 const cui = createCatalog([approval], { catalogId: CATALOG_ID });
 
@@ -165,6 +165,16 @@ describe("the catalog document after a render", () => {
   });
 });
 
+describe("the example message in the instructions", () => {
+  it("shows a pending approval", () => {
+    const [, json = ""] = /```json\n(.+?)\n```/s.exec(cui.catalog.instructions ?? "") ?? [];
+    openSurface(z.array(z.custom<ProcessableMessage>()).parse(JSON.parse(json)));
+
+    expect(screen.getByRole("heading").textContent).toBe("Deploy to production?");
+    expect(screen.getByRole("button", { name: "Deploy" }).matches(":disabled")).toBe(false);
+  });
+});
+
 describe("a component with a strict props schema", () => {
   it("renders a bound prop", () => {
     const notice = implementBlock(
@@ -199,6 +209,7 @@ describe("a component with a strict props schema", () => {
 describe("an app that also uses the Basic catalog", () => {
   const appCatalog = basicCatalog.derive({
     catalogId: "https://example.com/catalogs/app/v1.json",
+    instructions: cui.catalog.instructions ?? "",
     components: [...basicCatalog.components.keys(), ...cui.components],
   });
 
@@ -254,6 +265,7 @@ describe("an app that also uses the Basic catalog", () => {
 
   it("keeps both definitions in the document for the agent", () => {
     expect(appCatalog.toJson()).toMatchObject({
+      instructions: cui.catalog.instructions,
       components: {
         Button: { type: "object" },
         Approval: {
