@@ -4,7 +4,7 @@ CUI is a library of AI chat blocks that work in both A2UI and json-render. Struc
 
 ## Where code goes
 
-- A block's code goes in its block source, `registry/<block>/`. Apps copy these files, later with a CLI that does not exist yet, and edit them, so keep them easy to read and free of helpers that only this repository has.
+- A block's code goes in its block source, `registry/<block>/`. Apps copy these files with `@cuikit/cli` and edit them, so keep them easy to read and free of helpers that only this repository has.
 - `@cuikit/core` is the runtime. It holds only what every block shares, and no blocks.
 - What depends on A2UI or json-render goes in that adapter. Blocks and the runtime do not import either one.
 - Do not depend on a headless UI library, shadcn, or Tailwind.

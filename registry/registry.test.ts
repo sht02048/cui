@@ -1,6 +1,8 @@
 import { type BlockDefinition, defineBlock } from "@cuikit/core";
 import { describe, expect, it, vi } from "vitest";
 
+import blockList from "./registry.json" with { type: "json" };
+
 const rejectReact = vi.hoisted(() => () => {
   throw new Error("A block schema file must not import React.");
 });
@@ -22,6 +24,14 @@ it("finds the approval block", () => {
 it.each(["theme", "a2ui-bridge"])("has the optional CSS file %s", (name) => {
   expect(files).toContainEqual([name, `${name}.css`]);
   expect(blocks).not.toContain(name);
+});
+
+it("lists every folder and file in registry.json for the CLI", () => {
+  const listed = Object.entries(blockList).flatMap(([folder, names]) =>
+    names.map((name) => `${folder}/${name}`),
+  );
+
+  expect(listed.toSorted()).toEqual(files.map((path) => path.join("/")).toSorted());
 });
 
 describe.each(blocks)("the %s block", (block) => {

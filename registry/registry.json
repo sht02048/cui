@@ -1,0 +1,5 @@
+{
+  "approval": ["approval.schema.ts", "approval.tsx", "approval.css"],
+  "theme": ["theme.css"],
+  "a2ui-bridge": ["a2ui-bridge.css"]
+}
