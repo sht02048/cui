@@ -10,7 +10,7 @@ import {
   copyLoadedDefinition,
   type SurfaceModel,
 } from "@a2ui/web_core";
-import { type Block, type BlockIssue, readBlock } from "@cuikit/core";
+import { type Block, type BlockIssue, type BlockReading, readBlock } from "@cuikit/core";
 import { BlockView } from "@cuikit/core/react";
 
 import type { BlockErrorCode, BlockReporter } from "./block-reporter.js";
@@ -50,7 +50,7 @@ function SurfaceBlock({ block, values, context, surface, reporter }: SurfaceBloc
       reading={
         rejection === undefined
           ? readBlock(block, keepArrivedValues(block, values), { streaming })
-          : { state: "invalid", props: undefined, issues: rejection }
+          : readRejected(rejection, streaming)
       }
       resetKey={values}
       emit={(name) => {
@@ -65,6 +65,15 @@ function SurfaceBlock({ block, values, context, surface, reporter }: SurfaceBloc
       onThrow={(issues) => report("RENDER_FAILED", issues)}
     />
   );
+}
+
+function readRejected(
+  issues: readonly BlockIssue[],
+  streaming: boolean,
+): BlockReading<Record<string, unknown>> {
+  return streaming
+    ? { state: "streaming", props: undefined }
+    : { state: "invalid", props: undefined, issues };
 }
 
 export function implementComponent(

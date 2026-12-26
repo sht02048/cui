@@ -110,9 +110,9 @@ A block whose bound title has no value yet shows its placeholder. A2UI has no me
 A2UI rejects a whole `updateComponents` message when one block in it is wrong, including the valid blocks in that message. CUI does not change that. Two things limit the damage:
 
 - Use `processMessagesWithErrors`. It handles each message on its own and returns the errors. `processMessages` throws at the first wrong message and drops the ones after it.
-- Call `connect(processor)` before the first message. It passes the rejected block to `onError` and shows the `invalid` line in its place when the block is the root or a component on the surface already refers to it. A valid block with the same id replaces the line. A block that was already on the surface stays as it was.
+- Call `connect(processor)` before the first message. It passes the rejected block to `onError` at once. In the place of the block it shows the placeholder while the surface streams, then the `invalid` line, when the block is the root or a component on the surface already refers to it. A valid block with the same id replaces it. A block that was already on the surface stays as it was.
 
-Errors that a block finds itself, such as a title that never arrived, also go to `surface.onError`, where A2UI reports rejected messages. Their code is `VALIDATION_FAILED`, or `RENDER_FAILED` when the component threw. A block that throws does not affect the rest of the surface.
+Errors that a block finds itself, such as a title that never arrived, also go to `surface.onError`, where A2UI reports rejected messages. Their code is `VALIDATION_FAILED`, or `RENDER_FAILED` when the component threw. The `errorHandler` option of `MessageProcessor` receives only rejected messages. A block that throws does not affect the rest of the surface.
 
 To use the blocks together with the A2UI Basic catalog, derive one catalog from both:
 

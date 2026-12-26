@@ -83,7 +83,8 @@ export function connectRejections<T extends ReactCatalogComponent>(
     if (name === undefined || id === undefined) {
       return;
     }
-    const surface = processor.getSurface(payload.surfaceId ?? "");
+    const surfaceId = payload.surfaceId ?? "";
+    const surface = processor.getSurface(surfaceId);
     const catalog = surface === undefined ? undefined : findCatalog(surface, name);
     if (!isBlock(name, catalog?.components.get(name))) {
       return;
@@ -92,6 +93,6 @@ export function connectRejections<T extends ReactCatalogComponent>(
     if (surface !== undefined && catalog !== undefined) {
       addStandIn(surface, catalog, { name, id, issues });
     }
-    reportRejected(surface ?? processor, { block: name, id, issues });
+    reportRejected(surface ?? processor, { block: name, id, issues }, surfaceId);
   });
 }

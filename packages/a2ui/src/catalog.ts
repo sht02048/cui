@@ -37,8 +37,8 @@ export interface CuiCatalog {
   components: readonly ReactComponentImplementation[];
   /**
    * Listens for messages that `processor` rejects because of a CUI block, passes them to
-   * `onError`, and shows the `invalid` state of the block in its place. Call it before the
-   * processor receives messages.
+   * `onError` at once, and shows the block in its place: a placeholder while the surface streams,
+   * then the `invalid` state. Call it before the processor receives messages.
    *
    * A2UI still rejects the whole message. A block that is already on the surface keeps its last
    * valid props.

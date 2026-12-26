@@ -4,7 +4,7 @@ import { type BlockError, type BlockErrorListener, createErrorReporter } from "@
 export type BlockErrorCode = "VALIDATION_FAILED" | "RENDER_FAILED";
 
 export interface BlockReporter {
-  reportRejected(this: void, owner: object, error: BlockError): void;
+  reportRejected(this: void, owner: object, error: BlockError, surfaceId: string): void;
   reportShown(
     this: void,
     surface: SurfaceModel,
@@ -17,8 +17,8 @@ export interface BlockReporter {
 export function createBlockReporter(onError: BlockErrorListener | undefined): BlockReporter {
   const report = createErrorReporter(onError);
   return {
-    reportRejected(owner, error) {
-      report(owner, error);
+    reportRejected(owner, error, surfaceId) {
+      report(owner, error, surfaceId);
     },
     reportShown(surface, code, error, dataPath) {
       if (!report(surface, error, dataPath)) {

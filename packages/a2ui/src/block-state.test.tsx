@@ -102,6 +102,7 @@ function openSurface() {
     </StrictMode>,
   );
   return {
+    catalogId: catalog.id,
     onError,
     onSurfaceError,
     connection,
@@ -200,12 +201,17 @@ describe.each([
     issues: [{ path, message: anyText }],
   };
 
-  it("shows the notice and reports the error once", () => {
+  it("shows a placeholder, then the notice, and reports the error once", () => {
     const { onError, onSurfaceError, send, setSurfaceStreaming } = openSurface();
     const message = updateComponents(deploy(props));
 
     send(message);
     send(message);
+
+    expect(placeholder()?.getAttribute("aria-busy")).toBe("true");
+    expect(screen.queryByText(INVALID_NOTICE)).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+
     setSurfaceStreaming(false);
 
     expect(screen.getByText(INVALID_NOTICE)).toBeDefined();
@@ -215,8 +221,11 @@ describe.each([
   });
 
   it("shows the block once the agent sends it again without the mistake", () => {
-    const { send } = openSurface();
+    const { send, setSurfaceStreaming } = openSurface();
     send(updateComponents(deploy(props)));
+    setSurfaceStreaming(false);
+    expect(screen.getByText(INVALID_NOTICE)).toBeDefined();
+
     send(updateComponents(deploy()));
 
     expect(screen.queryByText(INVALID_NOTICE)).toBeNull();
@@ -233,9 +242,10 @@ describe.each([
   });
 
   it("shows the notice in a layout that already refers to the block", async () => {
-    const { send } = openSurface();
+    const { send, setSurfaceStreaming } = openSurface();
     send(updateComponents(column("deploy")));
     send(updateComponents({ ...deploy(props), id: "deploy" }));
+    setSurfaceStreaming(false);
 
     expect(await screen.findByText(INVALID_NOTICE)).toBeDefined();
   });
@@ -253,6 +263,20 @@ describe.each([
     send(updateComponents(deploy(props)));
 
     expect(onError).not.toHaveBeenCalled();
+  });
+});
+
+describe("surfaces that A2UI rejects together with their components", () => {
+  it("are each reported", () => {
+    const { catalogId, onError, send } = openSurface();
+    const createSurface = (id: string) =>
+      ({
+        version: "1.0",
+        createSurface: { surfaceId: id, catalogId, components: [deploy({ status: "huge" })] },
+      }) satisfies ProcessableMessage;
+    send(createSurface("first"), createSurface("second"), createSurface("second"));
+
+    expect(onError.mock.calls.map(([{ id }]) => id)).toEqual(["root", "root"]);
   });
 });
 

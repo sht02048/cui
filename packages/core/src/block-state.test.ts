@@ -78,4 +78,15 @@ describe("createErrorReporter", () => {
     ]).toEqual([true, false, true, true, true, true]);
     expect(onError).toHaveBeenCalledTimes(5);
   });
+
+  it("logs a listener that throws instead of passing the exception on", () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const report = createErrorReporter(() => {
+      throw new Error("The host broke");
+    });
+
+    expect(report({}, error)).toBe(true);
+    expect(log).toHaveBeenCalledTimes(1);
+    log.mockRestore();
+  });
 });

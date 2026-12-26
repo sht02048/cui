@@ -25,7 +25,8 @@ export type BlockErrorListener = (error: BlockError) => void;
  *
  * The returned function takes the object that owns the block, such as an A2UI surface, the error,
  * and, when several blocks of one owner share an id, a `place` that tells them apart. It returns
- * whether the error was new.
+ * whether the error was new. When the listener throws, that is logged and the block stays on the
+ * screen.
  */
 export function createErrorReporter(onError: BlockErrorListener | undefined) {
   const reportedByOwner = new WeakMap<object, Set<string>>();
@@ -37,7 +38,11 @@ export function createErrorReporter(onError: BlockErrorListener | undefined) {
       return false;
     }
     reported.add(key);
-    onError?.(error);
+    try {
+      onError?.(error);
+    } catch (failure) {
+      console.error(`onError threw for ${error.block}:`, failure);
+    }
     return true;
   };
 }
