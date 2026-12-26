@@ -1,7 +1,7 @@
 import { approval } from "@cuikit/core";
 import { defineCatalog, type Spec } from "@json-render/core";
 import { defineRegistry, JSONUIProvider, Renderer, schema } from "@json-render/react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
@@ -103,6 +103,34 @@ describe.each(["answered", "declined", "expired"])("an approval that is %s", (st
   });
 });
 
+describe("a spec that binds an event wrongly", () => {
+  const bind = (params: Record<string, unknown>) => ({ action: "cuiEvent", params });
+
+  it.each([
+    {
+      problem: "names the other event",
+      on: { decline: bind({ event: "approve", componentId: "a" }) },
+    },
+    {
+      problem: "names the other event in a list",
+      on: { decline: [bind({ event: "approve", componentId: "a" })] },
+    },
+    { problem: "has no params", on: { decline: { action: "cuiEvent" } } },
+    { problem: "has no binding", on: {} },
+  ])("sends nothing and logs an error when it $problem", async ({ on }) => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { onEvent } = renderSpec({
+      root: "a",
+      elements: { a: { type: "Approval", props: { title: "Go?", status: "pending" }, on } },
+    });
+
+    await userEvent.click(screen.getByRole("button", { name: "Decline" }));
+
+    expect(onEvent).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledWith(expect.stringContaining("on.decline"));
+  });
+});
+
 describe("a spec with an unknown status", () => {
   it("fails catalog validation", () => {
     const catalog = createCatalog(definitions);
@@ -173,5 +201,46 @@ describe("an app with its own catalog", () => {
 
     expect(screen.getByRole("article", { name: "Release" }).textContent).toContain("Ship it?");
     expect(onEvent.mock.calls).toEqual([[{ event: "approve", componentId: "deploy-approval" }]]);
+  });
+
+  it("tells repeated approvals apart by an id from each item", async () => {
+    const onEvent = vi.fn<(event: ComponentEvent) => void>();
+    const cui = createRegistry(definitions, { onEvent });
+    const registry = { ...app.registry, ...cui.registry };
+    const repeated: Spec = {
+      root: "card",
+      elements: {
+        card: {
+          type: "Card",
+          props: { label: "Queue" },
+          repeat: { statePath: "/items", key: "id" },
+          children: ["item"],
+        },
+        item: {
+          type: "Approval",
+          props: { title: { $item: "title" }, status: "pending" },
+          on: {
+            approve: {
+              action: "cuiEvent",
+              params: { event: "approve", componentId: { $template: "approval-${id}" } },
+            },
+          },
+        },
+      },
+    };
+    const items = [
+      { id: "1", title: "First" },
+      { id: "2", title: "Second" },
+    ];
+    render(
+      <JSONUIProvider registry={registry} handlers={cui.handlers} initialState={{ items }}>
+        <Renderer spec={repeated} registry={registry} />
+      </JSONUIProvider>,
+    );
+
+    const second = within(screen.getByRole("region", { name: "Second" }));
+    await userEvent.click(second.getByRole("button", { name: "Approve" }));
+
+    expect(onEvent.mock.calls).toEqual([[{ event: "approve", componentId: "approval-2" }]]);
   });
 });

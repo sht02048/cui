@@ -11,6 +11,7 @@ import {
   type ComponentEvent,
   componentEventSchema,
 } from "./component-event.js";
+import { withBindingCheck } from "./event-binding.js";
 
 /** Options for {@link createRegistry}. */
 export interface CreateRegistryOptions {
@@ -39,7 +40,12 @@ function toRegistryComponent(definition: ComponentDefinition) {
   };
 }
 
-/** Creates a json-render registry and its action handlers from CUI component definitions. */
+/**
+ * Creates a json-render registry and its action handlers from CUI component definitions.
+ *
+ * When the spec does not bind an event, or binds it with the name of another event, the component
+ * sends nothing and logs an error.
+ */
 export function createRegistry(
   definitions: readonly ComponentDefinition[],
   { onEvent }: CreateRegistryOptions,
@@ -55,7 +61,9 @@ export function createRegistry(
     },
   });
   return {
-    registry,
+    registry: Object.fromEntries(
+      Object.entries(registry).map(([name, Component]) => [name, withBindingCheck(Component)]),
+    ),
     handlers: handlers(
       () => undefined,
       () => ({}),

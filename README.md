@@ -27,7 +27,7 @@ const { registry, handlers } = createRegistry([approval], {
 </JSONUIProvider>;
 ```
 
-json-render does not tell a component its own key, so the spec binds each event to the `cuiEvent` action and passes the event name and the component id as params. `catalog.prompt()` tells the agent to do this.
+json-render does not tell a component its own key, so the spec binds each event to the `cuiEvent` action and passes the event name and the component id as params. `catalog.prompt()` tells the agent to do this. If an event has no binding, or its binding names another event, the component sends nothing and logs an error. Inside `repeat`, every item has the same key, so give each one its own id, for example `{ "$template": "approval-${id}" }`.
 
 ```json
 {
@@ -62,6 +62,8 @@ const merged = defineCatalog(schema, {
 const mergedRegistry = { ...appRegistry, ...registry };
 const mergedHandlers = { ...appHandlers, ...handlers };
 ```
+
+In json-render 0.24, `catalog.validate()` rejects bindings such as `{ "$state": "/title" }` when the catalog has only one component. Rendering is not affected, and a catalog with two or more components accepts them.
 
 ## Status
 
