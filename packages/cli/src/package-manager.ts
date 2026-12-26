@@ -26,8 +26,17 @@ export function detectPackageManager(directory: string): PackageManager | undefi
     return found[1];
   }
   const parent = dirname(directory);
-  const isTop = parent === directory || existsSync(join(directory, ".git"));
+  const isTop =
+    parent === directory || [".git", "yarn.lock"].some((name) => existsSync(join(directory, name)));
   return isTop ? undefined : detectPackageManager(parent);
+}
+
+export function isInstalled(name: string, directory: string): boolean {
+  const parent = dirname(directory);
+  return (
+    existsSync(join(directory, "node_modules", name)) ||
+    (parent !== directory && isInstalled(name, parent))
+  );
 }
 
 export function installPackages(packageManager: PackageManager, directory: string): void {

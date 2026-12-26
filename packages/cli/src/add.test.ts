@@ -171,10 +171,17 @@ describe("cuikit add approval", () => {
     expect(report.warnings.join()).toContain("@cuikit/core at workspace:*");
   });
 
-  it("warns when zod is missing", () => {
-    createApp({ "@a2ui/react": "^0.17.3" });
+  it.each([
+    { zod: {}, warns: true },
+    { zod: { zod: "^3.25.0" }, warns: true },
+    { zod: { zod: "3" }, warns: true },
+    { zod: { zod: "^4.0.0" }, warns: false },
+    { zod: { zod: "^3.25.0 || ^4.0.0" }, warns: false },
+    { zod: { zod: "catalog:" }, warns: false },
+  ])("with $zod in package.json, warns about zod: $warns", ({ zod, warns }) => {
+    createApp({ "@a2ui/react": "^0.17.3", ...zod });
 
-    expect(add("approval").report.warnings.join()).toContain("zod");
+    expect(add("approval").report.warnings.join().includes("zod 4")).toBe(warns);
   });
 });
 
@@ -227,6 +234,17 @@ describe("cuikit add for a block that is already there", () => {
 
     expect(report.copiedFiles).toEqual([FILE]);
     expect(read(FILE)).toBe("export {};\n");
+  });
+
+  it("copies nothing when a target cannot be read", () => {
+    rmSync(join(app, "blocks"), { recursive: true });
+    mkdirSync(join(app, FILE), { recursive: true });
+
+    const { status, report } = add("approval");
+
+    expect(status).toBe(1);
+    expect(report.errors.join()).toContain(FILE);
+    expect(readdirSync(join(app, "blocks/approval"))).toEqual(["approval.tsx"]);
   });
 
   it("does not overwrite a file that cuikit did not copy", () => {
@@ -328,10 +346,13 @@ describe("the package manager", () => {
 });
 
 describe("the installation", () => {
-  function addWithFakePnpm(exitCode: number) {
+  beforeEach(() => {
     createApp({ "@a2ui/react": "^0.17.3", zod: "^4.0.0" });
+  });
+
+  function addWithFakePnpm(exitCode: number) {
     const bin = join(app, "bin");
-    mkdirSync(bin);
+    mkdirSync(bin, { recursive: true });
     const script = `#!/bin/sh\necho "$@" > installed\necho noise\nexit ${exitCode}\n`;
     writeFileSync(join(bin, "pnpm"), script, { mode: 0o755 });
     const { status, stdout } = spawnSync(
@@ -353,6 +374,24 @@ describe("the installation", () => {
     expect(read("installed")).toContain("install");
     expect(report.addedPackages).toHaveLength(2);
     expect(report.copiedFiles).toHaveLength(3);
+  });
+
+  it("runs for packages that are in package.json but not in node_modules", () => {
+    add("approval");
+    expect(existsSync(join(app, "installed"))).toBe(false);
+
+    expect(addWithFakePnpm(0).report.addedPackages).toEqual([]);
+    expect(read("installed")).toContain("install");
+  });
+
+  it("does not run when the packages are installed", () => {
+    add("approval");
+    for (const name of ["core", "a2ui"]) {
+      mkdirSync(join(app, "node_modules/@cuikit", name), { recursive: true });
+    }
+
+    expect(addWithFakePnpm(1).status).toBe(0);
+    expect(existsSync(join(app, "installed"))).toBe(false);
   });
 
   it("restores package.json and copies nothing when the package manager fails", () => {

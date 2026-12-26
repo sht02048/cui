@@ -28,7 +28,7 @@ It does the following:
 2. Installs `@cuikit/core` and the matching adapter with pnpm, npm, or bun, whichever your lockfile belongs to. Without such a lockfile it only writes them to `package.json`.
 3. Copies the block files. The first time, it asks for the folder and saves it in `cuikit.json`. The default is `src/blocks` if your app has a `src` folder, and `blocks` otherwise.
 
-Blocks import zod 4. If your app does not have it, the CLI tells you to add it.
+Blocks import zod 4. If `package.json` does not have it, or has an older version, the CLI tells you.
 
 | Name          | What you get                                                                  |
 | ------------- | ----------------------------------------------------------------------------- |
@@ -47,7 +47,7 @@ You can add several at once, for example `add approval theme`.
 | `--css <variant>`   | `plain` or `layer`, which puts the block CSS in `@layer cui`. Default `plain`; `cuikit.json` remembers it |
 | `--skip-install`    | Writes the packages to `package.json` but does not install them                                           |
 
-To update a block, run `add` again with a newer version of the CLI. `cuikit.json` has a hash of each copied file, so the CLI can tell which files you changed. It keeps those, warns you, and updates the rest. `--yes` does not change that; only `--force` replaces them. Commit `cuikit.json`.
+To update a block, run `add` again with a newer version of the CLI. `cuikit.json` has a hash of each copied file, so the CLI can tell which files you changed. It keeps those, warns you, and updates the rest. `--yes` does not change that; only `--force` replaces them. The CLI does not change the version of a CUI package that `package.json` already has. If that version differs from its own, it warns you, and you raise it yourself. Commit `cuikit.json`.
 
 A coding agent can run `npx @cuikit/cli add approval --yes --json` and read the result:
 

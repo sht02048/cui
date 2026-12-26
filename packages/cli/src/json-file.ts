@@ -28,6 +28,6 @@ export function readOptionalText(path: string): string | undefined {
     if (error instanceof Error && "code" in error && error.code === "ENOENT") {
       return undefined;
     }
-    throw error;
+    throw new CliError(`Could not read ${path}: ${toMessage(error)}`);
   }
 }

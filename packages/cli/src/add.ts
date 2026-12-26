@@ -8,7 +8,7 @@ import { CliError } from "./cli-error.ts";
 import { CONFIG_FILE, type Config, readConfig, writeConfig } from "./config.ts";
 import { copyFiles } from "./copy-files.ts";
 import { type PackageJson, readPackageJson, writeDependencies } from "./package-json.ts";
-import { detectPackageManager, installPackages } from "./package-manager.ts";
+import { detectPackageManager, installPackages, isInstalled } from "./package-manager.ts";
 import { ADAPTERS, detectRenderers, type Renderer, rendererSchema } from "./renderer.ts";
 import type { Report } from "./report.ts";
 
@@ -72,31 +72,43 @@ function addPackages(packageJson: PackageJson, renderers: Renderer[], context: A
       );
     }
   }
-  if (!packageJson.packages.has("zod")) {
+  const zod = packageJson.packages.get("zod");
+  if (zod === undefined) {
     report.warnings.push("Blocks import zod 4, which is not in package.json. Add zod@^4.");
+  } else if (isBeforeZod4(zod)) {
+    report.warnings.push(
+      `Blocks import zod 4, but package.json has zod at ${zod}. Change it to ^4.0.0.`,
+    );
   }
   const added = needed
     .filter((name) => !packageJson.packages.has(name))
     .map((name) => ({ name, version }));
-  if (added.length === 0) {
-    return;
+  if (added.length > 0) {
+    writeDependencies(packageJson, added);
   }
-  writeDependencies(packageJson, added);
-  if (!options["skip-install"]) {
-    if (report.packageManager === null) {
-      report.warnings.push(
-        "Found no lockfile of pnpm, npm, or bun, so the packages are only in package.json. Install them with your package manager.",
-      );
-    } else {
-      try {
-        installPackages(report.packageManager, directory);
-      } catch (error) {
-        writeFileSync(packageJson.path, packageJson.text);
-        throw error;
-      }
-    }
+  if (!options["skip-install"] && !needed.every((name) => isInstalled(name, directory))) {
+    install(packageJson, context);
   }
   report.addedPackages = added;
+}
+
+function isBeforeZod4(range: string): boolean {
+  return range.split("||").every((part) => /^\s*[~^=v]*\s*[0-3](\.|\s|$)/.test(part));
+}
+
+function install(packageJson: PackageJson, { directory, report }: AddContext): void {
+  if (report.packageManager === null) {
+    report.warnings.push(
+      "Found no lockfile of pnpm, npm, or bun, so the packages are only in package.json. Install them with your package manager.",
+    );
+    return;
+  }
+  try {
+    installPackages(report.packageManager, directory);
+  } catch (error) {
+    writeFileSync(packageJson.path, packageJson.text);
+    throw error;
+  }
 }
 
 export async function add(context: AddContext): Promise<void> {

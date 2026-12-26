@@ -22,10 +22,12 @@ export function copyFiles(
   force: boolean,
 ): CopyResult {
   const result: CopyResult = { copied: [], kept: [], hashes: { ...recorded } };
-  for (const { path, content } of files) {
+  const compared = files.map(({ path, content }) => {
     const file = resolve(target, path);
     const current = readOptionalText(file);
-    const currentHash = current === undefined ? undefined : hash(current);
+    return { path, content, file, currentHash: current === undefined ? undefined : hash(current) };
+  });
+  for (const { path, content, file, currentHash } of compared) {
     const sourceHash = hash(content);
     if (currentHash !== sourceHash) {
       if (currentHash !== undefined && currentHash !== recorded[path] && !force) {
