@@ -1,12 +1,25 @@
-import { type BlockDefinition, toBlockDescription, toPropsJsonSchema } from "@cuikit/core";
+import { type BlockDefinition, toBlockDescription } from "@cuikit/core";
+import { z } from "zod";
 
-function describeProps(definition: BlockDefinition): string[] {
-  const { properties = {} } = toPropsJsonSchema(definition);
-  const descriptions = Object.entries(properties).flatMap(([name, schema]) =>
-    typeof schema === "boolean" || schema.description === undefined
-      ? []
-      : [`\`${name}\`: ${schema.description}`],
-  );
+function findDescription(schema: unknown): string | undefined {
+  if (!(schema instanceof z.ZodType)) {
+    return undefined;
+  }
+  if (schema.description !== undefined) {
+    return schema.description;
+  }
+  return schema instanceof z.ZodOptional ||
+    schema instanceof z.ZodNullable ||
+    schema instanceof z.ZodDefault
+    ? findDescription(schema.unwrap())
+    : undefined;
+}
+
+function describeProps({ props }: BlockDefinition): string[] {
+  const descriptions = Object.entries(props.shape).flatMap(([name, schema]) => {
+    const description = findDescription(schema);
+    return description === undefined ? [] : [`\`${name}\`: ${description}`];
+  });
   return descriptions.length === 0 ? [] : [`Props: ${descriptions.join(" ")}`];
 }
 

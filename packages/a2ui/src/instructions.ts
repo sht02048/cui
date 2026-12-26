@@ -16,6 +16,7 @@ export function toInstructions(definitions: readonly BlockDefinition[]): string 
     "## Rules",
     agentRules.map((rule) => `- ${rule}`).join("\n"),
     "## Examples",
+    "Each example updates a surface that `createSurface` has already opened.",
     ...definitions.map(toExample),
   ].join("\n\n");
 }

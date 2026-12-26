@@ -22,8 +22,8 @@ const toPlaceholderName = (_name: string, index: number) =>
  * the example of each block in its description.
  *
  * To use it with an app's own catalog, pass the `data.components` and `data.actions` of both
- * catalogs to `defineCatalog`. Put a component of the app that accepts children first, because
- * json-render uses the first one as the container in its examples.
+ * catalogs to `defineCatalog`. Put at least two components of the app first, starting with
+ * one that accepts children, because json-render builds its layout examples from the first two.
  *
  * In json-render 0.24, `validate` rejects bindings such as `{ "$state": "/title" }` when a catalog
  * has only one component. A catalog with two or more components accepts them.

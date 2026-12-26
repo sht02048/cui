@@ -6,6 +6,7 @@ import {
   type ProcessableMessage,
 } from "@a2ui/web_core";
 import { basicCatalog } from "@a2ui/web_core/catalogs/basic/v1";
+import { AgentToRendererMessageSchema } from "@a2ui/web_core/v1_0";
 import { defineBlock, implementBlock } from "@cuikit/core";
 import { approval } from "@cuikit/registry/approval";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
@@ -168,7 +169,8 @@ describe("the catalog document after a render", () => {
 describe("the example message in the instructions", () => {
   it("shows a pending approval", () => {
     const [, json = ""] = /```json\n(.+?)\n```/s.exec(cui.catalog.instructions ?? "") ?? [];
-    openSurface(z.array(z.custom<ProcessableMessage>()).parse(JSON.parse(json)));
+    const messages: unknown[] = z.array(z.unknown()).parse(JSON.parse(json));
+    openSurface(messages.map((message) => AgentToRendererMessageSchema.parse(message)));
 
     expect(screen.getByRole("heading").textContent).toBe("Deploy to production?");
     expect(screen.getByRole("button", { name: "Deploy" }).matches(":disabled")).toBe(false);

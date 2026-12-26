@@ -88,6 +88,26 @@ describe("the prompt for several blocks", () => {
   });
 });
 
+it("describes props that are wrapped, have a schema id, or have no JSON Schema type", () => {
+  const event = defineBlock({
+    ...notice,
+    name: "Event",
+    props: z.object({
+      place: z.string().describe("Where it is.").nullable().optional(),
+      seats: z.number().describe("How many people fit.").default(2),
+      tone: z.enum(["info", "error"]).meta({ id: "EventTone", description: "How serious it is." }),
+      start: z.coerce.date().describe("When it starts."),
+    }),
+    bindableProps: [],
+    requiredForRender: ["tone", "start"],
+    example: { tone: "info", start: "2030-01-01" },
+  });
+
+  expect(findLine(createCatalog([event]).prompt(), "- Event: ")).toContain(
+    "Props: `place`: Where it is. `seats`: How many people fit. `tone`: How serious it is. `start`: When it starts.",
+  );
+});
+
 it("gives an app's own catalog the example of the block", () => {
   const { data } = createCatalog([approvalDefinition]);
   const appCatalog = defineCatalog(schema, {

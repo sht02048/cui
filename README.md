@@ -180,7 +180,7 @@ const mergedRegistry = { ...appRegistry, ...registry };
 const mergedHandlers = { ...appHandlers, ...handlers };
 ```
 
-Put a component of your app that accepts children first. `merged.prompt()` uses the first component as the container in its examples, and CUI blocks take no children. Pass `customRules` to it as well.
+Put at least two components of your app before the CUI blocks, and one that accepts children first. `merged.prompt()` builds its layout examples from the first two components, with the first one as the container. CUI blocks take no children, and those examples leave out their event bindings. Pass `customRules` to it as well.
 
 In json-render 0.24, `catalog.validate()` rejects bindings such as `{ "$state": "/title" }` when the catalog has only one component. Rendering is not affected, and a catalog with two or more components accepts them.
 
