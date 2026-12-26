@@ -18,10 +18,9 @@ function hash(content: string): string {
 export function copyFiles(
   files: SourceFile[],
   target: string,
-  recorded: Record<string, string>,
   force: boolean,
-): CopyResult {
-  const result: CopyResult = { copied: [], kept: [], hashes: { ...recorded } };
+  result: CopyResult,
+): void {
   const compared = files.map(({ path, content }) => {
     const file = resolve(target, path);
     const current = readOptionalText(file);
@@ -30,7 +29,7 @@ export function copyFiles(
   for (const { path, content, file, currentHash } of compared) {
     const sourceHash = hash(content);
     if (currentHash !== sourceHash) {
-      if (currentHash !== undefined && currentHash !== recorded[path] && !force) {
+      if (currentHash !== undefined && currentHash !== result.hashes[path] && !force) {
         result.kept.push(path);
         continue;
       }
@@ -40,5 +39,4 @@ export function copyFiles(
     }
     result.hashes[path] = sourceHash;
   }
-  return result;
 }

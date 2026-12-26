@@ -6,7 +6,7 @@ import type { Ask } from "./ask.ts";
 import { loadItems, readFromFolder, readFromGitHub } from "./block-source.ts";
 import { CliError } from "./cli-error.ts";
 import { CONFIG_FILE, type Config, readConfig, writeConfig } from "./config.ts";
-import { copyFiles } from "./copy-files.ts";
+import { type CopyResult, copyFiles } from "./copy-files.ts";
 import { type PackageJson, readPackageJson, writeDependencies } from "./package-json.ts";
 import { detectPackageManager, installPackages, isInstalled } from "./package-manager.ts";
 import { ADAPTERS, detectRenderers, type Renderer, rendererSchema } from "./renderer.ts";
@@ -66,7 +66,7 @@ function addPackages(packageJson: PackageJson, renderers: Renderer[], context: A
   const needed = ["@cuikit/core", ...renderers.map((renderer) => ADAPTERS[renderer])];
   for (const name of needed) {
     const declared = packageJson.packages.get(name);
-    if (declared !== undefined && declared !== version) {
+    if (declared !== undefined && ![version, context.version].includes(declared)) {
       report.warnings.push(
         `package.json has ${name} at ${declared}, but these blocks are made for ${version}. Change it if a block does not work.`,
       );
@@ -86,7 +86,8 @@ function addPackages(packageJson: PackageJson, renderers: Renderer[], context: A
   if (added.length > 0) {
     writeDependencies(packageJson, added);
   }
-  if (!options["skip-install"] && !needed.every((name) => isInstalled(name, directory))) {
+  const mustInstall = added.length > 0 || !needed.every((name) => isInstalled(name, directory));
+  if (mustInstall && !options["skip-install"]) {
     install(packageJson, context);
   }
   report.addedPackages = added;
@@ -130,17 +131,20 @@ export async function add(context: AddContext): Promise<void> {
     addPackages(packageJson, renderers, context);
   }
 
-  const { copied, kept, hashes } = copyFiles(
-    items.flatMap(({ files }) => files),
-    resolve(directory, config.path),
-    config.files,
-    options.force,
-  );
-  writeConfig(directory, { ...config, files: hashes });
-
   const inProject = (path: string) => posix.join(config.path, path);
-  report.copiedFiles = copied.map(inProject);
-  report.keptFiles = kept.map(inProject);
+  const result: CopyResult = { copied: [], kept: [], hashes: { ...config.files } };
+  try {
+    copyFiles(
+      items.flatMap(({ files }) => files),
+      resolve(directory, config.path),
+      options.force,
+      result,
+    );
+  } finally {
+    report.copiedFiles = result.copied.map(inProject);
+    report.keptFiles = result.kept.map(inProject);
+    writeConfig(directory, { ...config, files: result.hashes });
+  }
   for (const file of report.keptFiles) {
     report.warnings.push(
       `${file} has changes that cuikit did not make, so it was not overwritten. Pass --force to replace it.`,

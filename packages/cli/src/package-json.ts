@@ -9,6 +9,7 @@ const dependenciesSchema = z.record(z.string(), z.string()).default({});
 const packageJsonSchema = z.object({
   dependencies: dependenciesSchema,
   devDependencies: dependenciesSchema,
+  peerDependencies: dependenciesSchema,
 });
 const contentSchema = z.record(z.string(), z.unknown());
 
@@ -29,11 +30,15 @@ export function readPackageJson(directory: string): PackageJson {
   if (text === undefined) {
     throw new CliError("There is no package.json here. Run cuikit in the folder of your app.");
   }
-  const { dependencies, devDependencies } = parseJson(packageJsonSchema, text, "package.json");
+  const { dependencies, devDependencies, peerDependencies } = parseJson(
+    packageJsonSchema,
+    text,
+    "package.json",
+  );
   return {
     path,
     text,
-    packages: new Map(Object.entries({ ...devDependencies, ...dependencies })),
+    packages: new Map(Object.entries({ ...peerDependencies, ...devDependencies, ...dependencies })),
   };
 }
 

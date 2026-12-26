@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { spawnSync } from "node:child_process";
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -152,6 +153,24 @@ describe("cuikit add approval", () => {
     expect(readdirSync(app)).toEqual(before);
   });
 
+  it("finds a renderer in peerDependencies", () => {
+    createApp({});
+    const packageJson = { peerDependencies: { "@json-render/react": "^0.24.0" } };
+    writeFileSync(join(app, "package.json"), JSON.stringify(packageJson));
+
+    expect(add("approval").report.addedPackages.map(({ name }) => name)).toContain(
+      "@cuikit/json-render",
+    );
+  });
+
+  it("does not warn about a package that is pinned to the version of the CLI", () => {
+    createApp({ "@a2ui/react": "^0.17.3", zod: "^4.0.0" });
+    const version = run("--version").stdout.trim();
+    createApp({ "@a2ui/react": "^0.17.3", zod: "^4.0.0", "@cuikit/core": version });
+
+    expect(add("approval").report.warnings).toEqual([]);
+  });
+
   it("takes the renderer from --renderer", () => {
     createApp({ react: "^19.0.0" });
 
@@ -234,6 +253,31 @@ describe("cuikit add for a block that is already there", () => {
 
     expect(report.copiedFiles).toEqual([FILE]);
     expect(read(FILE)).toBe("export {};\n");
+  });
+
+  it("records the files that it copied before a write failed", () => {
+    const registry = join(app, "registry");
+    mkdirSync(join(registry, "approval"), { recursive: true });
+    const names = ["approval.tsx", "approval.css"];
+    writeFileSync(join(registry, "registry.json"), JSON.stringify({ approval: names }));
+    const release = (text: string) => {
+      for (const name of names) {
+        writeFileSync(join(registry, "approval", name), text);
+      }
+    };
+    const css = join(app, "blocks/approval/approval.css");
+    chmodSync(css, 0o444);
+    release("/* 1 */\n");
+
+    const failed = addWith(registry, "approval");
+    chmodSync(css, 0o644);
+    release("/* 2 */\n");
+    const retried = addWith(registry, "approval");
+
+    expect(failed.status).toBe(1);
+    expect(failed.report.copiedFiles).toEqual([FILE]);
+    expect(retried.report).toMatchObject({ keptFiles: [], warnings: [] });
+    expect(read(FILE)).toBe("/* 2 */\n");
   });
 
   it("copies nothing when a target cannot be read", () => {
@@ -381,6 +425,15 @@ describe("the installation", () => {
     expect(existsSync(join(app, "installed"))).toBe(false);
 
     expect(addWithFakePnpm(0).report.addedPackages).toEqual([]);
+    expect(read("installed")).toContain("install");
+  });
+
+  it("runs for added packages although a folder with that name is in node_modules", () => {
+    for (const name of ["core", "a2ui"]) {
+      mkdirSync(join(app, "node_modules/@cuikit", name), { recursive: true });
+    }
+
+    expect(addWithFakePnpm(0).report.addedPackages).toHaveLength(2);
     expect(read("installed")).toContain("install");
   });
 
