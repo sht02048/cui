@@ -118,10 +118,11 @@ describe("a title and a description bound to the data model", () => {
     expect(screen.queryByText("It is already merged.")).toBeNull();
   });
 
-  it("show nothing until the title arrives", () => {
+  it("show a placeholder without buttons until the title arrives", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const { processor } = openSurface([bound]);
 
+    expect(screen.getByLabelText("Loading").getAttribute("aria-busy")).toBe("true");
     expect(screen.queryByRole("button")).toBeNull();
     expect(warn).not.toHaveBeenCalled();
 
@@ -194,7 +195,7 @@ describe("a component with a strict props schema", () => {
         requiredForRender: ["title"],
         example: { title: "Saved" },
       }),
-      ({ props }) => <p role="status">{props.title}</p>,
+      ({ props }) => <p role="status">{props?.title}</p>,
     );
     openSurface(
       [

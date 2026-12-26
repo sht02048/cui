@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import type { z } from "zod";
 
+import type { BlockState } from "./block-state.js";
+
 /** Tells an agent when to use a block. Every field is required and must not be blank. */
 export interface BlockGuide {
   /** What the block does, as one sentence. */
@@ -31,19 +33,45 @@ export interface BlockDefinition<
   events: readonly Event[];
   /** Props that an agent can bind to the data model in place of a literal value. */
   bindableProps: readonly (keyof z.output<Props> & string)[];
-  /** Props that must have a value before the block can show its content. */
+  /**
+   * Props that must have a value before the block can show its content. Until then the block is
+   * `streaming`.
+   */
   requiredForRender: readonly (keyof z.output<Props> & string)[];
   /** One set of props that is valid for `props`, written as an agent would send it. */
   example: z.input<Props>;
 }
 
-/** What the React component of a block receives. It does not know which renderer it runs in. */
-export interface BlockInput<Props, Event extends string = string> {
-  /** Props with every binding resolved and every default filled in. */
-  props: Props;
+interface BlockEmitter<Event extends string> {
   /** Sends one of the events in the block's definition to the host. */
   emit(this: void, event: Event): void;
 }
+
+interface ReadyBlockInput<Props, Event extends string> extends BlockEmitter<Event> {
+  /** The props are complete and valid. */
+  state: "ready";
+  /** Props with every binding resolved and every default filled in. */
+  props: Props;
+}
+
+interface UnreadyBlockInput<
+  State extends BlockState,
+  Event extends string,
+> extends BlockEmitter<Event> {
+  /** `streaming`: show a placeholder. `invalid`: say that the block cannot be shown. */
+  state: State;
+  /** There are no props until the block is `ready`. */
+  props: undefined;
+}
+
+/**
+ * What the React component of a block receives. It does not know which renderer it runs in. Check
+ * `state` first: `props` has a value only when the state is `ready`.
+ */
+export type BlockInput<Props, Event extends string = string> =
+  | ReadyBlockInput<Props, Event>
+  | UnreadyBlockInput<"streaming", Event>
+  | UnreadyBlockInput<"invalid", Event>;
 
 /** A block definition together with its React component. The adapters take a list of blocks. */
 export interface Block<

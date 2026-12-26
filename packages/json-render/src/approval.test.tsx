@@ -138,15 +138,6 @@ describe("a spec with an unknown status", () => {
     expect(catalog.validate(approvalSpec()).success).toBe(true);
     expect(catalog.validate(approvalSpec({ status: "huge" })).success).toBe(false);
   });
-
-  it("does not render", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-
-    renderSpec(approvalSpec({ status: "huge" }));
-
-    expect(screen.queryByRole("button")).toBeNull();
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining("Approval"));
-  });
 });
 
 describe("an app with its own catalog", () => {

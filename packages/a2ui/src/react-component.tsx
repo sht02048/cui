@@ -2,41 +2,98 @@ import {
   createComponentImplementation,
   type ReactA2uiComponentProps,
   type ReactComponentImplementation,
+  useSignalValue,
 } from "@a2ui/react";
-import { type ComponentApi, copyLoadedDefinition } from "@a2ui/web_core";
-import type { Block } from "@cuikit/core";
+import {
+  type ComponentApi,
+  type ComponentContext,
+  copyLoadedDefinition,
+  type SurfaceModel,
+} from "@a2ui/web_core";
+import { type Block, type BlockIssue, type BlockReading, readBlock } from "@cuikit/core";
+import { BlockView } from "@cuikit/core/react";
+
+import type { BlockErrorCode, BlockReporter } from "./block-reporter.js";
+import { findRejection } from "./rejected-blocks.js";
+import { streamingSignal } from "./streaming.js";
 
 const ROOT_DATA_PATH = "/";
 
-export function implementComponent(block: Block, api: ComponentApi): ReactComponentImplementation {
-  const isBindable = (propName: PropertyKey | undefined) =>
-    block.bindableProps.some((bindable) => bindable === propName);
+interface SurfaceBlockProps {
+  block: Block;
+  values: Readonly<Record<string, unknown>>;
+  context: ComponentContext;
+  surface: SurfaceModel;
+  reporter: BlockReporter;
+}
 
+function keepArrivedValues(block: Block, values: SurfaceBlockProps["values"]) {
+  return Object.fromEntries(
+    Object.entries(values).filter(
+      ([name, value]) =>
+        name in block.props.shape && (value !== null || !block.bindableProps.includes(name)),
+    ),
+  );
+}
+
+function SurfaceBlock({ block, values, context, surface, reporter }: SurfaceBlockProps) {
+  const streaming = useSignalValue(streamingSignal(surface));
+  const { id, properties } = context.componentModel;
+  const dataPath = context.dataContext.path;
+  const rejection = findRejection(properties);
+  const report = (code: BlockErrorCode, issues: readonly BlockIssue[]) =>
+    reporter.reportShown(surface, code, { block: block.name, id, issues }, dataPath);
+
+  return (
+    <BlockView
+      block={block}
+      reading={
+        rejection === undefined
+          ? readBlock(block, keepArrivedValues(block, values), { streaming })
+          : readRejected(rejection, streaming)
+      }
+      resetKey={values}
+      emit={(name) => {
+        const event = dataPath === ROOT_DATA_PATH ? { name } : { name, context: { dataPath } };
+        void context.dispatchAction({ event });
+      }}
+      onInvalid={(issues) => {
+        if (rejection === undefined) {
+          report("VALIDATION_FAILED", issues);
+        }
+      }}
+      onThrow={(issues) => report("RENDER_FAILED", issues)}
+    />
+  );
+}
+
+function readRejected(
+  issues: readonly BlockIssue[],
+  streaming: boolean,
+): BlockReading<Record<string, unknown>> {
+  return streaming
+    ? { state: "streaming", props: undefined }
+    : { state: "invalid", props: undefined, issues };
+}
+
+export function implementComponent(
+  block: Block,
+  api: ComponentApi,
+  reporter: BlockReporter,
+): ReactComponentImplementation {
   const implementation = createComponentImplementation(
     api,
     ({ props, context }: ReactA2uiComponentProps<Record<string, unknown>>) => {
-      const resolved = new Map(
-        Object.entries(props).filter(
-          ([name, value]) => name in block.props.shape && (value !== null || !isBindable(name)),
-        ),
+      const surface: SurfaceModel | undefined = context.dataContext.surface;
+      return surface === undefined ? null : (
+        <SurfaceBlock
+          block={block}
+          values={props}
+          context={context}
+          surface={surface}
+          reporter={reporter}
+        />
       );
-      const parsed = block.props.safeParse(Object.fromEntries(resolved));
-      if (!parsed.success) {
-        const isWaitingForData = parsed.error.issues.every(
-          ({ path: [name] }) => isBindable(name) && resolved.get(String(name)) === undefined,
-        );
-        if (!isWaitingForData) {
-          console.warn(`Invalid props for ${block.name}: ${parsed.error.message}`);
-        }
-        return null;
-      }
-
-      const dataPath = context.dataContext.path;
-      const emit = (name: string) => {
-        const event = dataPath === ROOT_DATA_PATH ? { name } : { name, context: { dataPath } };
-        void context.dispatchAction({ event });
-      };
-      return <block.Component props={parsed.data} emit={emit} />;
     },
   );
   copyLoadedDefinition(api, implementation);
