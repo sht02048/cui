@@ -7,9 +7,11 @@
   "type": "module",
   "exports": {
     "./*.schema": "./*/*.schema.ts",
+    "./*.css": "./*/*.css",
     "./*": "./*/*.tsx"
   },
   "scripts": {
+    "build": "node ../scripts/build-block-css.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {

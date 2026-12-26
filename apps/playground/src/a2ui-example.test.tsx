@@ -25,7 +25,7 @@ it("draws the block of every other message when one message is wrong", () => {
     (message) => message !== undefined,
   );
 
-  render(<A2uiExample status="pending" onAction={() => {}} messages={messages} />);
+  render(<A2uiExample status="pending" tone="default" onAction={() => {}} messages={messages} />);
 
   expect(screen.getByRole("heading").textContent).toBe("Deploy to production?");
   expect(screen.getAllByRole("button")).toHaveLength(2);

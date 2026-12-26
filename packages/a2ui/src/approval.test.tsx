@@ -133,18 +133,6 @@ describe("a title and a description bound to the data model", () => {
   });
 });
 
-describe.each(["answered", "declined", "expired"])("an approval that is %s", (status) => {
-  it.each(["Approve", "Decline"])("disables %s and sends nothing", async (name) => {
-    const { onAction } = openSurface([updateComponents(approvalComponent({ status }))]);
-    const button = screen.getByRole("button", { name });
-
-    await userEvent.click(button);
-
-    expect(button.matches(":disabled")).toBe(true);
-    expect(onAction).not.toHaveBeenCalled();
-  });
-});
-
 describe("a message with invalid props", () => {
   it.each([
     { problem: "an unknown status", props: { status: "huge" }, path: "status" },

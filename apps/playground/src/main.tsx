@@ -1,3 +1,6 @@
+import "@cuikit/registry/theme.css";
+import "@cuikit/registry/a2ui-bridge.css";
+import "@cuikit/registry/approval.css";
 import "./layout.css";
 
 import { StrictMode } from "react";

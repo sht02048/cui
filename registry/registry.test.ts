@@ -8,13 +8,20 @@ vi.mock("react", rejectReact);
 vi.mock("react/jsx-runtime", rejectReact);
 
 const files = Object.keys(import.meta.glob("./*/*")).map((path) => path.split("/").slice(1));
-const blocks = [...new Set(files.map(([block = ""]) => block))];
+const blocks = [
+  ...new Set(files.filter(([, name]) => !name?.endsWith(".css")).map(([block = ""]) => block)),
+];
 const schemaFiles = import.meta.glob<Record<string, BlockDefinition>>("./*/*.schema.ts", {
   eager: true,
 });
 
 it("finds the approval block", () => {
   expect(blocks).toContain("approval");
+});
+
+it.each(["theme", "a2ui-bridge"])("has the optional CSS file %s", (name) => {
+  expect(files).toContainEqual([name, `${name}.css`]);
+  expect(blocks).not.toContain(name);
 });
 
 describe.each(blocks)("the %s block", (block) => {

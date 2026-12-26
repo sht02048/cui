@@ -1,0 +1,32 @@
+:root {
+  --cui-background: #ffffff;
+  --cui-foreground: #18181b;
+  --cui-muted: #f4f4f5;
+  --cui-muted-foreground: #71717a;
+  --cui-primary: #18181b;
+  --cui-primary-foreground: #ffffff;
+  --cui-destructive: #dc2626;
+  --cui-destructive-foreground: #ffffff;
+  --cui-border: #e4e4e7;
+  --cui-ring: #71717a;
+  --cui-radius: 0.5rem;
+  --cui-font-family: inherit;
+  --cui-space-1: 0.25rem;
+  --cui-space-2: 0.5rem;
+  --cui-space-3: 0.75rem;
+  --cui-space-4: 1rem;
+}
+
+.dark,
+[data-theme="dark"] {
+  --cui-background: #18181b;
+  --cui-foreground: #fafafa;
+  --cui-muted: #27272a;
+  --cui-muted-foreground: #a1a1aa;
+  --cui-primary: #fafafa;
+  --cui-primary-foreground: #18181b;
+  --cui-destructive: #dc2626;
+  --cui-destructive-foreground: #ffffff;
+  --cui-border: #3f3f46;
+  --cui-ring: #a1a1aa;
+}

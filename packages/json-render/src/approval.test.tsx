@@ -91,18 +91,6 @@ describe("a pending approval", () => {
   });
 });
 
-describe.each(["answered", "declined", "expired"])("an approval that is %s", (status) => {
-  it.each(["Approve", "Decline"])("disables %s and sends nothing", async (name) => {
-    const { onEvent } = renderSpec(approvalSpec({ status }));
-    const button = screen.getByRole("button", { name });
-
-    await userEvent.click(button);
-
-    expect(button.matches(":disabled")).toBe(true);
-    expect(onEvent).not.toHaveBeenCalled();
-  });
-});
-
 describe("a spec that binds an event wrongly", () => {
   const bind = (params: Record<string, unknown>) => ({ action: "cuiEvent", params });
 

@@ -1,0 +1,147 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+import { buildBlockCss, listBlocks, writeBlockCss } from "./build-block-css.ts";
+import { findCssProblems, TOKENS } from "./find-css-problems.ts";
+
+const registry = resolve(import.meta.dirname, "../registry");
+const read = (name: string) => readFileSync(join(registry, name, `${name}.css`), "utf8");
+const topLevelRules = (css: string) => css.split("\n").filter((line) => /^[^\s}]/.test(line));
+
+const readPairs = (css: string, pattern: RegExp) =>
+  [...css.matchAll(pattern)].map(([, name = "", value = ""]) => ({ name, value }));
+const readDeclarations = (css: string) =>
+  new Map(readPairs(css, /(--cui-[\w-]+):\s*([^;]+);/g).map(({ name, value }) => [name, value]));
+const readDefaults = (css: string) => readPairs(css, /var\((--cui-[\w-]+), ([^)]+)\)/g);
+
+it("finds the approval block and not the optional CSS files", () => {
+  expect(listBlocks(registry)).toEqual(["approval"]);
+});
+
+describe.each(listBlocks(registry))("the built CSS of %s", (block) => {
+  const { plain, layered } = buildBlockCss(`${block}.css`, read(block));
+
+  it("starts every rule of the plain file with `:where(`", () => {
+    expect(topLevelRules(plain)).not.toEqual([]);
+    expect(topLevelRules(plain).filter((line) => !line.startsWith(":where("))).toEqual([]);
+  });
+
+  it("puts the same rules in `@layer cui` in the other file", () => {
+    const [opening, ...body] = layered.trimEnd().split("\n");
+
+    expect(opening).toBe("@layer cui {");
+    expect(body.pop()).toBe("}");
+    expect(body.map((line) => line.replace(/^ {2}/, "")).join("\n")).toBe(plain.trimEnd());
+  });
+
+  it("keeps to the style contract in both files", () => {
+    expect(findCssProblems(plain)).toEqual([]);
+    expect(findCssProblems(layered)).toEqual([]);
+  });
+});
+
+describe("the style check", () => {
+  const color = "color: var(--cui-foreground, #111)";
+
+  it.each([
+    { problem: "a bare selector", css: `[data-cui-slot="a"] { ${color} }`, message: "`:where()`" },
+    {
+      problem: "a pseudo-element",
+      css: `:where([data-cui-slot="a"])::before { ${color} }`,
+      message: "`:where()`",
+    },
+    { problem: "a class", css: `:where(.a) { ${color} }`, message: "`data-cui-*`" },
+    { problem: "an element", css: `:where(button) { ${color} }`, message: "`data-cui-*`" },
+    { problem: "a hex color", css: ":where([data-cui-slot]) { color: #111 }", message: "A color" },
+    {
+      problem: "a named color next to a token",
+      css: ":where([data-cui-slot]) { background: linear-gradient(red, var(--cui-muted, #eee)) }",
+      message: "A color",
+    },
+    {
+      problem: "light-dark()",
+      css: ":where([data-cui-slot]) { color: light-dark(#111, #eee) }",
+      message: "A color",
+    },
+    {
+      problem: "a token without a default",
+      css: ":where([data-cui-slot]) { color: var(--cui-ring) }",
+      message: "no default",
+    },
+    {
+      problem: "a shadcn token",
+      css: ":where([data-cui-slot]) { color: var(--primary, #111) }",
+      message: "`--primary` is not",
+    },
+    {
+      problem: "a declared token",
+      css: ":where([data-cui-slot]) { --cui-ring: #111 }",
+      message: "`--cui-ring` is declared",
+    },
+    {
+      problem: "prefers-color-scheme",
+      css: `@media (prefers-color-scheme: dark) { :where([data-cui-slot]) { ${color} } }`,
+      message: "`prefers-color-scheme`",
+    },
+  ])("rejects $problem", ({ css, message }) => {
+    expect(findCssProblems(css).join("\n")).toContain(message);
+  });
+});
+
+describe("the default values", () => {
+  const [light = "", dark = ""] = read("theme").split(".dark,");
+  const lightValues = readDeclarations(light);
+
+  it("are set for every token in the light theme", () => {
+    expect([...lightValues.keys()]).toEqual(TOKENS);
+  });
+
+  it("have a dark value for every color", () => {
+    const colors = TOKENS.filter((token) => lightValues.get(token)?.startsWith("#"));
+
+    expect([...readDeclarations(dark).keys()]).toEqual(colors);
+  });
+
+  it.each([...listBlocks(registry), "a2ui-bridge"])("in %s match the light theme", (name) => {
+    const defaults = readDefaults(read(name));
+
+    expect(defaults).not.toEqual([]);
+    expect(defaults.filter(({ name: token, value }) => lightValues.get(token) !== value)).toEqual(
+      [],
+    );
+  });
+});
+
+describe("the build", () => {
+  let directory: string;
+
+  beforeEach(() => {
+    directory = mkdtempSync(join(tmpdir(), "build-block-css-"));
+  });
+
+  afterEach(() => {
+    rmSync(directory, { recursive: true, force: true });
+  });
+
+  it("writes two readable files for each block and nothing for the optional files", () => {
+    for (const [name, files] of [
+      ["notice", ["notice.schema.ts", "notice.css"]],
+      ["theme", ["theme.css"]],
+    ] as const) {
+      mkdirSync(join(directory, name));
+      for (const file of files) {
+        writeFileSync(join(directory, name, file), ":where([data-cui-slot]) {\n  margin: 0;\n}\n");
+      }
+    }
+
+    expect(writeBlockCss(directory)).toEqual([
+      join(directory, "dist/notice/notice.css"),
+      join(directory, "dist/notice/notice.layer.css"),
+    ]);
+    expect(readFileSync(join(directory, "dist/notice/notice.layer.css"), "utf8")).toBe(
+      "@layer cui {\n  :where([data-cui-slot]) {\n    margin: 0;\n  }\n}\n",
+    );
+  });
+});

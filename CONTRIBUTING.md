@@ -24,9 +24,17 @@ Each block is a folder in `registry` with three files, named after the folder:
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `registry/approval/approval.schema.ts` | What agents see, made with `defineBlock`: name, guide, props, events, and an example. It does not import React               |
 | `registry/approval/approval.tsx`       | The React component, joined to the definition with `implementBlock`. It draws the `streaming`, `ready`, and `invalid` states |
-| `registry/approval/approval.css`       | The styles. Empty for now                                                                                                    |
+| `registry/approval/approval.css`       | The styles, with `data-cui-*` selectors and `--cui-*` tokens                                                                 |
 
-Tests and the playground import blocks from `@cuikit/registry/<block>` and `@cuikit/registry/<block>.schema`. `registry/registry.test.ts` finds every folder in `registry` and checks its files, guide, and example, so a new block needs no new entry there.
+`registry/theme/theme.css` and `registry/a2ui-bridge/a2ui-bridge.css` are optional CSS files, not blocks. A folder that holds only CSS does not count as a block.
+
+`scripts/build-block-css.ts` runs each block's CSS through Lightning CSS and writes two files that are not minified: `registry/dist/<block>/<block>.css` and `<block>.layer.css`, which has the same rules in `@layer cui`. `scripts/build-block-css.test.ts` checks the result:
+
+- Every selector is inside `:where()` and uses only `data-cui-*` attributes and the states `hover`, `active`, `focus-visible`, and `disabled`. A pseudo-element such as `::before` cannot go inside `:where()`, so use an element with its own `data-cui-slot`.
+- Colors appear only as the default of a token, as in `var(--cui-border, #e4e4e7)`. The file declares no token and does not use `light-dark()` or `prefers-color-scheme`.
+- Each default is the same as the light value in `theme.css`. To add a token, add it to `TOKENS` in `scripts/find-css-problems.ts` and to the theme.
+
+Tests and the playground import blocks from `@cuikit/registry/<block>`, `@cuikit/registry/<block>.schema`, and `@cuikit/registry/<block>.css`. `registry/registry.test.ts` finds every folder in `registry` and checks its files, guide, and example, so a new block needs no new entry there.
 
 ### Packages
 
@@ -34,7 +42,7 @@ The published packages are ESM only. The build does not minify them, and they sh
 
 [Changesets](https://github.com/changesets/changesets) keeps the three packages on one version.
 
-The playground draws the same approval block from a fixed A2UI message list and a fixed json-render spec, so it needs no model and no API key. `pnpm dev` reads the packages from `src` and the blocks from `registry`, so a change in either shows up without a build.
+The playground draws the same approval block from a fixed A2UI message list and a fixed json-render spec, so it needs no model and no API key. Its controls change the `status` and `tone` that the agent would send and switch the theme. `pnpm dev` reads the packages from `src` and the blocks from `registry`, so a change in either shows up without a build.
 
 ## Getting started
 
@@ -58,7 +66,7 @@ Run `pnpm install` in every new worktree before you commit.
 | `pnpm check:file-size` | Fails when a code file is over 5,000 tokens (bytes / 4)         |
 | `pnpm test`            | Runs Vitest; package tests run in happy-dom                     |
 | `pnpm dev`             | Starts the playground dev server and prints its URL             |
-| `pnpm build`           | Builds every package and the playground into their `dist`       |
+| `pnpm build`           | Builds every package, block CSS, and the playground into `dist` |
 | `pnpm changeset`       | Records a version bump and changelog entry for a package change |
 
 ## Checks

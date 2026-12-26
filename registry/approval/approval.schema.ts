@@ -14,6 +14,10 @@ export const approvalDefinition = defineBlock({
     description: z.string().optional().describe("What happens if the user approves."),
     approveLabel: z.string().default("Approve").describe("Text of the approve button."),
     declineLabel: z.string().default("Decline").describe("Text of the decline button."),
+    tone: z
+      .enum(["default", "danger"])
+      .default("default")
+      .describe("Use `danger` when the action deletes something or is hard to undo."),
     status: answerStatusSchema,
   }),
   events: ["approve", "decline"],

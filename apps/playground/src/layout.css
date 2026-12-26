@@ -1,4 +1,6 @@
 body {
+  background: var(--cui-background);
+  color: var(--cui-foreground);
   font-family: system-ui, sans-serif;
 }
 
