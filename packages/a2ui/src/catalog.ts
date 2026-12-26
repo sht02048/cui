@@ -3,6 +3,7 @@ import { Catalog } from "@a2ui/web_core";
 import type { Block } from "@cuikit/core";
 
 import { toComponentSchema } from "./component-schema.js";
+import { toInstructions } from "./instructions.js";
 import { implementComponent } from "./react-component.js";
 
 /** Options for {@link createCatalog}. */
@@ -16,12 +17,16 @@ export interface CreateCatalogOptions {
 
 /** What {@link createCatalog} returns. */
 export interface CuiCatalog {
-  /** A2UI v1.0 catalog for `MessageProcessor`. `catalog.toJson()` is the document to send to an agent. */
+  /**
+   * A2UI v1.0 catalog for `MessageProcessor`. `catalog.toJson()` is the document to send to an agent.
+   * Its `instructions` hold the rules for every CUI block and one example message for each block.
+   */
   catalog: Catalog<ReactComponentImplementation>;
   /**
    * The components of `catalog`, for an app that adds them to its own catalog. Call `toJson()` on
    * that catalog before its first render: `@a2ui/react` replaces the components when it renders
-   * them, and a document created after that lacks their descriptions.
+   * them, and a document created after that lacks their descriptions. A derived catalog has no
+   * instructions of its own, so pass `catalog.instructions` to `derive`.
    */
   components: readonly ReactComponentImplementation[];
 }
@@ -39,6 +44,7 @@ export function createCatalog(
     $schema: "https://json-schema.org/draft/2020-12/schema",
     protocolVersion: "1.0",
     catalogId,
+    instructions: toInstructions(blocks),
     components: Object.fromEntries(blocks.map((block) => [block.name, toComponentSchema(block)])),
   });
   const components = blocks.flatMap((block) => {

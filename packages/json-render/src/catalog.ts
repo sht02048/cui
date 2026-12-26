@@ -1,28 +1,44 @@
-import { type BlockDefinition, toBlockDescription } from "@cuikit/core";
+import { agentRules, type BlockDefinition } from "@cuikit/core";
 import { defineCatalog } from "@json-render/core";
 import { schema } from "@json-render/react/schema";
 
+import { toComponentDescription } from "./component-description.js";
 import { COMPONENT_EVENT_ACTION, componentEventSchema } from "./component-event.js";
+
+/**
+ * The rules that an agent follows for every CUI block. Pass them to `catalog.prompt({ customRules })`,
+ * together with the app's own rules if it has any.
+ */
+export const customRules: string[] = [...agentRules];
+
+const toPlaceholderName = (_name: string, index: number) =>
+  index === 0 ? "<ContainerComponent>" : "<ComponentName>";
 
 /**
  * Creates a json-render catalog from CUI blocks or from their definitions.
  *
+ * json-render builds the layout examples in a prompt from the first components of a catalog and gives
+ * them children. CUI blocks take no children, so `prompt` writes placeholder names there and shows
+ * the example of each block in its description.
+ *
  * To use it with an app's own catalog, pass the `data.components` and `data.actions` of both
- * catalogs to `defineCatalog`.
+ * catalogs to `defineCatalog`. Put at least two components of the app first, starting with
+ * one that accepts children, because json-render builds its layout examples from the first two.
  *
  * In json-render 0.24, `validate` rejects bindings such as `{ "$state": "/title" }` when a catalog
  * has only one component. A catalog with two or more components accepts them.
  */
 export function createCatalog(definitions: readonly BlockDefinition[]) {
-  return defineCatalog(schema, {
+  const catalog = defineCatalog(schema, {
     components: Object.fromEntries(
       definitions.map((definition) => [
         definition.name,
         {
-          description: toBlockDescription(definition),
+          description: toComponentDescription(definition),
           props: definition.props,
           events: [...definition.events],
           slots: [],
+          example: definition.example,
         },
       ]),
     ),
@@ -34,4 +50,11 @@ export function createCatalog(definitions: readonly BlockDefinition[]) {
       },
     },
   });
+  catalog.prompt = catalog.prompt.bind({
+    schema: catalog.schema,
+    data: catalog.data,
+    actionNames: catalog.actionNames,
+    componentNames: catalog.componentNames.map(toPlaceholderName),
+  });
+  return catalog;
 }

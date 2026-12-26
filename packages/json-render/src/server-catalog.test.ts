@@ -10,6 +10,6 @@ vi.mock("react/jsx-runtime", rejectReact);
 
 it("creates the prompt from a block schema file without React", () => {
   expect(createCatalog([approvalDefinition]).prompt()).toContain(
-    "Asks the user to approve or decline one action before the agent takes it. Emits `approve` or `decline`.",
+    "Asks the user to approve or decline one action before the agent takes it.",
   );
 });

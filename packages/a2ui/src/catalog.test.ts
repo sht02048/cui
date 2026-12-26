@@ -1,4 +1,4 @@
-import { type BlockGuide, defineBlock, implementBlock } from "@cuikit/core";
+import { agentRules, type BlockGuide, defineBlock, implementBlock } from "@cuikit/core";
 import { approval } from "@cuikit/registry/approval";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -42,7 +42,7 @@ describe("the catalog document for the agent", () => {
       components: {
         Approval: {
           description:
-            "Asks the user to approve or decline one action before the agent takes it. Emits `approve` or `decline`.",
+            "Asks the user to approve or decline one action before the agent takes it. When to use: The agent is about to take an action that needs the user's consent. When not to use: For a question with more than two answers, use a choice question instead. Emits `approve` or `decline`.",
           properties: {
             component: { const: "Approval" },
             title: {
@@ -58,6 +58,19 @@ describe("the catalog document for the agent", () => {
         },
       },
     });
+  });
+
+  it("has the shared rules and an example of each block in its instructions", () => {
+    const { catalog } = createCatalog([approval, poll], { catalogId });
+    const { instructions } = catalog.toJson();
+
+    for (const rule of agentRules) {
+      expect(instructions).toContain(`- ${rule}`);
+    }
+    expect(instructions).toContain('"component": "Approval"');
+    expect(instructions).toContain('"title": "Deploy to production?"');
+    expect(instructions).toContain('"component": "Poll"');
+    expect(instructions).toContain('"question": "Lunch?"');
   });
 
   it("maps every bindable type to its dynamic type", () => {
