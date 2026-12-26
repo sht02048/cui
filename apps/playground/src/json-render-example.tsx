@@ -19,13 +19,14 @@ export function JsonRenderExample({ status, onAction }: JsonRenderExampleProps) 
       createRegistry([approval], {
         onEvent: ({ event, componentId }) =>
           onAction({ renderer: "json-render", event, componentId }),
+        onError: (error) => console.error("json-render block error", error),
       }),
     [onAction],
   );
 
   return (
     <JSONUIProvider registry={registry} handlers={handlers}>
-      <Renderer spec={spec} registry={registry} />
+      <Renderer spec={spec} registry={registry} loading={false} />
     </JSONUIProvider>
   );
 }

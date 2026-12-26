@@ -1,10 +1,12 @@
-import type { ReactComponentImplementation } from "@a2ui/react";
-import { Catalog } from "@a2ui/web_core";
-import type { Block } from "@cuikit/core";
+import type { ReactCatalogComponent, ReactComponentImplementation } from "@a2ui/react";
+import { Catalog, type MessageProcessor, type Subscription } from "@a2ui/web_core";
+import type { Block, BlockErrorListener } from "@cuikit/core";
 
+import { createBlockReporter } from "./block-reporter.js";
 import { toComponentSchema } from "./component-schema.js";
 import { toInstructions } from "./instructions.js";
 import { implementComponent } from "./react-component.js";
+import { connectRejections } from "./rejected-blocks.js";
 
 /** Options for {@link createCatalog}. */
 export interface CreateCatalogOptions {
@@ -13,6 +15,15 @@ export interface CreateCatalogOptions {
    * blocks changes, because an agent takes the id as a fixed set of components.
    */
   catalogId: string;
+  /**
+   * Called when a block cannot be shown: the surface stopped streaming and its props are missing
+   * or invalid, A2UI rejected its message, or its component threw. The same error of the same
+   * block on a surface is reported once. To hear about rejected messages, also call `connect`.
+   *
+   * Errors that the block finds itself also go to `surface.onError`, with the code
+   * `VALIDATION_FAILED` or `RENDER_FAILED`, next to the errors that A2UI reports there.
+   */
+  onError?: BlockErrorListener;
 }
 
 /** What {@link createCatalog} returns. */
@@ -29,6 +40,18 @@ export interface CuiCatalog {
    * instructions of its own, so pass `catalog.instructions` to `derive`.
    */
   components: readonly ReactComponentImplementation[];
+  /**
+   * Listens for messages that `processor` rejects because of a CUI block, passes them to
+   * `onError` at once, and shows the block in its place: a placeholder while the surface streams,
+   * then the `invalid` state. Call it before the processor receives messages.
+   *
+   * A2UI still rejects the whole message. A block that is already on the surface keeps its last
+   * valid props.
+   */
+  connect<T extends ReactCatalogComponent>(
+    this: void,
+    processor: MessageProcessor<T>,
+  ): Subscription;
 }
 
 function cacheDocumentBeforeRender(catalog: Catalog<ReactComponentImplementation>) {
@@ -38,7 +61,7 @@ function cacheDocumentBeforeRender(catalog: Catalog<ReactComponentImplementation
 /** Creates an A2UI v1.0 catalog and its React components from CUI blocks. */
 export function createCatalog(
   blocks: readonly Block[],
-  { catalogId }: CreateCatalogOptions,
+  { catalogId, onError }: CreateCatalogOptions,
 ): CuiCatalog {
   const schemas = Catalog.fromJson({
     $schema: "https://json-schema.org/draft/2020-12/schema",
@@ -47,11 +70,16 @@ export function createCatalog(
     instructions: toInstructions(blocks),
     components: Object.fromEntries(blocks.map((block) => [block.name, toComponentSchema(block)])),
   });
+  const reporter = createBlockReporter(onError);
   const components = blocks.flatMap((block) => {
     const api = schemas.components.get(block.name);
-    return api === undefined ? [] : [implementComponent(block, api)];
+    return api === undefined ? [] : [implementComponent(block, api, reporter)];
   });
   const catalog = schemas.withEntries(components, []);
   cacheDocumentBeforeRender(catalog);
-  return { catalog, components };
+  return {
+    catalog,
+    components,
+    connect: (processor) => connectRejections(processor, components, reporter),
+  };
 }

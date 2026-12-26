@@ -20,17 +20,17 @@ A CLI that copies block sources into an app comes next. It does not exist yet.
 
 Each block is a folder in `registry` with three files, named after the folder:
 
-| File                                   | Content                                                                                                        |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `registry/approval/approval.schema.ts` | What agents see, made with `defineBlock`: name, guide, props, events, and an example. It does not import React |
-| `registry/approval/approval.tsx`       | The React component, joined to the definition with `implementBlock`                                            |
-| `registry/approval/approval.css`       | The styles. Empty for now                                                                                      |
+| File                                   | Content                                                                                                                      |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `registry/approval/approval.schema.ts` | What agents see, made with `defineBlock`: name, guide, props, events, and an example. It does not import React               |
+| `registry/approval/approval.tsx`       | The React component, joined to the definition with `implementBlock`. It draws the `streaming`, `ready`, and `invalid` states |
+| `registry/approval/approval.css`       | The styles. Empty for now                                                                                                    |
 
 Tests and the playground import blocks from `@cuikit/registry/<block>` and `@cuikit/registry/<block>.schema`. `registry/registry.test.ts` finds every folder in `registry` and checks its files, guide, and example, so a new block needs no new entry there.
 
 ### Packages
 
-The published packages are ESM only. The build does not minify them, and they ship source maps and `src`, so that a coding agent can read them in `node_modules`. An entry point that uses React starts with `"use client"`. `@cuikit/core` and `@cuikit/json-render/catalog` do not load React, so a server can use them to build a prompt. Inside the repository, typecheck and tests resolve `@cuikit/*` imports to `src` through the `@cuikit/source` export condition, so they do not need a build first. `pnpm build` and published packages use `dist`.
+The published packages are ESM only. The build does not minify them, and they ship source maps and `src`, so that a coding agent can read them in `node_modules`. An entry point that uses React starts with `"use client"`. `@cuikit/core` and `@cuikit/json-render/catalog` do not load React, so a server can use them to build a prompt. The React code that both adapters share is in `@cuikit/core/react`. Inside the repository, typecheck and tests resolve `@cuikit/*` imports to `src` through the `@cuikit/source` export condition, so they do not need a build first. `pnpm build` and published packages use `dist`.
 
 [Changesets](https://github.com/changesets/changesets) keeps the three packages on one version.
 
