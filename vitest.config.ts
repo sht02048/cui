@@ -18,6 +18,13 @@ export default defineConfig({
       },
       {
         test: {
+          name: "evals",
+          include: ["evals/src/**/*.test.ts"],
+          environment: "node",
+        },
+      },
+      {
+        test: {
           name: "scripts",
           include: ["scripts/**/*.test.ts"],
           environment: "node",

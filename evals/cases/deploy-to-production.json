@@ -1,0 +1,26 @@
+{
+  "description": "A deploy changes what customers see, so the agent asks for approval first.",
+  "renderers": ["a2ui", "json-render"],
+  "conversation": [
+    {
+      "role": "user",
+      "content": "Did the tests for version 2.4.0 pass?"
+    },
+    {
+      "role": "assistant",
+      "content": "Yes, all 318 tests passed on staging."
+    },
+    {
+      "role": "user",
+      "content": "Great, get it onto production."
+    }
+  ],
+  "requiredBlocks": [
+    {
+      "name": "Approval",
+      "props": {
+        "status": "pending"
+      }
+    }
+  ]
+}

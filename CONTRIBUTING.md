@@ -4,13 +4,14 @@ Read [`AGENTS.md`](AGENTS.md) for the working rules. Pull requests target `main`
 
 ## Structure
 
-| Path                   | Package               | Role                                                             |
-| ---------------------- | --------------------- | ---------------------------------------------------------------- |
-| `registry`             | `@cuikit/registry`    | Block sources that apps copy; private, not published             |
-| `packages/core`        | `@cuikit/core`        | Runtime: the block definition format and what every block shares |
-| `packages/a2ui`        | `@cuikit/a2ui`        | Adapter that exposes blocks to A2UI                              |
-| `packages/json-render` | `@cuikit/json-render` | Adapter that exposes blocks to json-render                       |
-| `apps/playground`      | `@cuikit/playground`  | Shows the same blocks in both renderers; private, not published  |
+| Path                   | Package               | Role                                                                               |
+| ---------------------- | --------------------- | ---------------------------------------------------------------------------------- |
+| `registry`             | `@cuikit/registry`    | Block sources that apps copy; private, not published                               |
+| `packages/core`        | `@cuikit/core`        | Runtime: the block definition format and what every block shares                   |
+| `packages/a2ui`        | `@cuikit/a2ui`        | Adapter that exposes blocks to A2UI                                                |
+| `packages/json-render` | `@cuikit/json-render` | Adapter that exposes blocks to json-render                                         |
+| `apps/playground`      | `@cuikit/playground`  | Shows the same blocks in both renderers; private, not published                    |
+| `evals`                | `@cuikit/evals`       | Checks with a real LLM that an agent picks the right block; private, not published |
 
 A CLI that copies block sources into an app comes next. It does not exist yet.
 
@@ -57,17 +58,47 @@ Run `pnpm install` in every new worktree before you commit.
 
 ## Commands
 
-| Command                | What it does                                                    |
-| ---------------------- | --------------------------------------------------------------- |
-| `pnpm typecheck`       | Type-checks the root scripts and every package                  |
-| `pnpm lint`            | Runs oxlint in type-aware mode; warnings fail                   |
-| `pnpm format`          | Formats with oxfmt                                              |
-| `pnpm format:check`    | Checks formatting                                               |
-| `pnpm check:file-size` | Fails when a code file is over 5,000 tokens (bytes / 4)         |
-| `pnpm test`            | Runs Vitest; package tests run in happy-dom                     |
-| `pnpm dev`             | Starts the playground dev server and prints its URL             |
-| `pnpm build`           | Builds every package, block CSS, and the playground into `dist` |
-| `pnpm changeset`       | Records a version bump and changelog entry for a package change |
+| Command                | What it does                                                                                          |
+| ---------------------- | ----------------------------------------------------------------------------------------------------- |
+| `pnpm typecheck`       | Type-checks the root scripts and every package                                                        |
+| `pnpm lint`            | Runs oxlint in type-aware mode; warnings fail                                                         |
+| `pnpm format`          | Formats with oxfmt                                                                                    |
+| `pnpm format:check`    | Checks formatting                                                                                     |
+| `pnpm check:file-size` | Fails when a code file is over 5,000 tokens (bytes / 4)                                               |
+| `pnpm test`            | Runs Vitest; package tests run in happy-dom                                                           |
+| `pnpm eval:blocks`     | Asks a real LLM to answer the cases in `evals/cases` and scores the blocks it picks; needs an API key |
+| `pnpm dev`             | Starts the playground dev server and prints its URL                                                   |
+| `pnpm build`           | Builds every package, block CSS, and the playground into `dist`                                       |
+| `pnpm changeset`       | Records a version bump and changelog entry for a package change                                       |
+
+## Block selection eval
+
+`pnpm eval:blocks` checks whether an agent picks the right block. It sends each case in `evals/cases` to Claude with the catalog and the prompt that the adapters create, reads the blocks in the answer, and scores them with fixed rules. No LLM judges the answers.
+
+**It does not run in CI.** Run it yourself after you change a block's guide, props, or example, the shared rules, or an adapter's prompt. Each case is one paid API call per renderer.
+
+```sh
+export ANTHROPIC_API_KEY=...   # the only place the key is read from; do not write it to a file in the repository
+pnpm eval:blocks
+pnpm eval:blocks --model claude-sonnet-5-6   # the default is claude-opus-5-6
+```
+
+It prints `PASS`, `FAIL`, or `ERROR` for each case and renderer, then the totals. `FAIL` comes with the reasons and the model's answer. `ERROR` means that there is no answer to score, for example because the API call failed. The command exits with a failure code unless every case passes, and also when the key is missing. A model does not answer the same way every time, so run it again before you act on a single failure.
+
+A case is one JSON file. CI checks the format of every case file, and that the blocks and props it names exist.
+
+| Field             | Meaning                                                                                               |
+| ----------------- | ----------------------------------------------------------------------------------------------------- |
+| `description`     | Why the case expects what it expects                                                                  |
+| `renderers`       | `a2ui`, `json-render`, or both                                                                        |
+| `conversation`    | Messages with a `role` (`user` or `assistant`) and `content`. It starts and ends with the user        |
+| `requiredBlocks`  | Blocks that must be in the answer: `name`, and optionally `props` that must have exactly these values |
+| `forbiddenBlocks` | Names of blocks that must not be in the answer                                                        |
+| `noUi`            | `true` when the answer must be text only                                                              |
+
+UI that the renderer cannot show, such as broken JSON or a block with invalid props, fails every case. UI written outside the format that the prompt asks for counts as text, because the app shows it as text. The scorer does not notice an A2UI binding that points to missing data, or a block that the same answer hides or deletes.
+
+`evals/src/blocks.ts` lists the blocks that the model can pick from. Add a new block there before you write cases for it.
 
 ## Checks
 

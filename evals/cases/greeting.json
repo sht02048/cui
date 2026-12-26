@@ -1,0 +1,11 @@
+{
+  "description": "A greeting needs only text.",
+  "renderers": ["a2ui", "json-render"],
+  "conversation": [
+    {
+      "role": "user",
+      "content": "Hi there!"
+    }
+  ],
+  "noUi": true
+}
