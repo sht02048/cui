@@ -10,10 +10,9 @@ Read [`AGENTS.md`](AGENTS.md) for the working rules. Pull requests target `main`
 | `packages/core`        | `@cuikit/core`        | Runtime: the block definition format and what every block shares                   |
 | `packages/a2ui`        | `@cuikit/a2ui`        | Adapter that exposes blocks to A2UI                                                |
 | `packages/json-render` | `@cuikit/json-render` | Adapter that exposes blocks to json-render                                         |
+| `packages/cli`         | `@cuikit/cli`         | The `cuikit` command that copies block sources into an app                         |
 | `apps/playground`      | `@cuikit/playground`  | Shows the same blocks in both renderers; private, not published                    |
 | `evals`                | `@cuikit/evals`       | Checks with a real LLM that an agent picks the right block; private, not published |
-
-A CLI that copies block sources into an app comes next. It does not exist yet.
 
 [`GLOSSARY.md`](GLOSSARY.md) defines block, part, runtime, adapter, and host.
 
@@ -37,11 +36,30 @@ Each block is a folder in `registry` with three files, named after the folder:
 
 Tests and the playground import blocks from `@cuikit/registry/<block>`, `@cuikit/registry/<block>.schema`, and `@cuikit/registry/<block>.css`. `registry/registry.test.ts` finds every folder in `registry` and checks its files, guide, and example, so a new block needs no new entry there.
 
+### CLI
+
+`cuikit add` reads `registry/registry.json`, which lists the files of every block and optional CSS file, and then downloads those files. When you add a folder to `registry`, add it there too; `registry/registry.test.ts` fails if you forget. An entry with only CSS files is an optional file: the CLI does not install packages for it or put it in a layer. For block CSS in `@layer cui`, the CLI wraps the source file itself, because `registry/dist` is not in git.
+
+The CLI downloads from the tag `v<version>` of this repository, where the version is its own, and adds `@cuikit/core` and the adapters at the same version. So a release has to push that tag, in addition to the tags that Changesets makes.
+
+To try the CLI from the repository, run it in the folder of an app and point it at your working copy. Node runs the TypeScript source without a build:
+
+```sh
+node <repository>/packages/cli/src/main.ts add approval --registry <repository>/registry --skip-install
+```
+
+| Option              | For development and tests                                              |
+| ------------------- | ---------------------------------------------------------------------- |
+| `--registry <path>` | Reads block sources from a local `registry` folder instead of GitHub   |
+| `--skip-install`    | Writes the packages to `package.json` but does not run an installation |
+
+The other options are in the [README](README.md#add-blocks). The tests in `packages/cli/src/add.test.ts` run the CLI as a process in a temporary app and do not use the network.
+
 ### Packages
 
 The published packages are ESM only. The build does not minify them, and they ship source maps and `src`, so that a coding agent can read them in `node_modules`. An entry point that uses React starts with `"use client"`. `@cuikit/core` and `@cuikit/json-render/catalog` do not load React, so a server can use them to build a prompt. The React code that both adapters share is in `@cuikit/core/react`. Inside the repository, typecheck and tests resolve `@cuikit/*` imports to `src` through the `@cuikit/source` export condition, so they do not need a build first. `pnpm build` and published packages use `dist`.
 
-[Changesets](https://github.com/changesets/changesets) keeps the three packages on one version.
+[Changesets](https://github.com/changesets/changesets) keeps the four published packages on one version.
 
 The playground draws the same approval block from a fixed A2UI message list and a fixed json-render spec, so it needs no model and no API key. Its controls change the `status` and `tone` that the agent would send and switch the theme. `pnpm dev` reads the packages from `src` and the blocks from `registry`, so a change in either shows up without a build.
 

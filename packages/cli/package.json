@@ -1,0 +1,28 @@
+{
+  "name": "@cuikit/cli",
+  "version": "0.0.0",
+  "description": "Copies CUI chat blocks into an app and installs the packages they need",
+  "license": "MIT",
+  "bin": {
+    "cuikit": "./dist/main.js"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.*"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

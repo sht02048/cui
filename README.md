@@ -12,8 +12,61 @@ You own the blocks. Their source is copied into your app, so you and your coding
 | `@cuikit/core`        | npm                                          | Runtime: the block definition format and what every block shares |
 | `@cuikit/a2ui`        | npm                                          | Adapter that exposes the blocks to A2UI                          |
 | `@cuikit/json-render` | npm                                          | Adapter that exposes the blocks to json-render                   |
+| `@cuikit/cli`         | npm, run with `npx`                          | Copies blocks into your app and installs the packages they need  |
 
-A CLI that copies blocks into your app is planned. Until then, copy a folder such as [`registry/approval`](registry/approval) yourself. The examples below assume that it is in `./blocks/approval`. The view file imports `./approval.schema.js`; if your bundler does not resolve `.js` to a `.ts` file, remove the extension.
+## Add blocks
+
+Run this in the folder of your app:
+
+```sh
+npx @cuikit/cli add approval
+```
+
+It does the following:
+
+1. Finds your renderer in `package.json`: `@a2ui/react` or `@json-render/react`. If there is neither, it asks.
+2. Installs `@cuikit/core` and the matching adapter with pnpm, npm, or bun, whichever your lockfile belongs to. Without such a lockfile it only writes them to `package.json`.
+3. Copies the block files. The first time, it asks for the folder and saves it in `cuikit.json`. The default is `src/blocks` if your app has a `src` folder, and `blocks` otherwise.
+
+Blocks import zod 4. If your app does not have it, the CLI tells you to add it.
+
+| Name          | What you get                                                                  |
+| ------------- | ----------------------------------------------------------------------------- |
+| `approval`    | The approval block                                                            |
+| `theme`       | Optional CSS that sets every token, with dark colors. See [Styles](#styles)   |
+| `a2ui-bridge` | Optional CSS that gives A2UI Basic parts the same look. See [Styles](#styles) |
+
+You can add several at once, for example `add approval theme`.
+
+| Option              | Effect                                                                                                    |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
+| `--yes`             | Does not ask and uses the defaults. Fails if the renderer is unknown and `--renderer` is not set          |
+| `--json`            | Prints the result as one JSON object                                                                      |
+| `--force`           | Overwrites files that you changed                                                                         |
+| `--renderer <name>` | `a2ui` or `json-render`, instead of what `package.json` says                                              |
+| `--css <variant>`   | `plain` or `layer`, which puts the block CSS in `@layer cui`. Default `plain`; `cuikit.json` remembers it |
+| `--skip-install`    | Writes the packages to `package.json` but does not install them                                           |
+
+To update a block, run `add` again with a newer version of the CLI. `cuikit.json` has a hash of each copied file, so the CLI can tell which files you changed. It keeps those, warns you, and updates the rest. `--yes` does not change that; only `--force` replaces them. Commit `cuikit.json`.
+
+A coding agent can run `npx @cuikit/cli add approval --yes --json` and read the result:
+
+```json
+{
+  "packageManager": "pnpm",
+  "copiedFiles": ["blocks/approval/approval.schema.ts"],
+  "keptFiles": [],
+  "addedPackages": [{ "name": "@cuikit/core", "version": "^0.1.0" }],
+  "warnings": [],
+  "errors": []
+}
+```
+
+`keptFiles` are the files that were not overwritten because you changed them. When `errors` is not empty, the exit code is not 0.
+
+## Blocks
+
+The examples below assume that the approval is in `./blocks/approval`. The view file imports `./approval.schema.js`; if your bundler does not resolve `.js` to a `.ts` file, remove the extension.
 
 A block is three files:
 
@@ -83,12 +136,12 @@ To change the look of every block at once, set tokens. A block reads each one wi
 
 Blocks do not follow the color scheme of the system. For dark mode, set other token values, for example under `.dark`.
 
-Two CSS files in `registry` are optional:
+Two CSS files are optional. Get them with `npx @cuikit/cli add theme` and `npx @cuikit/cli add a2ui-bridge`, and import them once in your app:
 
 - [`theme/theme.css`](registry/theme/theme.css) sets every token on `:root` and dark colors on `.dark` and `[data-theme="dark"]`. Use it when your app has no colors of its own to map.
 - [`a2ui-bridge/a2ui-bridge.css`](registry/a2ui-bridge/a2ui-bridge.css) gives the A2UI Basic parts the colors, corners, and heading font of the `--cui-*` tokens. It also sets `color-scheme` to `dark` under `.dark` and `[data-theme="dark"]`, and to `light` otherwise. Put the class or attribute on the root element, because A2UI computes some of its colors there.
 
-`pnpm build` in this repository also writes a version of the block CSS inside `@layer cui`, for apps that order their CSS with cascade layers. Do not put the bridge in a layer: the A2UI defaults are not in one, so they would win.
+If your app orders its CSS with cascade layers, add blocks with `--css layer` to get their CSS inside `@layer cui`. The CLI leaves the two optional files out of the layer. Do not put the bridge in one yourself: the A2UI defaults are not in one, so they would win.
 
 CUI does not need a headless UI library, shadcn, or Tailwind. The words used here are defined in [GLOSSARY.md](GLOSSARY.md).
 
@@ -276,7 +329,7 @@ In json-render 0.24, `catalog.validate()` rejects bindings such as `{ "$state": 
 
 ## Status
 
-Pre-release. The packages are not published to npm. `Approval` is the first block, and it works in both A2UI and json-render.
+Pre-release. The packages, including the CLI, are not published to npm, so the `npx` commands above do not work yet. Until then, copy a folder such as [`registry/approval`](registry/approval) yourself. `Approval` is the first block, and it works in both A2UI and json-render.
 
 To work on CUI, see [CONTRIBUTING.md](CONTRIBUTING.md).
 

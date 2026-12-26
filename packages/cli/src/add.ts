@@ -1,0 +1,137 @@
+import { existsSync, writeFileSync } from "node:fs";
+import { join, posix, relative, resolve, sep } from "node:path";
+
+import type { AddOptions } from "./arguments.ts";
+import type { Ask } from "./ask.ts";
+import { loadItems, readFromFolder, readFromGitHub } from "./block-source.ts";
+import { CliError } from "./cli-error.ts";
+import { CONFIG_FILE, type Config, readConfig, writeConfig } from "./config.ts";
+import { copyFiles } from "./copy-files.ts";
+import { type PackageJson, readPackageJson, writeDependencies } from "./package-json.ts";
+import { detectPackageManager, installPackages } from "./package-manager.ts";
+import { ADAPTERS, detectRenderers, type Renderer, rendererSchema } from "./renderer.ts";
+import type { Report } from "./report.ts";
+
+export interface AddContext {
+  directory: string;
+  version: string;
+  options: AddOptions;
+  ask: Ask;
+  report: Report;
+}
+
+async function chooseRenderers(packageJson: PackageJson, context: AddContext): Promise<Renderer[]> {
+  const { options, ask } = context;
+  if (options.renderer !== undefined) {
+    return [options.renderer];
+  }
+  const detected = detectRenderers(packageJson);
+  if (detected.length > 0) {
+    return detected;
+  }
+  const hint = "Pass --renderer a2ui or --renderer json-render.";
+  if (options.yes) {
+    throw new CliError(
+      `package.json has neither @a2ui/react nor @json-render/react, so the renderer is unknown. ${hint}`,
+    );
+  }
+  const answer = await ask("Which renderer does your app use, a2ui or json-render?", hint);
+  const renderer = rendererSchema.safeParse(answer);
+  if (!renderer.success) {
+    throw new CliError(`"${answer}" is not a renderer. ${hint}`);
+  }
+  return [renderer.data];
+}
+
+async function chooseConfig(context: AddContext): Promise<Config> {
+  const { directory, options, ask } = context;
+  const saved = readConfig(directory);
+  if (saved !== undefined) {
+    return { ...saved, css: options.css ?? saved.css };
+  }
+  const defaultPath = existsSync(join(directory, "src")) ? "src/blocks" : "blocks";
+  const answer = options.yes
+    ? ""
+    : await ask(
+        `Where should the blocks go? (${defaultPath})`,
+        `Pass --yes to use ${defaultPath}, or set "path" in ${CONFIG_FILE}.`,
+      );
+  const path = relative(directory, resolve(directory, answer || defaultPath)) || ".";
+  return { path: path.split(sep).join("/"), css: options.css ?? "plain", files: {} };
+}
+
+function addPackages(packageJson: PackageJson, renderers: Renderer[], context: AddContext): void {
+  const { directory, options, report } = context;
+  const version = `^${context.version}`;
+  const needed = ["@cuikit/core", ...renderers.map((renderer) => ADAPTERS[renderer])];
+  for (const name of needed) {
+    const declared = packageJson.packages.get(name);
+    if (declared !== undefined && declared !== version) {
+      report.warnings.push(
+        `package.json has ${name} at ${declared}, but these blocks are made for ${version}. Change it if a block does not work.`,
+      );
+    }
+  }
+  if (!packageJson.packages.has("zod")) {
+    report.warnings.push("Blocks import zod 4, which is not in package.json. Add zod@^4.");
+  }
+  const added = needed
+    .filter((name) => !packageJson.packages.has(name))
+    .map((name) => ({ name, version }));
+  if (added.length === 0) {
+    return;
+  }
+  writeDependencies(packageJson, added);
+  if (!options["skip-install"]) {
+    if (report.packageManager === null) {
+      report.warnings.push(
+        "Found no lockfile of pnpm, npm, or bun, so the packages are only in package.json. Install them with your package manager.",
+      );
+    } else {
+      try {
+        installPackages(report.packageManager, directory);
+      } catch (error) {
+        writeFileSync(packageJson.path, packageJson.text);
+        throw error;
+      }
+    }
+  }
+  report.addedPackages = added;
+}
+
+export async function add(context: AddContext): Promise<void> {
+  const { directory, version, options, report } = context;
+  const packageJson = readPackageJson(directory);
+  report.packageManager = detectPackageManager(directory) ?? null;
+
+  const read =
+    options.registry === undefined
+      ? readFromGitHub(version)
+      : readFromFolder(resolve(directory, options.registry));
+  const css = options.css ?? readConfig(directory)?.css ?? "plain";
+  const items = await loadItems(read, options.names, css);
+
+  const needsPackages = items.some(({ isBlock }) => isBlock);
+  const renderers = needsPackages ? await chooseRenderers(packageJson, context) : [];
+  const config = await chooseConfig(context);
+  if (needsPackages) {
+    addPackages(packageJson, renderers, context);
+  }
+
+  const { copied, kept, hashes } = copyFiles(
+    items.flatMap(({ files }) => files),
+    resolve(directory, config.path),
+    config.files,
+    options.force,
+  );
+  writeConfig(directory, { ...config, files: hashes });
+
+  const inProject = (path: string) => posix.join(config.path, path);
+  report.copiedFiles = copied.map(inProject);
+  report.keptFiles = kept.map(inProject);
+  for (const file of report.keptFiles) {
+    report.warnings.push(
+      `${file} has changes that cuikit did not make, so it was not overwritten. Pass --force to replace it.`,
+    );
+  }
+}
