@@ -7,5 +7,17 @@ export {
   defineBlock,
   implementBlock,
 } from "./block-definition.js";
+export {
+  type BlockError,
+  type BlockErrorListener,
+  type BlockIssue,
+  createErrorReporter,
+} from "./block-error.js";
 export { toBlockDescription } from "./block-description.js";
+export {
+  type BlockReading,
+  type BlockState,
+  readBlock,
+  type ReadBlockOptions,
+} from "./block-state.js";
 export { toPropsJsonSchema } from "./props-json-schema.js";
