@@ -23,16 +23,15 @@ export const updateApproval = (status: AnswerStatus) =>
     },
   }) satisfies ProcessableMessage;
 
-export const openApproval = (status: AnswerStatus) =>
-  [
-    { version: "1.0", createSurface: { surfaceId: SURFACE_ID, catalogId: CATALOG_ID } },
-    updateApproval(status),
-    {
-      version: "1.0",
-      updateDataModel: {
-        surfaceId: SURFACE_ID,
-        path: "/",
-        value: { title: "Deploy to production?" },
-      },
+export const openApproval = [
+  { version: "1.0", createSurface: { surfaceId: SURFACE_ID, catalogId: CATALOG_ID } },
+  updateApproval("pending"),
+  {
+    version: "1.0",
+    updateDataModel: {
+      surfaceId: SURFACE_ID,
+      path: "/",
+      value: { title: "Deploy to production?" },
     },
-  ] satisfies ProcessableMessage[];
+  },
+] satisfies ProcessableMessage[];

@@ -1,6 +1,6 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "./app.js";
 
@@ -17,7 +17,10 @@ const loggedActions = () =>
         .map((cell) => cell.textContent),
     );
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 describe("the playground", () => {
   it("logs one line for each button, in the order of the clicks", async () => {
@@ -35,6 +38,15 @@ describe("the playground", () => {
       ["json-render", "approve", "deploy-approval"],
       ["json-render", "decline", "deploy-approval"],
     ]);
+  });
+
+  it("logs the time of the click", async () => {
+    vi.setSystemTime("2026-01-02T03:04:05Z");
+    render(<App />);
+
+    await userEvent.click(example("A2UI").getByRole("button", { name: "Deploy" }));
+
+    expect(screen.getByRole("time").getAttribute("datetime")).toBe("2026-01-02T03:04:05.000Z");
   });
 
   it.each(["A2UI", "json-render"])("applies the status to %s and back", async (renderer) => {
