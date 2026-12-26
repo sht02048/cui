@@ -1,0 +1,26 @@
+:root {
+  color-scheme: light;
+}
+
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root,
+.dark,
+[data-theme="dark"] {
+  --a2ui-color-background: var(--cui-background, #ffffff);
+  --a2ui-color-on-background: var(--cui-foreground, #18181b);
+  --a2ui-color-surface: var(--cui-background, #ffffff);
+  --a2ui-color-on-surface: var(--cui-foreground, #18181b);
+  --a2ui-color-input: var(--cui-background, #ffffff);
+  --a2ui-color-on-input: var(--cui-foreground, #18181b);
+  --a2ui-color-primary: var(--cui-primary, #18181b);
+  --a2ui-color-on-primary: var(--cui-primary-foreground, #ffffff);
+  --a2ui-color-secondary: var(--cui-muted, #f4f4f5);
+  --a2ui-color-on-secondary: var(--cui-foreground, #18181b);
+  --a2ui-color-border: var(--cui-border, #e4e4e7);
+  --a2ui-border-radius: var(--cui-radius, 0.5rem);
+  --a2ui-font-family-title: var(--cui-font-family, inherit);
+}

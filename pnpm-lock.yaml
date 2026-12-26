@@ -200,6 +200,9 @@ importers:
       lefthook:
         specifier: ^2.3.3
         version: 2.3.3
+      lightningcss:
+        specifier: ^1.33.0
+        version: 1.33.0
       oxfmt:
         specifier: ^0.84.0
         version: 0.84.0

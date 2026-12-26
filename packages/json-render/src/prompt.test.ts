@@ -43,6 +43,7 @@ describe("the prompt for the approval", () => {
     "`description`: What happens if the user approves.",
     "`approveLabel`: Text of the approve button.",
     "`declineLabel`: Text of the decline button.",
+    "`tone`: Use `danger` when the action deletes something or is hard to undo.",
     "`status`: Whether the user can still answer. Only `pending` accepts an answer.",
   ])("describes the prop %s", (description) => {
     expect(approvalLine).toContain(description);

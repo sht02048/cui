@@ -21,7 +21,7 @@ A block is three files:
 | -------------------- | ----------------------------------------------------------------------------------------- |
 | `approval.schema.ts` | What the agent sees: name, guide, props, events, and an example. It does not import React |
 | `approval.tsx`       | The React component                                                                       |
-| `approval.css`       | The styles. Empty for now                                                                 |
+| `approval.css`       | The styles. Import it once in your app: `import "./blocks/approval/approval.css"`         |
 
 To make your own block, call `defineBlock` in a schema file and `implementBlock` in a view file, as the approval does, and pass the result to an adapter. `defineBlock` throws when a field of the guide is blank or the example does not match the props.
 
@@ -36,6 +36,59 @@ An adapter tells a block how much of it has arrived, and the view file decides w
 | `invalid`   | The agent finished, and a value is missing or wrong, or the block threw                       | One line: "This block can't be shown." |
 
 Both adapters take an `onError` option. It receives `{ block, id, issues }`, for example `{ block: "Approval", id: "root", issues: [{ path: "/status", message: "…" }] }`, once for the same error of the same block. Log it, or send it back to the agent so that the agent can correct the block.
+
+### Answers
+
+A click on a button sends its event and locks both buttons, so the user cannot answer twice. They stay locked until the agent sends the block again with another `status`. The approval then shows one line, "Approved", "Declined", or "Expired", in place of the buttons, and a screen reader announces it.
+
+The agent sets `tone` to `danger` for an action that deletes something or is hard to undo. It never picks a color.
+
+### Styles
+
+Edit `approval.css`, or leave it alone and style the block from your own CSS. Every selector is inside `:where()`, so it has no specificity and any rule of yours wins:
+
+```css
+[data-cui-slot="approval"][data-cui-tone="danger"] {
+  border-color: crimson;
+}
+```
+
+These names are stable:
+
+| Attribute         | Values                                                                                                                                                  |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-cui-slot`   | `approval` (the outer element), `approval-title`, `approval-description`, `approval-actions`, `approval-approve`, `approval-decline`, `approval-result` |
+|                   | `approval-placeholder`, `approval-placeholder-title`, `approval-placeholder-description`, `approval-placeholder-actions` while the state is `streaming` |
+|                   | `approval-invalid` while the state is `invalid`                                                                                                         |
+| `data-cui-state`  | On the outer element: `streaming`, `ready`, `invalid`                                                                                                   |
+| `data-cui-status` | On the outer element when it is `ready`: `pending`, `answered`, `declined`, `expired`                                                                   |
+| `data-cui-tone`   | On the outer element when it is `ready`: `default`, `danger`                                                                                            |
+
+`approval-result` is empty while the status is `pending`. It has to be on the page before its text changes, or a screen reader does not announce the change.
+
+To change the look of every block at once, set tokens. A block reads each one with a default, so you only set those that you want to change:
+
+```css
+:root {
+  --cui-primary: #0b5fff;
+  --cui-radius: 0.25rem;
+}
+```
+
+| Tokens                                                                                                                                                                                                          | Use                          |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `--cui-background`, `--cui-foreground`, `--cui-muted`, `--cui-muted-foreground`, `--cui-primary`, `--cui-primary-foreground`, `--cui-destructive`, `--cui-destructive-foreground`, `--cui-border`, `--cui-ring` | Colors                       |
+| `--cui-radius`, `--cui-font-family`                                                                                                                                                                             | Corners and font             |
+| `--cui-space-1`, `--cui-space-2`, `--cui-space-3`, `--cui-space-4`                                                                                                                                              | Spacing, from small to large |
+
+Blocks do not follow the color scheme of the system. For dark mode, set other token values, for example under `.dark`.
+
+Two CSS files in `registry` are optional:
+
+- [`theme/theme.css`](registry/theme/theme.css) sets every token on `:root` and dark colors on `.dark` and `[data-theme="dark"]`. Use it when your app has no colors of its own to map.
+- [`a2ui-bridge/a2ui-bridge.css`](registry/a2ui-bridge/a2ui-bridge.css) gives the A2UI Basic parts the colors, corners, and heading font of the `--cui-*` tokens. It also sets `color-scheme` to `dark` under `.dark` and `[data-theme="dark"]`, and to `light` otherwise. Put the class or attribute on the root element, because A2UI computes some of its colors there.
+
+`pnpm build` in this repository also writes a version of the block CSS inside `@layer cui`, for apps that order their CSS with cascade layers. Do not put the bridge in a layer: the A2UI defaults are not in one, so they would win.
 
 CUI does not need a headless UI library, shadcn, or Tailwind. The words used here are defined in [GLOSSARY.md](GLOSSARY.md).
 

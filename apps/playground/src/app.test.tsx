@@ -23,20 +23,19 @@ afterEach(() => {
 });
 
 describe("the playground", () => {
-  it("logs one line for each button, in the order of the clicks", async () => {
+  it.each([
+    { button: "Deploy", event: "approve" },
+    { button: "Not now", event: "decline" },
+  ])("logs $event from each renderer, in the order of the clicks", async ({ button, event }) => {
     render(<App />);
 
     for (const renderer of ["A2UI", "json-render"]) {
-      for (const name of ["Deploy", "Not now"]) {
-        await userEvent.click(example(renderer).getByRole("button", { name }));
-      }
+      await userEvent.click(example(renderer).getByRole("button", { name: button }));
     }
 
     expect(loggedActions()).toEqual([
-      ["A2UI", "approve", "root"],
-      ["A2UI", "decline", "root"],
-      ["json-render", "approve", "deploy-approval"],
-      ["json-render", "decline", "deploy-approval"],
+      ["A2UI", event, "root"],
+      ["json-render", event, "deploy-approval"],
     ]);
   });
 
@@ -51,19 +50,43 @@ describe("the playground", () => {
 
   it.each(["A2UI", "json-render"])("applies the status to %s and back", async (renderer) => {
     render(<App />);
-    const areDisabled = () =>
-      example(renderer)
-        .getAllByRole("button")
-        .map((button) => button.matches(":disabled"));
+    await userEvent.click(example(renderer).getByRole("button", { name: "Deploy" }));
 
-    expect(areDisabled()).toEqual([false, false]);
-
-    for (const status of ["answered", "declined", "expired"]) {
+    for (const [status, result] of [
+      ["answered", "Approved"],
+      ["declined", "Declined"],
+      ["expired", "Expired"],
+    ] as const) {
       await userEvent.click(screen.getByRole("radio", { name: status }));
-      expect(areDisabled()).toEqual([true, true]);
+      expect(example(renderer).getByText(result)).toBeDefined();
+      expect(example(renderer).queryByRole("button")).toBeNull();
     }
 
     await userEvent.click(screen.getByRole("radio", { name: "pending" }));
-    expect(areDisabled()).toEqual([false, false]);
+    expect(
+      example(renderer)
+        .getAllByRole("button")
+        .map((button) => button.matches(":disabled")),
+    ).toEqual([false, false]);
+  });
+
+  it.each(["A2UI", "json-render"])("applies the tone to %s", async (renderer) => {
+    render(<App />);
+    const tone = () => example(renderer).getByRole("region").dataset["cuiTone"];
+    expect(tone()).toBe("default");
+
+    await userEvent.click(screen.getByRole("radio", { name: "danger" }));
+
+    expect(tone()).toBe("danger");
+  });
+
+  it("switches the page to the dark theme and back", async () => {
+    render(<App />);
+
+    await userEvent.click(screen.getByRole("radio", { name: "dark" }));
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+
+    await userEvent.click(screen.getByRole("radio", { name: "light" }));
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
   });
 });

@@ -1,11 +1,11 @@
 import { A2uiSurface, type ReactComponentImplementation } from "@a2ui/react";
 import { MessageProcessor, type ProcessableMessage } from "@a2ui/web_core";
 import { createCatalog, setStreaming } from "@cuikit/a2ui";
-import type { AnswerStatus } from "@cuikit/core";
 import { approval } from "@cuikit/registry/approval";
 import { useEffect, useMemo } from "react";
 
 import type { ActionHandler } from "./action-log.js";
+import type { ApprovalOptions } from "./examples/approval-options.js";
 import { CATALOG_ID, openApproval, SURFACE_ID, updateApproval } from "./examples/a2ui-messages.js";
 
 const { catalog, connect } = createCatalog([approval], {
@@ -24,18 +24,17 @@ function openProcessor(messages: readonly ProcessableMessage[]) {
   return processor;
 }
 
-export interface A2uiExampleProps {
-  status: AnswerStatus;
+export interface A2uiExampleProps extends ApprovalOptions {
   onAction: ActionHandler;
   messages?: readonly ProcessableMessage[];
 }
 
-export function A2uiExample({ status, onAction, messages = openApproval }: A2uiExampleProps) {
+export function A2uiExample({ status, tone, onAction, messages = openApproval }: A2uiExampleProps) {
   const processor = useMemo(() => openProcessor(messages), [messages]);
 
   useEffect(() => {
-    processor.processMessagesWithErrors([updateApproval(status)]);
-  }, [processor, status]);
+    processor.processMessagesWithErrors([updateApproval({ status, tone })]);
+  }, [processor, status, tone]);
 
   useEffect(() => {
     const subscription = processor.model.onAction.subscribe(({ name, sourceComponentId }) => {

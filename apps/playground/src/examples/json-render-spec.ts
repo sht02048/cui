@@ -1,7 +1,8 @@
-import type { AnswerStatus } from "@cuikit/core";
 import type { Spec } from "@json-render/core";
 
-export const approvalSpec = (status: AnswerStatus): Spec => ({
+import type { ApprovalOptions } from "./approval-options.js";
+
+export const approvalSpec = ({ status, tone }: ApprovalOptions): Spec => ({
   root: "deploy-approval",
   elements: {
     "deploy-approval": {
@@ -11,6 +12,7 @@ export const approvalSpec = (status: AnswerStatus): Spec => ({
         description: "This replaces the running version.",
         approveLabel: "Deploy",
         declineLabel: "Not now",
+        tone,
         status,
       },
       children: [],

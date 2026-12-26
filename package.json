@@ -21,6 +21,7 @@
     "@types/node": "^24.19.5",
     "happy-dom": "^21.0.4",
     "lefthook": "^2.3.3",
+    "lightningcss": "^1.33.0",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",
     "oxlint-tsgolint": "^7.1.2000",

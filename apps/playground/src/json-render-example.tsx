@@ -1,19 +1,18 @@
-import type { AnswerStatus } from "@cuikit/core";
 import { createRegistry } from "@cuikit/json-render";
 import { approval } from "@cuikit/registry/approval";
 import { JSONUIProvider, Renderer } from "@json-render/react";
 import { useMemo } from "react";
 
 import type { ActionHandler } from "./action-log.js";
+import type { ApprovalOptions } from "./examples/approval-options.js";
 import { approvalSpec } from "./examples/json-render-spec.js";
 
-export interface JsonRenderExampleProps {
-  status: AnswerStatus;
+export interface JsonRenderExampleProps extends ApprovalOptions {
   onAction: ActionHandler;
 }
 
-export function JsonRenderExample({ status, onAction }: JsonRenderExampleProps) {
-  const spec = useMemo(() => approvalSpec(status), [status]);
+export function JsonRenderExample({ status, tone, onAction }: JsonRenderExampleProps) {
+  const spec = useMemo(() => approvalSpec({ status, tone }), [status, tone]);
   const { registry, handlers } = useMemo(
     () =>
       createRegistry([approval], {
