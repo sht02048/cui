@@ -5,3 +5,6 @@ allowBuilds:
   lefthook: false
 
 engineStrict: true
+
+overrides:
+  "@a2ui/react>zod:peer": "-"

@@ -5,3 +5,4 @@ export {
   type ComponentInput,
   defineComponent,
 } from "./component-definition.js";
+export { toPropsJsonSchema } from "./props-json-schema.js";

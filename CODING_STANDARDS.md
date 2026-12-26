@@ -45,12 +45,12 @@ const catalog = new Catalog("https://example.com/catalog", "0.9", [
   { name: "Notice", schema: z.object({ title: z.string() }) },
 ]);
 
-// Prefer: @cuikit/core exports the result of z.toJSONSchema()
-import { noticeJsonSchema } from "@cuikit/core";
+// Prefer: toPropsJsonSchema() in @cuikit/core calls z.toJSONSchema()
+import { noticeDefinition, toPropsJsonSchema } from "@cuikit/core";
 
 const catalog = Catalog.fromJson({
   catalogId: "https://example.com/catalog",
-  components: { Notice: noticeJsonSchema },
+  components: { Notice: toPropsJsonSchema(noticeDefinition) },
 });
 ```
 

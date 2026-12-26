@@ -1,0 +1,43 @@
+import type { ReactComponentImplementation } from "@a2ui/react";
+import { Catalog } from "@a2ui/web_core";
+import type { ComponentDefinition } from "@cuikit/core";
+
+import { toComponentSchema } from "./component-schema.js";
+import { implementComponent } from "./react-component.js";
+
+/** Options for {@link createCatalog}. */
+export interface CreateCatalogOptions {
+  /**
+   * Id that agents name in `createSurface`, usually a URI. Use a new id when the list of
+   * definitions changes, because an agent takes the id as a fixed set of components.
+   */
+  catalogId: string;
+}
+
+/** What {@link createCatalog} returns. */
+export interface CuiCatalog {
+  /** A2UI v1.0 catalog for `MessageProcessor`. `catalog.toJson()` is the document to send to an agent. */
+  catalog: Catalog<ReactComponentImplementation>;
+  /** The components of `catalog`, for an app that adds them to its own catalog. */
+  components: readonly ReactComponentImplementation[];
+}
+
+/** Creates an A2UI v1.0 catalog and its React components from CUI component definitions. */
+export function createCatalog(
+  definitions: readonly ComponentDefinition[],
+  { catalogId }: CreateCatalogOptions,
+): CuiCatalog {
+  const schemas = Catalog.fromJson({
+    $schema: "https://json-schema.org/draft/2020-12/schema",
+    protocolVersion: "1.0",
+    catalogId,
+    components: Object.fromEntries(
+      definitions.map((definition) => [definition.name, toComponentSchema(definition)]),
+    ),
+  });
+  const components = definitions.flatMap((definition) => {
+    const api = schemas.components.get(definition.name);
+    return api === undefined ? [] : [implementComponent(definition, api)];
+  });
+  return { catalog: schemas.withEntries(components, []), components };
+}
