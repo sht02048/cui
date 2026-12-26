@@ -65,7 +65,7 @@ surface && setStreaming(surface, false);
 surface && <A2uiSurface surface={surface} />;
 ```
 
-Send `catalog.toJson()` to the agent. The agent then sends messages such as these:
+Send `catalog.toJson()` to the agent. It has the guide of each block, the description of each prop, and `instructions` with the rules for every block and one example message for each. The agent then sends messages such as these:
 
 ```json
 [
@@ -122,9 +122,12 @@ import { basicCatalog } from "@a2ui/web_core/catalogs/basic/v1";
 const appCatalog = basicCatalog.derive({
   catalogId: "https://example.com/catalogs/app/v1.json",
   components: [...basicCatalog.components.keys(), ...components],
+  instructions: catalog.instructions ?? "",
 });
 const appDocument = appCatalog.toJson();
 ```
+
+A derived catalog does not take over any instructions, so pass those of the CUI catalog and add your own to them.
 
 Call `toJson()` on a derived catalog before its first render. `@a2ui/react` 0.17 replaces the components when it renders them, and a document created after that lacks their descriptions. `createCatalog` does this for its own catalog.
 
@@ -169,12 +172,14 @@ const compiler = createSpecStreamCompiler<Spec>({ root: "", elements: {} });
 To write the prompt on a server, use the schema files and the `catalog` entry point. Neither loads React:
 
 ```ts
-import { createCatalog } from "@cuikit/json-render/catalog";
+import { createCatalog, customRules } from "@cuikit/json-render/catalog";
 
 import { approvalDefinition } from "./blocks/approval/approval.schema";
 
-const prompt = createCatalog([approvalDefinition]).prompt();
+const prompt = createCatalog([approvalDefinition]).prompt({ customRules });
 ```
+
+`customRules` holds the rules for every CUI block. To add your own, pass `[...customRules, "Your rule."]`. The prompt describes each block with its guide, its props, and its example.
 
 json-render does not tell a component its own key, so the spec binds each event to the `cuiEvent` action and passes the event name and the component id as params. `catalog.prompt()` tells the agent to do this. If an event has no binding, or its binding names another event, the component sends nothing and logs an error. The `id` in `onError` is the same component id; it is `undefined` when the spec binds no event of the block. Inside `repeat`, every item has the same key, so give each one its own id, for example `{ "$template": "approval-${id}" }`.
 
@@ -211,6 +216,8 @@ const merged = defineCatalog(schema, {
 const mergedRegistry = { ...appRegistry, ...registry };
 const mergedHandlers = { ...appHandlers, ...handlers };
 ```
+
+Put at least two components of your app before the CUI blocks, and one that accepts children first. `merged.prompt()` builds its layout examples from the first two components, with the first one as the container. CUI blocks take no children, and those examples leave out their event bindings. Pass `customRules` to it as well.
 
 In json-render 0.24, `catalog.validate()` rejects bindings such as `{ "$state": "/title" }` when the catalog has only one component. Rendering is not affected, and a catalog with two or more components accepts them.
 
