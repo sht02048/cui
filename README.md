@@ -25,6 +25,18 @@ A block is three files:
 
 To make your own block, call `defineBlock` in a schema file and `implementBlock` in a view file, as the approval does, and pass the result to an adapter. `defineBlock` throws when a field of the guide is blank or the example does not match the props.
 
+### Block states
+
+An adapter tells a block how much of it has arrived, and the view file decides what each state looks like:
+
+| State       | When                                                                                          | What the approval shows                |
+| ----------- | --------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `streaming` | The agent is still sending, and a value in `requiredForRender` is missing or a value is wrong | A placeholder with `aria-busy`         |
+| `ready`     | The props are complete and valid                                                              | The block                              |
+| `invalid`   | The agent finished, and a value is missing or wrong, or the block threw                       | One line: "This block can't be shown." |
+
+Both adapters take an `onError` option. It receives `{ block, id, issues }`, for example `{ block: "Approval", id: "root", issues: [{ path: "/status", message: "…" }] }`, once for the same error of the same block. Log it, or send it back to the agent so that the agent can correct the block.
+
 CUI does not need a headless UI library, shadcn, or Tailwind. The words used here are defined in [GLOSSARY.md](GLOSSARY.md).
 
 ## Use with A2UI
@@ -34,19 +46,22 @@ The adapter supports A2UI v1.0. It does not support v0.9.1 or earlier.
 ```tsx
 import { A2uiSurface } from "@a2ui/react";
 import { MessageProcessor } from "@a2ui/web_core";
-import { createCatalog } from "@cuikit/a2ui";
+import { createCatalog, setStreaming } from "@cuikit/a2ui";
 
 import { approval } from "./blocks/approval/approval";
 
-const { catalog, components } = createCatalog([approval], {
+const { catalog, components, connect } = createCatalog([approval], {
   catalogId: "https://example.com/catalogs/chat/v1.json",
+  onError: ({ block, id, issues }) => console.error(block, id, issues),
 });
 const processor = new MessageProcessor([catalog], ({ name, sourceComponentId }) =>
   console.log(name, sourceComponentId),
 );
-processor.processMessages(messages);
+connect(processor);
+processor.processMessagesWithErrors(messages);
 
 const surface = processor.getSurface("chat");
+surface && setStreaming(surface, false);
 surface && <A2uiSurface surface={surface} />;
 ```
 
@@ -86,7 +101,18 @@ Send `catalog.toJson()` to the agent. The agent then sends messages such as thes
 ]
 ```
 
-A button sends an A2UI action whose `name` is the event, such as `approve`, and whose `sourceComponentId` is the component id. The agent does not bind events. Inside a list template every item has the same component id, so the action also carries the item's place in the data model, for example `"context": { "dataPath": "/items/1" }`. A component whose bound title has no value yet shows nothing until the value arrives.
+A button sends an A2UI action whose `name` is the event, such as `approve`, and whose `sourceComponentId` is the component id. The agent does not bind events. Inside a list template every item has the same component id, so the action also carries the item's place in the data model, for example `"context": { "dataPath": "/items/1" }`.
+
+### Streaming and errors in A2UI
+
+A block whose bound title has no value yet shows its placeholder. A2UI has no message for the end of a stream, so tell the surface yourself: call `setStreaming(surface, false)` when the agent's turn ends, and `setStreaming(surface, true)` before the agent sends more messages for the same surface. A surface counts as streaming until the first call, so without it a block that never gets its title keeps the placeholder.
+
+A2UI rejects a whole `updateComponents` message when one block in it is wrong, including the valid blocks in that message. CUI does not change that. Two things limit the damage:
+
+- Use `processMessagesWithErrors`. It handles each message on its own and returns the errors. `processMessages` throws at the first wrong message and drops the ones after it.
+- Call `connect(processor)` before the first message. It passes the rejected block to `onError` and shows the `invalid` line in its place when the block is the root or a component on the surface already refers to it. A valid block with the same id replaces the line. A block that was already on the surface stays as it was.
+
+Errors that a block finds itself, such as a title that never arrived, also go to `surface.onError`, where A2UI reports rejected messages. Their code is `VALIDATION_FAILED`, or `RENDER_FAILED` when the component threw. A block that throws does not affect the rest of the surface.
 
 To use the blocks together with the A2UI Basic catalog, derive one catalog from both:
 
@@ -122,11 +148,22 @@ import { approval } from "./blocks/approval/approval";
 const catalog = createCatalog([approval]);
 const { registry, handlers } = createRegistry([approval], {
   onEvent: ({ event, componentId }) => console.log(event, componentId),
+  onError: ({ block, id, issues }) => console.error(block, id, issues),
 });
 
 <JSONUIProvider registry={registry} handlers={handlers}>
-  <Renderer spec={spec} registry={registry} />
+  <Renderer spec={spec} registry={registry} loading={isStreaming} />
 </JSONUIProvider>;
+```
+
+Pass `loading` while the spec streams, for example `isStreaming` from `useUIStream`. Without it, every spec counts as complete, so a block that is still arriving shows the `invalid` line and calls `onError`.
+
+If you compile the stream yourself, start with an empty spec. Without `elements`, `Renderer` throws a `TypeError` as soon as `root` arrives:
+
+```ts
+import { createSpecStreamCompiler, type Spec } from "@json-render/core";
+
+const compiler = createSpecStreamCompiler<Spec>({ root: "", elements: {} });
 ```
 
 To write the prompt on a server, use the schema files and the `catalog` entry point. Neither loads React:
@@ -139,7 +176,7 @@ import { approvalDefinition } from "./blocks/approval/approval.schema";
 const prompt = createCatalog([approvalDefinition]).prompt();
 ```
 
-json-render does not tell a component its own key, so the spec binds each event to the `cuiEvent` action and passes the event name and the component id as params. `catalog.prompt()` tells the agent to do this. If an event has no binding, or its binding names another event, the component sends nothing and logs an error. Inside `repeat`, every item has the same key, so give each one its own id, for example `{ "$template": "approval-${id}" }`.
+json-render does not tell a component its own key, so the spec binds each event to the `cuiEvent` action and passes the event name and the component id as params. `catalog.prompt()` tells the agent to do this. If an event has no binding, or its binding names another event, the component sends nothing and logs an error. The `id` in `onError` is the same component id; it is `undefined` when the spec binds no event of the block. Inside `repeat`, every item has the same key, so give each one its own id, for example `{ "$template": "approval-${id}" }`.
 
 ```json
 {
