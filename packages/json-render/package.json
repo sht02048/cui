@@ -1,10 +1,12 @@
 {
   "name": "@cuikit/json-render",
   "version": "0.0.0",
-  "description": "json-render adapter for the CUI chat components",
+  "description": "json-render adapter for CUI chat blocks",
   "license": "MIT",
   "files": [
-    "dist"
+    "dist",
+    "src",
+    "!src/**/*.test.*"
   ],
   "type": "module",
   "sideEffects": false,
@@ -13,6 +15,11 @@
       "@cuikit/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./catalog": {
+      "@cuikit/source": "./src/catalog.ts",
+      "types": "./dist/catalog.d.ts",
+      "default": "./dist/catalog.js"
     }
   },
   "publishConfig": {
@@ -20,6 +27,10 @@
       ".": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
+      },
+      "./catalog": {
+        "types": "./dist/catalog.d.ts",
+        "default": "./dist/catalog.js"
       }
     },
     "access": "public"
@@ -32,6 +43,7 @@
     "@cuikit/core": "workspace:^"
   },
   "devDependencies": {
+    "@cuikit/registry": "workspace:^",
     "@json-render/core": "^0.24.0",
     "@json-render/react": "^0.24.0",
     "@testing-library/dom": "^10.4.2",

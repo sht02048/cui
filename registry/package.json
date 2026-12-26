@@ -1,0 +1,24 @@
+{
+  "name": "@cuikit/registry",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Block sources that apps copy into their own code",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./*.schema": "./*/*.schema.ts",
+    "./*": "./*/*.tsx"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@cuikit/core": "workspace:^",
+    "react": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "vite": "^8.4.6"
+  }
+}

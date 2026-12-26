@@ -11,9 +11,9 @@ This document is read at the review stage. The independent review compares a pul
 
 Names in the examples are illustrative.
 
-## Define component props once, in `@cuikit/core`, with zod 4
+## Define block props once, in the block's schema file, with zod 4
 
-Each component's props have one definition: a zod 4 schema in `@cuikit/core`. The adapters build their catalogs from that definition and do not write the props again.
+Each block's props have one definition: a zod 4 schema in the block's schema file. The adapters build their catalogs from that definition and do not write the props again.
 
 ```ts
 // Avoid: the adapter writes the props again
@@ -21,12 +21,11 @@ const catalog = defineCatalog(schema, {
   components: { Notice: { props: z.object({ title: z.string() }) } },
 });
 
-// Prefer: the adapter reads the definition from @cuikit/core
-import { noticeDefinition } from "@cuikit/core";
-
-const catalog = defineCatalog(schema, {
-  components: { Notice: { props: noticeDefinition.props } },
-});
+// Prefer: the adapter reads the definition it receives
+const toCatalog = (definition: BlockDefinition) =>
+  defineCatalog(schema, {
+    components: { [definition.name]: { props: definition.props } },
+  });
 ```
 
 Why: when the two formats have separate definitions, a change reaches only one of them.
@@ -46,7 +45,7 @@ const catalog = new Catalog("https://example.com/catalog", "0.9", [
 ]);
 
 // Prefer: toPropsJsonSchema() in @cuikit/core calls z.toJSONSchema()
-import { noticeDefinition, toPropsJsonSchema } from "@cuikit/core";
+import { toPropsJsonSchema } from "@cuikit/core";
 
 const catalog = Catalog.fromJson({
   catalogId: "https://example.com/catalog",
@@ -60,7 +59,7 @@ Grounds: MIN-178
 
 ## Do not use reserved prop names
 
-Do not name a component prop `id`, `component`, `child`, `children`, `checks`, `accessibility`, `metadata`, or `catalogId`.
+Do not name a block prop `id`, `component`, `child`, `children`, `checks`, `accessibility`, `metadata`, or `catalogId`.
 
 ```ts
 // Avoid
@@ -91,3 +90,63 @@ const textStyle = (variant: TextVariant) => (variant === "caption" ? "caption" :
 Why: the 0.x upstreams add values without notice.
 
 Grounds: the same rule in Ganger's `CODING_STANDARDS.md`, MIN-177
+
+## Fill in all four fields of a block's guide
+
+Give `does`, `useWhen`, `avoidWhen`, and `emits` each their own content. `avoidWhen` names the situation and what to use instead. `emits` names the events. Do not repeat one field in another or write a placeholder.
+
+```ts
+// Avoid: the fields are filled in but say nothing new
+const guide = {
+  does: "Shows a notice.",
+  useWhen: "When you want to show a notice.",
+  avoidWhen: "N/A",
+  emits: "Events.",
+};
+
+// Prefer
+const guide = {
+  does: "Shows one message that the user can dismiss.",
+  useWhen: "The user should know about a result but does not have to act on it.",
+  avoidWhen: "When the user must agree before you continue, use an approval instead.",
+  emits: "`dismiss`.",
+};
+```
+
+Why: an agent picks a block from this text alone. `defineBlock` rejects a blank field, but it cannot tell whether the text helps.
+
+Grounds: MIN-200
+
+## A block's schema file does not import React
+
+Keep React, the view file, and anything that imports them out of `<block>.schema.ts`. The component goes in the view file, which imports the definition.
+
+```ts
+// Avoid: notice.schema.ts pulls in the view
+import { Notice } from "./notice.js";
+
+// Prefer: notice.tsx imports the definition from the schema file
+import { noticeDefinition } from "./notice.schema.js";
+
+export const notice = implementBlock(noticeDefinition, Notice);
+```
+
+Why: a server builds the agent's prompt from the schema files, and it should not have to load React for that.
+
+Grounds: MIN-200
+
+## The schema that agents see has meanings, not looks
+
+Do not put a color, a class name, a `style`, or a size number in a block's props. Offer a value that says what the content means, and let the block's CSS decide how it looks.
+
+```ts
+// Avoid
+const props = z.object({ color: z.string(), className: z.string(), width: z.number() });
+
+// Prefer
+const props = z.object({ tone: z.enum(["default", "danger"]) });
+```
+
+Why: an agent does not know the host's theme, so a look that it picks breaks the host's design and dark mode.
+
+Grounds: MIN-200

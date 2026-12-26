@@ -1,7 +1,8 @@
 import { A2uiSurface, type ReactComponentImplementation } from "@a2ui/react";
 import { MessageProcessor } from "@a2ui/web_core";
 import { createCatalog } from "@cuikit/a2ui";
-import { type AnswerStatus, approval } from "@cuikit/core";
+import type { AnswerStatus } from "@cuikit/core";
+import { approval } from "@cuikit/registry/approval";
 import { useEffect, useMemo } from "react";
 
 import type { ActionHandler } from "./action-log.js";

@@ -2,7 +2,7 @@
   "name": "@cuikit/playground",
   "version": "0.0.0",
   "private": true,
-  "description": "Shows the same CUI components in A2UI and json-render side by side",
+  "description": "Shows the same CUI blocks in A2UI and json-render side by side",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -16,6 +16,7 @@
     "@cuikit/a2ui": "workspace:^",
     "@cuikit/core": "workspace:^",
     "@cuikit/json-render": "workspace:^",
+    "@cuikit/registry": "workspace:^",
     "@json-render/core": "^0.24.0",
     "@json-render/react": "^0.24.0",
     "react": "^19.3.1",

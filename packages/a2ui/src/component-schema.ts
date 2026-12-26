@@ -1,4 +1,4 @@
-import { type ComponentDefinition, toPropsJsonSchema } from "@cuikit/core";
+import { type BlockDefinition, toBlockDescription, toPropsJsonSchema } from "@cuikit/core";
 
 type PropsJsonSchema = ReturnType<typeof toPropsJsonSchema>;
 type PropJsonSchema = NonNullable<PropsJsonSchema["properties"]>[string];
@@ -37,8 +37,8 @@ function toBindable(componentName: string, propName: string, schema: PropJsonSch
   };
 }
 
-export function toComponentSchema(definition: ComponentDefinition) {
-  const { name, description, bindableProps } = definition;
+export function toComponentSchema(definition: BlockDefinition) {
+  const { name, bindableProps } = definition;
   const { properties = {}, required = [], $defs } = toPropsJsonSchema(definition);
   if ($defs !== undefined) {
     throw new Error(
@@ -47,7 +47,7 @@ export function toComponentSchema(definition: ComponentDefinition) {
   }
   return {
     type: "object",
-    description,
+    description: toBlockDescription(definition),
     properties: {
       component: { const: name },
       ...Object.fromEntries(

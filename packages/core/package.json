@@ -1,10 +1,12 @@
 {
   "name": "@cuikit/core",
   "version": "0.0.0",
-  "description": "Component definitions and React components for AI chat UIs",
+  "description": "Runtime for CUI chat blocks: the block definition format and what every block shares",
   "license": "MIT",
   "files": [
-    "dist"
+    "dist",
+    "src",
+    "!src/**/*.test.*"
   ],
   "type": "module",
   "sideEffects": false,

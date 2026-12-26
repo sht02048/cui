@@ -4,33 +4,29 @@ import {
   type ReactComponentImplementation,
 } from "@a2ui/react";
 import { type ComponentApi, copyLoadedDefinition } from "@a2ui/web_core";
-import type { ComponentDefinition } from "@cuikit/core";
+import type { Block } from "@cuikit/core";
 
 const ROOT_DATA_PATH = "/";
 
-export function implementComponent(
-  definition: ComponentDefinition,
-  api: ComponentApi,
-): ReactComponentImplementation {
+export function implementComponent(block: Block, api: ComponentApi): ReactComponentImplementation {
   const isBindable = (propName: PropertyKey | undefined) =>
-    definition.bindableProps.some((bindable) => bindable === propName);
+    block.bindableProps.some((bindable) => bindable === propName);
 
   const implementation = createComponentImplementation(
     api,
     ({ props, context }: ReactA2uiComponentProps<Record<string, unknown>>) => {
       const resolved = new Map(
         Object.entries(props).filter(
-          ([name, value]) =>
-            name in definition.props.shape && (value !== null || !isBindable(name)),
+          ([name, value]) => name in block.props.shape && (value !== null || !isBindable(name)),
         ),
       );
-      const parsed = definition.props.safeParse(Object.fromEntries(resolved));
+      const parsed = block.props.safeParse(Object.fromEntries(resolved));
       if (!parsed.success) {
         const isWaitingForData = parsed.error.issues.every(
           ({ path: [name] }) => isBindable(name) && resolved.get(String(name)) === undefined,
         );
         if (!isWaitingForData) {
-          console.warn(`Invalid props for ${definition.name}: ${parsed.error.message}`);
+          console.warn(`Invalid props for ${block.name}: ${parsed.error.message}`);
         }
         return null;
       }
@@ -40,7 +36,7 @@ export function implementComponent(
         const event = dataPath === ROOT_DATA_PATH ? { name } : { name, context: { dataPath } };
         void context.dispatchAction({ event });
       };
-      return <definition.Component props={parsed.data} emit={emit} />;
+      return <block.Component props={parsed.data} emit={emit} />;
     },
   );
   copyLoadedDefinition(api, implementation);

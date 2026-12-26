@@ -1,4 +1,5 @@
-import { approval, defineComponent } from "@cuikit/core";
+import { type BlockGuide, defineBlock, implementBlock } from "@cuikit/core";
+import { approval } from "@cuikit/registry/approval";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
@@ -6,19 +7,30 @@ import { createCatalog } from "./index.js";
 
 const catalogId = "https://example.com/catalogs/chat/v1.json";
 
-const poll = defineComponent({
-  name: "Poll",
-  description: "A poll",
-  props: z.object({
-    question: z.string(),
-    votes: z.number().int().default(0),
-    closed: z.boolean(),
-    options: z.array(z.string()),
+const guide: BlockGuide = {
+  does: "Shows data.",
+  useWhen: "The user asks for the data.",
+  avoidWhen: "When there is no data, say so in text instead.",
+  emits: "nothing.",
+};
+
+const poll = implementBlock(
+  defineBlock({
+    name: "Poll",
+    guide,
+    props: z.object({
+      question: z.string(),
+      votes: z.number().int().default(0),
+      closed: z.boolean(),
+      options: z.array(z.string()),
+    }),
+    events: [],
+    bindableProps: ["question", "votes", "closed", "options"],
+    requiredForRender: ["question", "closed", "options"],
+    example: { question: "Lunch?", closed: false, options: ["Yes", "No"] },
   }),
-  events: [],
-  bindableProps: ["question", "votes", "closed", "options"],
-  Component: () => null,
-});
+  () => null,
+);
 
 describe("the catalog document for the agent", () => {
   it("describes the approval", () => {
@@ -29,7 +41,8 @@ describe("the catalog document for the agent", () => {
       catalogId,
       components: {
         Approval: {
-          description: approval.description,
+          description:
+            "Asks the user to approve or decline one action before the agent takes it. Emits `approve` or `decline`.",
           properties: {
             component: { const: "Approval" },
             title: {
@@ -67,27 +80,35 @@ describe("the catalog document for the agent", () => {
   });
 
   it("rejects a bindable prop that has no dynamic type", () => {
-    const table = defineComponent({
-      name: "Table",
-      description: "A table",
-      props: z.object({ rows: z.array(z.object({ label: z.string() })) }),
-      events: [],
-      bindableProps: ["rows"],
-      Component: () => null,
-    });
+    const table = implementBlock(
+      defineBlock({
+        name: "Table",
+        guide,
+        props: z.object({ rows: z.array(z.object({ label: z.string() })) }),
+        events: [],
+        bindableProps: ["rows"],
+        requiredForRender: ["rows"],
+        example: { rows: [{ label: "Total" }] },
+      }),
+      () => null,
+    );
 
     expect(() => createCatalog([table], { catalogId })).toThrow("Table.rows");
   });
 
   it("rejects props that need shared schema definitions", () => {
-    const badge = defineComponent({
-      name: "Badge",
-      description: "A badge",
-      props: z.object({ tone: z.enum(["info", "error"]).meta({ id: "Tone" }) }),
-      events: [],
-      bindableProps: [],
-      Component: () => null,
-    });
+    const badge = implementBlock(
+      defineBlock({
+        name: "Badge",
+        guide,
+        props: z.object({ tone: z.enum(["info", "error"]).meta({ id: "Tone" }) }),
+        events: [],
+        bindableProps: [],
+        requiredForRender: ["tone"],
+        example: { tone: "info" },
+      }),
+      () => null,
+    );
 
     expect(() => createCatalog([badge], { catalogId })).toThrow("Badge");
   });

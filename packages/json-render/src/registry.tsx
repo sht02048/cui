@@ -1,4 +1,4 @@
-import type { ComponentDefinition } from "@cuikit/core";
+import type { Block } from "@cuikit/core";
 import {
   type BaseComponentProps,
   type ComponentRegistry,
@@ -15,7 +15,7 @@ import { withBindingCheck } from "./event-binding.js";
 
 /** Options for {@link createRegistry}. */
 export interface CreateRegistryOptions {
-  /** Called once for each event that a user triggers in a CUI component. */
+  /** Called once for each event that a user triggers in a CUI block. */
   onEvent: (event: ComponentEvent) => void | Promise<void>;
 }
 
@@ -27,33 +27,31 @@ export interface CuiRegistry {
   handlers: Record<string, (params: Record<string, unknown>) => Promise<void>>;
 }
 
-function toRegistryComponent(definition: ComponentDefinition) {
+function toRegistryComponent(block: Block) {
   return function RegistryComponent({ props, emit, loading }: BaseComponentProps<unknown>) {
-    const parsed = definition.props.safeParse(props);
+    const parsed = block.props.safeParse(props);
     if (!parsed.success) {
       if (loading !== true) {
-        console.warn(`Invalid props for ${definition.name}: ${parsed.error.message}`);
+        console.warn(`Invalid props for ${block.name}: ${parsed.error.message}`);
       }
       return null;
     }
-    return <definition.Component props={parsed.data} emit={emit} />;
+    return <block.Component props={parsed.data} emit={emit} />;
   };
 }
 
 /**
- * Creates a json-render registry and its action handlers from CUI component definitions.
+ * Creates a json-render registry and its action handlers from CUI blocks.
  *
- * When the spec does not bind an event, or binds it with the name of another event, the component
+ * When the spec does not bind an event, or binds it with the name of another event, the block
  * sends nothing and logs an error.
  */
 export function createRegistry(
-  definitions: readonly ComponentDefinition[],
+  blocks: readonly Block[],
   { onEvent }: CreateRegistryOptions,
 ): CuiRegistry {
-  const { registry, handlers } = defineRegistry(createCatalog(definitions), {
-    components: Object.fromEntries(
-      definitions.map((definition) => [definition.name, toRegistryComponent(definition)]),
-    ),
+  const { registry, handlers } = defineRegistry(createCatalog(blocks), {
+    components: Object.fromEntries(blocks.map((block) => [block.name, toRegistryComponent(block)])),
     actions: {
       [COMPONENT_EVENT_ACTION]: async (params) => {
         await onEvent(componentEventSchema.parse(params));

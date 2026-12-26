@@ -4,18 +4,37 @@ Read [`AGENTS.md`](AGENTS.md) for the working rules. Pull requests target `main`
 
 ## Structure
 
-| Path                   | Package               | Role                                                                |
-| ---------------------- | --------------------- | ------------------------------------------------------------------- |
-| `packages/core`        | `@cuikit/core`        | Component definitions and React components                          |
-| `packages/a2ui`        | `@cuikit/a2ui`        | Adapter that exposes the components to A2UI                         |
-| `packages/json-render` | `@cuikit/json-render` | Adapter that exposes the components to json-render                  |
-| `apps/playground`      | `@cuikit/playground`  | Shows the same components in both renderers; private, not published |
+| Path                   | Package               | Role                                                             |
+| ---------------------- | --------------------- | ---------------------------------------------------------------- |
+| `registry`             | `@cuikit/registry`    | Block sources that apps copy; private, not published             |
+| `packages/core`        | `@cuikit/core`        | Runtime: the block definition format and what every block shares |
+| `packages/a2ui`        | `@cuikit/a2ui`        | Adapter that exposes blocks to A2UI                              |
+| `packages/json-render` | `@cuikit/json-render` | Adapter that exposes blocks to json-render                       |
+| `apps/playground`      | `@cuikit/playground`  | Shows the same blocks in both renderers; private, not published  |
 
-The packages are ESM only. Inside the repository, typecheck and tests resolve `@cuikit/*` imports to `src` through the `@cuikit/source` export condition, so they do not need a build first. `pnpm build` and published packages use `dist`.
+A CLI that copies block sources into an app comes next. It does not exist yet.
+
+[`GLOSSARY.md`](GLOSSARY.md) defines block, part, runtime, adapter, and host.
+
+### Block sources
+
+Each block is a folder in `registry` with three files, named after the folder:
+
+| File                                   | Content                                                                                                        |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `registry/approval/approval.schema.ts` | What agents see, made with `defineBlock`: name, guide, props, events, and an example. It does not import React |
+| `registry/approval/approval.tsx`       | The React component, joined to the definition with `implementBlock`                                            |
+| `registry/approval/approval.css`       | The styles. Empty for now                                                                                      |
+
+Tests and the playground import blocks from `@cuikit/registry/<block>` and `@cuikit/registry/<block>.schema`. `registry/registry.test.ts` finds every folder in `registry` and checks its files, guide, and example, so a new block needs no new entry there.
+
+### Packages
+
+The published packages are ESM only. The build does not minify them, and they ship source maps and `src`, so that a coding agent can read them in `node_modules`. An entry point that uses React starts with `"use client"`. `@cuikit/core` and `@cuikit/json-render/catalog` do not load React, so a server can use them to build a prompt. Inside the repository, typecheck and tests resolve `@cuikit/*` imports to `src` through the `@cuikit/source` export condition, so they do not need a build first. `pnpm build` and published packages use `dist`.
 
 [Changesets](https://github.com/changesets/changesets) keeps the three packages on one version.
 
-The playground draws the same approval from a fixed A2UI message list and a fixed json-render spec, so it needs no model and no API key. `pnpm dev` reads the packages from `src`, so a change in a component shows up without a build.
+The playground draws the same approval block from a fixed A2UI message list and a fixed json-render spec, so it needs no model and no API key. `pnpm dev` reads the packages from `src` and the blocks from `registry`, so a change in either shows up without a build.
 
 ## Getting started
 

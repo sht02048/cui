@@ -1,8 +1,11 @@
 export { type AnswerStatus, answerStatusSchema } from "./answer-status.js";
-export { approval } from "./approval.js";
 export {
-  type ComponentDefinition,
-  type ComponentInput,
-  defineComponent,
-} from "./component-definition.js";
+  type Block,
+  type BlockDefinition,
+  type BlockGuide,
+  type BlockInput,
+  defineBlock,
+  implementBlock,
+} from "./block-definition.js";
+export { toBlockDescription } from "./block-description.js";
 export { toPropsJsonSchema } from "./props-json-schema.js";
