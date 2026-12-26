@@ -1,9 +1,9 @@
-import { approvalDefinition } from "@cuikit/registry/approval.schema";
 import { describe, expect, it } from "vitest";
 
+import { blocks } from "./blocks.js";
 import { CASES_DIRECTORY, loadCases, parseCase } from "./eval-case.js";
 
-const definitions = new Map([[approvalDefinition.name, approvalDefinition]]);
+const definitions = new Map(blocks.map((block) => [block.name, block]));
 
 describe("the case files", () => {
   const cases = loadCases(CASES_DIRECTORY);

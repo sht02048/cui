@@ -1,7 +1,6 @@
 import { parseArgs } from "node:util";
 
-import { approval } from "@cuikit/registry/approval";
-
+import { blocks } from "./blocks.js";
 import { createClaude } from "./claude.js";
 import { CASES_DIRECTORY, loadCases } from "./eval-case.js";
 import { formatResult, formatTotals } from "./report.js";
@@ -24,7 +23,7 @@ async function main(): Promise<number> {
   const cases = loadCases(CASES_DIRECTORY);
   console.log(`Model: ${values.model}\n`);
   const results: CaseResult[] = [];
-  for await (const result of runCases(cases, [approval], createClaude(apiKey, values.model))) {
+  for await (const result of runCases(cases, blocks, createClaude(apiKey, values.model))) {
     results.push(result);
     console.log(formatResult(result));
   }

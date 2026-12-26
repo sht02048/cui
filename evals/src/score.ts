@@ -28,7 +28,7 @@ export function findFailures(expected: Expectation, output: AgentOutput): string
   const names = new Set(blocks.map(({ name }) => name));
   return [
     ...(expected.noUi && output.kind === "ui"
-      ? [`Expected text only, but the answer has UI (${[...names].join(", ") || "no blocks"}).`]
+      ? [`Expected text only, but the answer has UI (${[...names].join(", ")}).`]
       : []),
     ...expected.requiredBlocks.flatMap((required) => findMissingBlock(required, blocks)),
     ...expected.forbiddenBlocks

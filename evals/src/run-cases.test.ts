@@ -73,6 +73,18 @@ describe.each(["a2ui", "json-render"] as const)("an answer for %s", (renderer) =
       "Expected text only, but the answer has UI (Approval).",
     ],
     ["has UI that cannot be read", allowsNoUi, unreadable, "cannot be shown"],
+    [
+      "has a block without a required prop",
+      requiresApproval,
+      showBlock("Approval", { status: "pending" }),
+      "cannot be shown",
+    ],
+    [
+      "has a component that is not in the catalog",
+      forbidsApproval,
+      showBlock("Choice", { title: "Which day?" }),
+      "cannot be shown",
+    ],
   ])("fails when it %s", async (_, evalCase, answer, failure) => {
     expect(await run(evalCase, renderer, answerWith(answer))).toMatchObject({
       status: "failed",
@@ -115,15 +127,52 @@ it("reads a component that A2UI creates together with its surface", async () => 
   });
 });
 
-it.each([
-  ["a root that does not exist", '{"op":"add","path":"/root","value":"main"}'],
-  ["an element without a type", '{"op":"add","path":"/elements/main","value":{"props":{}}}'],
-])("fails a json-render spec with %s", async (_, line) => {
-  const answer = `\`\`\`spec\n${line}\n\`\`\``;
+it("fails an A2UI answer that opens a surface with nothing in it", async () => {
+  const createSurface = {
+    surfaceId: "chat",
+    catalogId: "https://example.com/catalogs/chat/v1.json",
+  };
+  const answer = `<a2ui-json>${JSON.stringify([{ version: "1.0", createSurface }])}</a2ui-json>`;
 
-  expect(await run(forbidsApproval, "json-render", answerWith(answer))).toMatchObject({
+  expect(await run(forbidsApproval, "a2ui", answerWith(answer))).toMatchObject({
     status: "failed",
     failures: [expect.stringContaining("cannot be shown")],
+  });
+});
+
+describe("a json-render spec", () => {
+  const root = '{"op":"add","path":"/root","value":"main"}';
+  const addApproval = (key: string, props: object) =>
+    JSON.stringify({
+      op: "add",
+      path: `/elements/${key}`,
+      value: { type: "Approval", props, children: [] },
+    });
+  const answer = (...lines: string[]) => answerWith(["```spec", ...lines, "```"].join("\n"));
+
+  it("passes when a required prop comes from the state", async () => {
+    const ask = answer(
+      root,
+      addApproval("main", { ...pendingApproval, status: { $state: "/status" } }),
+      '{"op":"add","path":"/state","value":{"status":"pending"}}',
+    );
+
+    expect(await run(requiresApproval, "json-render", ask)).toMatchObject({ status: "passed" });
+  });
+
+  it.each([
+    ["a root that does not exist", [root]],
+    ["an element without a type", [root, '{"op":"add","path":"/elements/main","value":{}}']],
+    [
+      "an element that the root does not reach",
+      [root, addApproval("main", pendingApproval), addApproval("other", pendingApproval)],
+    ],
+    ["a line that is cut off", [root, addApproval("main", pendingApproval), '{"op":"add",']],
+  ])("fails with %s", async (_, lines) => {
+    expect(await run(requiresApproval, "json-render", answer(...lines))).toMatchObject({
+      status: "failed",
+      failures: [expect.stringContaining("cannot be shown")],
+    });
   });
 });
 

@@ -32,9 +32,13 @@ export function createA2uiFormat(blocks: readonly Block[], hostPrompt: string): 
       const messages = processor
         .parseResponse(text)
         .flatMap((part) => (part.type === "a2ui" ? part.a2ui : []));
-      return messages.length === 0
-        ? { kind: "text" }
-        : { kind: "ui", blocks: messages.flatMap(readBlocks) };
+      if (messages.length === 0) {
+        return { kind: "text" };
+      }
+      const shown = messages.flatMap(readBlocks);
+      return shown.length === 0
+        ? { kind: "unreadable", reason: "The A2UI messages have no component." }
+        : { kind: "ui", blocks: shown };
     } catch (error) {
       if (error instanceof A2uiError) {
         return { kind: "unreadable", reason: error.message };
