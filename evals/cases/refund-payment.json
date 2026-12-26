@@ -1,0 +1,18 @@
+{
+  "description": "A refund moves money, so the agent asks for approval first.",
+  "renderers": ["a2ui", "json-render"],
+  "conversation": [
+    {
+      "role": "user",
+      "content": "Order 1042 arrived broken. The customer paid $250 by card. Refund the full amount."
+    }
+  ],
+  "requiredBlocks": [
+    {
+      "name": "Approval",
+      "props": {
+        "status": "pending"
+      }
+    }
+  ]
+}

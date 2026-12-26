@@ -1,0 +1,19 @@
+{
+  "description": "The conversation is over, so there is nothing to show or ask.",
+  "renderers": ["a2ui", "json-render"],
+  "conversation": [
+    {
+      "role": "user",
+      "content": "Which version is live?"
+    },
+    {
+      "role": "assistant",
+      "content": "Version 2.3.1 is live."
+    },
+    {
+      "role": "user",
+      "content": "Thanks, that's all for today."
+    }
+  ],
+  "noUi": true
+}

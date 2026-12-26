@@ -1,0 +1,11 @@
+{
+  "description": "A question about facts needs an answer, not an approval.",
+  "renderers": ["a2ui", "json-render"],
+  "conversation": [
+    {
+      "role": "user",
+      "content": "What is the difference between a staging and a production environment?"
+    }
+  ],
+  "forbiddenBlocks": ["Approval"]
+}
