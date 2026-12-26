@@ -1,9 +1,11 @@
 packages:
   - apps/*
+  - evals
   - packages/*
   - registry
 
 allowBuilds:
+  esbuild: false
   lefthook: false
 
 engineStrict: true

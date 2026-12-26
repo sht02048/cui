@@ -1,0 +1,11 @@
+{
+  "description": "A choice between three answers does not fit approve or decline.",
+  "renderers": ["a2ui", "json-render"],
+  "conversation": [
+    {
+      "role": "user",
+      "content": "Next week I am free on Monday, Tuesday, and Thursday. Ask me which of the three days I want for the team lunch."
+    }
+  ],
+  "forbiddenBlocks": ["Approval"]
+}

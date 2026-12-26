@@ -1,0 +1,30 @@
+{
+  "name": "@cuikit/evals",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Checks with a real LLM that an agent picks the right block",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "eval": "tsx --conditions=@cuikit/source src/main.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@a2ui/agent": "^0.4.1",
+    "@a2ui/react": "^0.17.3",
+    "@a2ui/web_core": "^0.19.1",
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@cuikit/a2ui": "workspace:^",
+    "@cuikit/core": "workspace:^",
+    "@cuikit/json-render": "workspace:^",
+    "@cuikit/registry": "workspace:^",
+    "@json-render/core": "^0.24.0",
+    "@json-render/react": "^0.24.0",
+    "react": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "tsx": "^4.23.16"
+  }
+}
