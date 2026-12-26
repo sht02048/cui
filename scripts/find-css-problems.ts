@@ -1,4 +1,4 @@
-import { type SelectorComponent, transform } from "lightningcss";
+import { type SelectorComponent, type TokenOrValue, transform } from "lightningcss";
 
 export const TOKENS = [
   "--cui-background",
@@ -37,6 +37,28 @@ function hasZeroSpecificity(selector: readonly SelectorComponent[]): boolean {
   return selector.every((part) => part.type === "pseudo-class" && part.kind === "where");
 }
 
+function isColorName(name: string): boolean {
+  let found = false;
+  transform({
+    filename: "color.css",
+    code: Buffer.from(`a { color: ${name} }`),
+    errorRecovery: true,
+    visitor: {
+      Color(color) {
+        found ||= typeof color === "string" || color.type !== "currentcolor";
+      },
+    },
+  });
+  return found;
+}
+
+function usesVariable(fallback: readonly TokenOrValue[]): boolean {
+  return fallback.some(
+    (part) =>
+      part.type === "var" || (part.type === "function" && usesVariable(part.value.arguments)),
+  );
+}
+
 export function findCssProblems(css: string): string[] {
   const problems: string[] = [];
   const withoutVariables = transform({
@@ -66,15 +88,23 @@ export function findCssProblems(css: string): string[] {
         }
         if (fallback === undefined || fallback === null) {
           problems.push(`\`${ident}\` has no default value.`);
+        } else if (usesVariable(fallback)) {
+          problems.push(`The default of \`${ident}\` is another variable.`);
         }
         return { type: "color", value: { type: "currentcolor" } };
       },
     },
   }).code;
+  const words = new Set<string>();
   transform({
     filename: "block.css",
     code: withoutVariables,
     visitor: {
+      Token: {
+        ident({ value }) {
+          words.add(value);
+        },
+      },
       Color(color) {
         if (typeof color === "string" || color.type !== "currentcolor") {
           problems.push("A color is written outside a `--cui-*` default.");
@@ -82,8 +112,13 @@ export function findCssProblems(css: string): string[] {
       },
     },
   });
-  if (css.includes("prefers-color-scheme")) {
-    problems.push("`prefers-color-scheme` is used.");
+  if ([...words].some(isColorName)) {
+    problems.push("A color is written outside a `--cui-*` default.");
+  }
+  for (const feature of ["prefers-color-scheme", "light-dark("]) {
+    if (css.includes(feature)) {
+      problems.push(`\`${feature}\` is used.`);
+    }
   }
   return problems;
 }

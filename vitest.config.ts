@@ -12,6 +12,7 @@ export default defineConfig({
           name: "packages",
           include: ["{apps,packages}/*/src/**/*.test.{ts,tsx}", "registry/**/*.test.{ts,tsx}"],
           environment: "happy-dom",
+          css: true,
           server: { deps: { inline: [/@json-render/] } },
         },
       },

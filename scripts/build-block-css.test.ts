@@ -42,6 +42,25 @@ describe.each(listBlocks(registry))("the built CSS of %s", (block) => {
   });
 });
 
+describe("the built CSS of the approval", () => {
+  const { plain } = buildBlockCss("approval.css", read("approval"));
+  const readRule = (part: string) =>
+    plain.split("\n\n").find((rule) => rule.split("{")[0]?.includes(part));
+
+  it("gives the approve button the destructive colors when the tone is `danger`", () => {
+    const rule = readRule('[data-cui-tone="danger"] [data-cui-slot="approval-approve"]');
+
+    expect(rule).toContain("background-color: var(--cui-destructive, ");
+    expect(rule).toContain("  color: var(--cui-destructive-foreground, ");
+  });
+
+  it.each(["approve", "decline"])("outlines the focused %s button with the ring", (button) => {
+    expect(readRule(`[data-cui-slot="approval-${button}"]:focus-visible`)).toMatch(
+      /outline: 2px solid var\(--cui-ring, /,
+    );
+  });
+});
+
 describe("the style check", () => {
   const color = "color: var(--cui-foreground, #111)";
 
@@ -61,9 +80,29 @@ describe("the style check", () => {
       message: "A color",
     },
     {
-      problem: "light-dark()",
-      css: ":where([data-cui-slot]) { color: light-dark(#111, #eee) }",
+      problem: "a named color mixed with a token",
+      css: ":where([data-cui-slot]) { color: color-mix(in srgb, var(--cui-muted, #eee), black) }",
       message: "A color",
+    },
+    {
+      problem: "a named color in a property that Lightning CSS does not parse",
+      css: ":where([data-cui-slot]) { scrollbar-color: red blue }",
+      message: "A color",
+    },
+    {
+      problem: "light-dark() around tokens",
+      css: ":where([data-cui-slot]) { color: light-dark(var(--cui-muted, #eee), var(--cui-ring, #111)) }",
+      message: "`light-dark(`",
+    },
+    {
+      problem: "light-dark() in a default",
+      css: ":where([data-cui-slot]) { color: var(--cui-muted, light-dark(#eee, #111)) }",
+      message: "`light-dark(`",
+    },
+    {
+      problem: "another variable in a default",
+      css: ":where([data-cui-slot]) { color: var(--cui-ring, var(--primary, #111)) }",
+      message: "another variable",
     },
     {
       problem: "a token without a default",
