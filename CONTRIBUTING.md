@@ -88,7 +88,7 @@ A case is one JSON file. CI checks the format of every case file, and that the b
 | `forbiddenBlocks` | Names of blocks that must not be in the answer                                                        |
 | `noUi`            | `true` when the answer must be text only                                                              |
 
-UI that the renderer cannot show, such as broken JSON or a block with invalid props, fails every case. UI written outside the format that the prompt asks for counts as text, because the app shows it as text.
+UI that the renderer cannot show, such as broken JSON or a block with invalid props, fails every case. UI written outside the format that the prompt asks for counts as text, because the app shows it as text. The scorer does not notice an A2UI binding that points to missing data, or a block that the same answer hides or deletes.
 
 `evals/src/blocks.ts` lists the blocks that the model can pick from. Add a new block there before you write cases for it.
 

@@ -2,7 +2,6 @@ import { type Block, readBlock } from "@cuikit/core";
 import { createCatalog, customRules } from "@cuikit/json-render/catalog";
 import {
   applySpecPatch,
-  formatSpecIssues,
   resolveElementProps,
   type Spec,
   type SpecStreamLine,
@@ -35,7 +34,7 @@ function readElements(spec: Spec, blocks: readonly Block[]): OutputBlock[] {
     ({ severity, code }) => severity === "error" || code === "orphaned_element",
   );
   if (problems.length > 0) {
-    throw new Error(formatSpecIssues(problems));
+    throw new Error(problems.map(({ message }) => message).join("\n"));
   }
   return Object.values(elements).map(({ type, props }) => {
     const block = blocks.find(({ name }) => name === type);

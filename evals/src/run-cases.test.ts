@@ -161,18 +161,30 @@ describe("a json-render spec", () => {
   });
 
   it.each([
-    ["a root that does not exist", [root]],
-    ["an element without a type", [root, '{"op":"add","path":"/elements/main","value":{}}']],
+    ["a root that does not exist", [root], '"main"'],
+    [
+      "an element without a type",
+      [root, '{"op":"add","path":"/elements/main","value":{}}'],
+      "type",
+    ],
     [
       "an element that the root does not reach",
       [root, addApproval("main", pendingApproval), addApproval("other", pendingApproval)],
+      '"other"',
     ],
-    ["a line that is cut off", [root, addApproval("main", pendingApproval), '{"op":"add",']],
-  ])("fails with %s", async (_, lines) => {
-    expect(await run(requiresApproval, "json-render", answer(...lines))).toMatchObject({
+    [
+      "a line that is cut off",
+      [root, addApproval("main", pendingApproval), '{"op":"add",'],
+      '{"op":"add",',
+    ],
+  ])("fails with %s and names the problem", async (_, lines, detail) => {
+    const result = await run(requiresApproval, "json-render", answer(...lines));
+
+    expect(result).toMatchObject({
       status: "failed",
       failures: [expect.stringContaining("cannot be shown")],
     });
+    expect(result).toMatchObject({ failures: [expect.stringContaining(detail)] });
   });
 });
 
