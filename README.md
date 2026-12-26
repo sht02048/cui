@@ -10,9 +10,62 @@ CUI is a library of chat UI components for AI agents. Each component is defined 
 | `@cuikit/a2ui`        | Adapter that exposes the components to A2UI        |
 | `@cuikit/json-render` | Adapter that exposes the components to json-render |
 
+## Use with json-render
+
+```tsx
+import { approval } from "@cuikit/core";
+import { createCatalog, createRegistry } from "@cuikit/json-render";
+import { JSONUIProvider, Renderer } from "@json-render/react";
+
+const catalog = createCatalog([approval]);
+const { registry, handlers } = createRegistry([approval], {
+  onEvent: ({ event, componentId }) => console.log(event, componentId),
+});
+
+<JSONUIProvider registry={registry} handlers={handlers}>
+  <Renderer spec={spec} registry={registry} />
+</JSONUIProvider>;
+```
+
+json-render does not tell a component its own key, so the spec binds each event to the `cuiEvent` action and passes the event name and the component id as params. `catalog.prompt()` tells the agent to do this.
+
+```json
+{
+  "root": "deploy-approval",
+  "elements": {
+    "deploy-approval": {
+      "type": "Approval",
+      "props": { "title": "Deploy to production?", "status": "pending" },
+      "children": [],
+      "on": {
+        "approve": {
+          "action": "cuiEvent",
+          "params": { "event": "approve", "componentId": "deploy-approval" }
+        },
+        "decline": {
+          "action": "cuiEvent",
+          "params": { "event": "decline", "componentId": "deploy-approval" }
+        }
+      }
+    }
+  }
+}
+```
+
+To add the components to an app that has its own catalog, merge the records:
+
+```ts
+const merged = defineCatalog(schema, {
+  components: { ...appCatalog.data.components, ...catalog.data.components },
+  actions: { ...appCatalog.data.actions, ...catalog.data.actions },
+});
+const mergedRegistry = { ...appRegistry, ...registry };
+const mergedHandlers = { ...appHandlers, ...handlers };
+```
+
 ## Status
 
-Pre-release. The packages are empty for now and are not published to npm.
+Pre-release. The packages are not published to npm. `Approval` is the first component, and it works in json-render. The A2UI adapter is still empty.
 
 To work on CUI, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
