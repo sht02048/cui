@@ -6,7 +6,8 @@ import {
   type ProcessableMessage,
 } from "@a2ui/web_core";
 import { basicCatalog } from "@a2ui/web_core/catalogs/basic/v1";
-import { approval, defineComponent } from "@cuikit/core";
+import { defineBlock, implementBlock } from "@cuikit/core";
+import { approval } from "@cuikit/registry/approval";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -15,6 +16,8 @@ import { z } from "zod";
 import { createCatalog } from "./index.js";
 
 const CATALOG_ID = "https://example.com/catalogs/chat/v1.json";
+const APPROVAL_DESCRIPTION =
+  "Asks the user to approve or decline one action before the agent takes it. Emits `approve` or `decline`.";
 const surfaceId = "chat";
 const cui = createCatalog([approval], { catalogId: CATALOG_ID });
 
@@ -157,21 +160,30 @@ describe("the catalog document after a render", () => {
 
     expect(screen.getByRole("heading")).toBeDefined();
     expect(catalog.toJson()).toMatchObject({
-      components: { Approval: { description: approval.description } },
+      components: { Approval: { description: APPROVAL_DESCRIPTION } },
     });
   });
 });
 
 describe("a component with a strict props schema", () => {
   it("renders a bound prop", () => {
-    const notice = defineComponent({
-      name: "Notice",
-      description: "A notice",
-      props: z.strictObject({ title: z.string() }),
-      events: [],
-      bindableProps: ["title"],
-      Component: ({ props }) => <p role="status">{props.title}</p>,
-    });
+    const notice = implementBlock(
+      defineBlock({
+        name: "Notice",
+        guide: {
+          does: "Shows a notice.",
+          useWhen: "The user needs to know something.",
+          avoidWhen: "The user must answer.",
+          emits: "nothing.",
+        },
+        props: z.strictObject({ title: z.string() }),
+        events: [],
+        bindableProps: ["title"],
+        requiredForRender: ["title"],
+        example: { title: "Saved" },
+      }),
+      ({ props }) => <p role="status">{props.title}</p>,
+    );
     openSurface(
       [
         updateComponents({ id: "root", component: "Notice", title: { "@path": "/title" } }),

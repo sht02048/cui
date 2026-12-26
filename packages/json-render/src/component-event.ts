@@ -8,7 +8,7 @@ export const componentEventSchema = z.object({
 });
 
 /**
- * An answer that a user gave through a CUI component: the name of the event, such as `approve`,
- * and the id of the component. Both come from the action params in the spec.
+ * An answer that a user gave through a CUI block: the name of the event, such as `approve`,
+ * and the id of its component. Both come from the action params in the spec.
  */
 export type ComponentEvent = z.output<typeof componentEventSchema>;

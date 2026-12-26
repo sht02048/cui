@@ -1,4 +1,4 @@
-import { approval } from "@cuikit/core";
+import { approval } from "@cuikit/registry/approval";
 import { defineCatalog, type Spec } from "@json-render/core";
 import { defineRegistry, JSONUIProvider, Renderer, schema } from "@json-render/react";
 import { cleanup, render, screen, within } from "@testing-library/react";

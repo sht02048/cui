@@ -1,6 +1,6 @@
 import type { ReactComponentImplementation } from "@a2ui/react";
 import { Catalog } from "@a2ui/web_core";
-import type { ComponentDefinition } from "@cuikit/core";
+import type { Block } from "@cuikit/core";
 
 import { toComponentSchema } from "./component-schema.js";
 import { implementComponent } from "./react-component.js";
@@ -9,7 +9,7 @@ import { implementComponent } from "./react-component.js";
 export interface CreateCatalogOptions {
   /**
    * Id that agents name in `createSurface`, usually a URI. Use a new id when the list of
-   * definitions changes, because an agent takes the id as a fixed set of components.
+   * blocks changes, because an agent takes the id as a fixed set of components.
    */
   catalogId: string;
 }
@@ -30,22 +30,20 @@ function cacheDocumentBeforeRender(catalog: Catalog<ReactComponentImplementation
   catalog.toJson();
 }
 
-/** Creates an A2UI v1.0 catalog and its React components from CUI component definitions. */
+/** Creates an A2UI v1.0 catalog and its React components from CUI blocks. */
 export function createCatalog(
-  definitions: readonly ComponentDefinition[],
+  blocks: readonly Block[],
   { catalogId }: CreateCatalogOptions,
 ): CuiCatalog {
   const schemas = Catalog.fromJson({
     $schema: "https://json-schema.org/draft/2020-12/schema",
     protocolVersion: "1.0",
     catalogId,
-    components: Object.fromEntries(
-      definitions.map((definition) => [definition.name, toComponentSchema(definition)]),
-    ),
+    components: Object.fromEntries(blocks.map((block) => [block.name, toComponentSchema(block)])),
   });
-  const components = definitions.flatMap((definition) => {
-    const api = schemas.components.get(definition.name);
-    return api === undefined ? [] : [implementComponent(definition, api)];
+  const components = blocks.flatMap((block) => {
+    const api = schemas.components.get(block.name);
+    return api === undefined ? [] : [implementComponent(block, api)];
   });
   const catalog = schemas.withEntries(components, []);
   cacheDocumentBeforeRender(catalog);

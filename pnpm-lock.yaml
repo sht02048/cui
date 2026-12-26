@@ -233,6 +233,9 @@ importers:
       '@cuikit/json-render':
         specifier: workspace:^
         version: link:../../packages/json-render
+      '@cuikit/registry':
+        specifier: workspace:^
+        version: link:../../registry
       '@json-render/core':
         specifier: ^0.24.0
         version: 0.24.0(zod@4.6.7)
@@ -283,6 +286,9 @@ importers:
       '@a2ui/web_core':
         specifier: ^0.19.1
         version: 0.19.1
+      '@cuikit/registry':
+        specifier: workspace:^
+        version: link:../../registry
       '@testing-library/dom':
         specifier: ^10.4.2
         version: 10.4.2
@@ -326,6 +332,9 @@ importers:
         specifier: workspace:^
         version: link:../core
     devDependencies:
+      '@cuikit/registry':
+        specifier: workspace:^
+        version: link:../../registry
       '@json-render/core':
         specifier: ^0.24.0
         version: 0.24.0(zod@4.6.7)
@@ -356,6 +365,25 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+
+  registry:
+    dependencies:
+      '@cuikit/core':
+        specifier: workspace:^
+        version: link:../packages/core
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@types/react':
+        specifier: ^19.3.4
+        version: 19.3.4
+      vite:
+        specifier: ^8.4.6
+        version: 8.4.6(@types/node@24.19.5)(yaml@2.9.1)
 
 packages:
 

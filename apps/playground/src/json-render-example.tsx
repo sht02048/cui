@@ -1,5 +1,6 @@
-import { type AnswerStatus, approval } from "@cuikit/core";
+import type { AnswerStatus } from "@cuikit/core";
 import { createRegistry } from "@cuikit/json-render";
+import { approval } from "@cuikit/registry/approval";
 import { JSONUIProvider, Renderer } from "@json-render/react";
 import { useMemo } from "react";
 
