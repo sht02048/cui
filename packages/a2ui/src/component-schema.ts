@@ -39,7 +39,12 @@ function toBindable(componentName: string, propName: string, schema: PropJsonSch
 
 export function toComponentSchema(definition: ComponentDefinition) {
   const { name, description, bindableProps } = definition;
-  const { properties = {}, required = [] } = toPropsJsonSchema(definition);
+  const { properties = {}, required = [], $defs } = toPropsJsonSchema(definition);
+  if ($defs !== undefined) {
+    throw new Error(
+      `${name} cannot use recursive props or props with a schema id: the A2UI catalog has no place for their shared definitions (${Object.keys($defs).join(", ")}).`,
+    );
+  }
   return {
     type: "object",
     description,

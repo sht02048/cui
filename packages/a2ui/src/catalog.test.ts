@@ -78,4 +78,17 @@ describe("the catalog document for the agent", () => {
 
     expect(() => createCatalog([table], { catalogId })).toThrow("Table.rows");
   });
+
+  it("rejects props that need shared schema definitions", () => {
+    const badge = defineComponent({
+      name: "Badge",
+      description: "A badge",
+      props: z.object({ tone: z.enum(["info", "error"]).meta({ id: "Tone" }) }),
+      events: [],
+      bindableProps: [],
+      Component: () => null,
+    });
+
+    expect(() => createCatalog([badge], { catalogId })).toThrow("Badge");
+  });
 });

@@ -18,8 +18,16 @@ export interface CreateCatalogOptions {
 export interface CuiCatalog {
   /** A2UI v1.0 catalog for `MessageProcessor`. `catalog.toJson()` is the document to send to an agent. */
   catalog: Catalog<ReactComponentImplementation>;
-  /** The components of `catalog`, for an app that adds them to its own catalog. */
+  /**
+   * The components of `catalog`, for an app that adds them to its own catalog. Call `toJson()` on
+   * that catalog before its first render: `@a2ui/react` replaces the components when it renders
+   * them, and a document created after that lacks their descriptions.
+   */
   components: readonly ReactComponentImplementation[];
+}
+
+function cacheDocumentBeforeRender(catalog: Catalog<ReactComponentImplementation>) {
+  catalog.toJson();
 }
 
 /** Creates an A2UI v1.0 catalog and its React components from CUI component definitions. */
@@ -39,5 +47,7 @@ export function createCatalog(
     const api = schemas.components.get(definition.name);
     return api === undefined ? [] : [implementComponent(definition, api)];
   });
-  return { catalog: schemas.withEntries(components, []), components };
+  const catalog = schemas.withEntries(components, []);
+  cacheDocumentBeforeRender(catalog);
+  return { catalog, components };
 }

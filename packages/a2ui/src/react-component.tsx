@@ -19,7 +19,10 @@ export function implementComponent(
     api,
     ({ props, context }: ReactA2uiComponentProps<Record<string, unknown>>) => {
       const resolved = new Map(
-        Object.entries(props).filter(([name, value]) => value !== null || !isBindable(name)),
+        Object.entries(props).filter(
+          ([name, value]) =>
+            name in definition.props.shape && (value !== null || !isBindable(name)),
+        ),
       );
       const parsed = definition.props.safeParse(Object.fromEntries(resolved));
       if (!parsed.success) {

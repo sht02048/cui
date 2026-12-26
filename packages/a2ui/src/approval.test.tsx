@@ -6,10 +6,11 @@ import {
   type ProcessableMessage,
 } from "@a2ui/web_core";
 import { basicCatalog } from "@a2ui/web_core/catalogs/basic/v1";
-import { approval } from "@cuikit/core";
+import { approval, defineComponent } from "@cuikit/core";
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 
 import { createCatalog } from "./index.js";
 
@@ -146,6 +147,40 @@ describe("a message with invalid props", () => {
     { problem: "a bound status", props: { status: { "@path": "/status" } }, path: "status" },
   ])("fails validation for $problem", ({ props, path }) => {
     expect(() => openSurface([updateComponents(approvalComponent(props))])).toThrow(path);
+  });
+});
+
+describe("the catalog document after a render", () => {
+  it("still carries the definition of the approval", () => {
+    const { catalog } = createCatalog([approval], { catalogId: CATALOG_ID });
+    openSurface([updateComponents(approvalComponent())], catalog);
+
+    expect(screen.getByRole("heading")).toBeDefined();
+    expect(catalog.toJson()).toMatchObject({
+      components: { Approval: { description: approval.description } },
+    });
+  });
+});
+
+describe("a component with a strict props schema", () => {
+  it("renders a bound prop", () => {
+    const notice = defineComponent({
+      name: "Notice",
+      description: "A notice",
+      props: z.strictObject({ title: z.string() }),
+      events: [],
+      bindableProps: ["title"],
+      Component: ({ props }) => <p role="status">{props.title}</p>,
+    });
+    openSurface(
+      [
+        updateComponents({ id: "root", component: "Notice", title: { "@path": "/title" } }),
+        updateDataModel({ title: "Saved" }),
+      ],
+      createCatalog([notice], { catalogId: CATALOG_ID }).catalog,
+    );
+
+    expect(screen.getByRole("status").textContent).toBe("Saved");
   });
 });
 

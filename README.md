@@ -79,7 +79,10 @@ const appCatalog = basicCatalog.derive({
   catalogId: "https://example.com/catalogs/app/v1.json",
   components: [...basicCatalog.components.keys(), ...components],
 });
+const appDocument = appCatalog.toJson();
 ```
+
+Call `toJson()` on a derived catalog before its first render. `@a2ui/react` 0.17 replaces the components when it renders them, and a document created after that lacks their descriptions. `createCatalog` does this for its own catalog.
 
 ### zod 3 and zod 4
 
