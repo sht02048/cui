@@ -1,0 +1,34 @@
+{
+  "name": "@cuikit/playground",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shows the same CUI components in A2UI and json-render side by side",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@a2ui/react": "^0.17.3",
+    "@a2ui/web_core": "^0.19.1",
+    "@cuikit/a2ui": "workspace:^",
+    "@cuikit/core": "workspace:^",
+    "@cuikit/json-render": "workspace:^",
+    "@json-render/core": "^0.24.0",
+    "@json-render/react": "^0.24.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "vite": "^8.4.6"
+  }
+}

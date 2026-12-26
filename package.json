@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "prepare": "lefthook install",
+    "dev": "pnpm --filter @cuikit/playground run dev",
     "typecheck": "tsc -p tsconfig.json && pnpm -r run typecheck",
     "lint": "oxlint --type-aware --deny-warnings",
     "format": "oxfmt",
