@@ -3,4 +3,4 @@
 "@cuikit/json-render": minor
 ---
 
-Add the `Approval` component and the json-render adapter that creates a catalog and a registry from component definitions.
+Add the json-render adapter that creates a catalog and a registry from blocks. `@cuikit/json-render/catalog` creates the catalog without loading React.
