@@ -9,7 +9,7 @@ export interface BlockGuide {
   useWhen: string;
   /** The situation in which an agent should not send the block, and what to use instead. */
   avoidWhen: string;
-  /** What the block sends back when the user answers. */
+  /** What the block sends back when the user answers. Continues a sentence that starts with "Emits". */
   emits: string;
 }
 

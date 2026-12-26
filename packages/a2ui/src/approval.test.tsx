@@ -173,7 +173,7 @@ describe("a component with a strict props schema", () => {
         guide: {
           does: "Shows a notice.",
           useWhen: "The user needs to know something.",
-          avoidWhen: "The user must answer.",
+          avoidWhen: "When the user must answer, use an approval instead.",
           emits: "nothing.",
         },
         props: z.strictObject({ title: z.string() }),

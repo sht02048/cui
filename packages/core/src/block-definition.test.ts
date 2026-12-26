@@ -6,7 +6,7 @@ import { type BlockGuide, defineBlock } from "./index.js";
 const guide: BlockGuide = {
   does: "Shows a notice.",
   useWhen: "The user needs to know something.",
-  avoidWhen: "The user must answer.",
+  avoidWhen: "When the user must answer, use an approval instead.",
   emits: "nothing.",
 };
 

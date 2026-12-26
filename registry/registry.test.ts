@@ -1,9 +1,11 @@
 import { type BlockDefinition, defineBlock } from "@cuikit/core";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("react", () => {
+const rejectReact = vi.hoisted(() => () => {
   throw new Error("A block schema file must not import React.");
 });
+vi.mock("react", rejectReact);
+vi.mock("react/jsx-runtime", rejectReact);
 
 const files = Object.keys(import.meta.glob("./*/*")).map((path) => path.split("/").slice(1));
 const blocks = [...new Set(files.map(([block = ""]) => block))];

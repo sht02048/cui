@@ -10,7 +10,7 @@ const catalogId = "https://example.com/catalogs/chat/v1.json";
 const guide: BlockGuide = {
   does: "Shows data.",
   useWhen: "The user asks for the data.",
-  avoidWhen: "There is no data.",
+  avoidWhen: "When there is no data, say so in text instead.",
   emits: "nothing.",
 };
 

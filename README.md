@@ -13,7 +13,7 @@ You own the blocks. Their source is copied into your app, so you and your coding
 | `@cuikit/a2ui`        | npm                                          | Adapter that exposes the blocks to A2UI                          |
 | `@cuikit/json-render` | npm                                          | Adapter that exposes the blocks to json-render                   |
 
-A CLI that copies blocks into your app is planned. Until then, copy a folder such as [`registry/approval`](registry/approval) yourself. The examples below assume that it is in `./blocks/approval`.
+A CLI that copies blocks into your app is planned. Until then, copy a folder such as [`registry/approval`](registry/approval) yourself. The examples below assume that it is in `./blocks/approval`. The view file imports `./approval.schema.js`; if your bundler does not resolve `.js` to a `.ts` file, remove the extension.
 
 A block is three files:
 
