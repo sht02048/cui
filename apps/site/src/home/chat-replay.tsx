@@ -2,10 +2,12 @@ import "../styles/chat.css";
 import "./chat-replay.css";
 
 import type { AnswerStatus } from "@cuikit/core";
+import { approval } from "@cuikit/registry/approval";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { A2uiPreview } from "../approval-stage/a2ui-preview.tsx";
+import { toApprovalMessage } from "../approval-stage/message.ts";
 import { findAnswer, SCENARIOS, toSentApproval } from "../approval-stage/scenario.ts";
+import { A2uiPreview } from "../stage/a2ui-preview.tsx";
 import { findTimedStep, hasReached, type Moment } from "./moments.ts";
 import { useReducedMotion } from "./use-reduced-motion.ts";
 
@@ -48,8 +50,11 @@ function Conversation({ onReplay }: { onReplay: () => void }) {
     return () => clearTimeout(timer);
   }, [moment]);
 
-  const approval = useMemo(
-    () => toSentApproval({ status, tone: "default", state: streaming ? "streaming" : "ready" }),
+  const message = useMemo(
+    () =>
+      toApprovalMessage(
+        toSentApproval({ status, tone: "default", state: streaming ? "streaming" : "ready" }),
+      ),
     [status, streaming],
   );
   const answerAsAgent = useCallback((event: string) => {
@@ -67,7 +72,12 @@ function Conversation({ onReplay }: { onReplay: () => void }) {
         {hasReached(moment, "announced") && <p className="chat-agent">{agentMessage}</p>}
         {hasReached(moment, "arriving") && (
           <div className="chat-block">
-            <A2uiPreview approval={approval} streaming={streaming} onEvent={answerAsAgent} />
+            <A2uiPreview
+              block={approval}
+              message={message}
+              streaming={streaming}
+              onEvent={answerAsAgent}
+            />
           </div>
         )}
         {hasReached(moment, "finished") && <p className="chat-agent">{REPLIES[status]}</p>}

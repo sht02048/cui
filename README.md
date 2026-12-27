@@ -104,6 +104,7 @@ Blocks import zod 4. If `package.json` does not have it, or has an older version
 | Name          | What you get                                                                  |
 | ------------- | ----------------------------------------------------------------------------- |
 | `approval`    | The approval block                                                            |
+| `connect`     | The connect block. See [Connect](#connect)                                    |
 | `theme`       | Optional CSS that sets every token, with dark colors. See [Styles](#styles)   |
 | `a2ui-bridge` | Optional CSS that gives A2UI Basic parts the same look. See [Styles](#styles) |
 
@@ -167,6 +168,23 @@ A click on a button sends its event and locks both buttons, so the user cannot a
 
 The agent sets `tone` to `danger` for an action that deletes something or is hard to undo. It never picks a color.
 
+### Connect
+
+`Connect` asks for an app account that the agent needs, such as GitHub. It is one small card: an icon, `Connect GitHub`, the reason in one line, and a button. The permissions are folded below it.
+
+The block does not sign anyone in. It sends `connect`, your app opens the sign-in, and the block follows the `status` that comes next:
+
+| `status`     | What the user sees                                                                           |
+| ------------ | -------------------------------------------------------------------------------------------- |
+| `pending`    | The reason and `Connect`                                                                     |
+| `connecting` | A locked button that spins                                                                   |
+| `failed`     | `error` in place of the reason, or "Sign-in didn't finish" if there is none, and `Try again` |
+| `connected`  | One line: `✓ Connected GitHub · acme`. Without an `account`, the line ends after the service |
+
+A click locks the button until the `status` changes, so send `connecting` before a second `failed`.
+
+The block has no brand logos. Pass the address of an icon as `iconUrl`; without it, the block shows the first letter of the service.
+
 ### Styles
 
 Edit `approval.css`, or leave it alone and style the block from your own CSS. Every selector is inside `:where()`, so it has no specificity and any rule of yours wins:
@@ -177,7 +195,7 @@ Edit `approval.css`, or leave it alone and style the block from your own CSS. Ev
 }
 ```
 
-These names are stable:
+These names of the approval are stable:
 
 | Attribute         | Values                                                                                                                                                                                                       |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -190,6 +208,19 @@ These names are stable:
 | `data-cui-tone`   | On the outer element when it is `ready`: `default`, `danger`                                                                                                                                                 |
 
 `approval-result` is empty while the status is `pending`. It has to be on the page before its text changes, or a screen reader does not announce the change.
+
+And these of the connect block, which uses the same values of `data-cui-state`:
+
+| Attribute         | Values                                                                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `data-cui-slot`   | `connect` (the outer element), `connect-card` (the surface), `connect-title`, `connect-result`                                                         |
+|                   | `connect-icon`, `connect-icon-image`, `connect-reason` (also holds the error), `connect-button`, `connect-spinner` until the status is `connected`     |
+|                   | `connect-permissions`, `connect-permissions-summary`, `connect-permissions-mark`, `connect-permissions-list`, or `connect-note` when `scopes` is empty |
+|                   | `connect-result-mark` when the status is `connected`                                                                                                   |
+|                   | `connect-placeholder-icon`, `connect-placeholder-title`, `connect-placeholder-reason` while the state is `streaming`                                   |
+|                   | `connect-invalid` while the state is `invalid`                                                                                                         |
+| `data-cui-status` | On the outer element when it is `ready`: `pending`, `connecting`, `failed`, `connected`                                                                |
+| `data-cui-open`   | On `connect-permissions`: `true`, `false`                                                                                                              |
 
 To change the look of every block at once, set tokens. A block reads each one with a default, so you only set those that you want to change:
 
@@ -402,7 +433,7 @@ In json-render 0.24, `catalog.validate()` rejects bindings such as `{ "$state": 
 
 ## Status
 
-Pre-release. The packages, including the CLI, are not published to npm, so the `npx` commands above do not work yet. Until then, copy a folder such as [`registry/approval`](registry/approval) yourself. `Approval` is the first block, and it works in both A2UI and json-render.
+Pre-release. The packages, including the CLI, are not published to npm, so the `npx` commands above do not work yet. Until then, copy a folder such as [`registry/approval`](registry/approval) yourself. The blocks so far are `Approval` and `Connect`. Both work in A2UI and json-render.
 
 To read the documentation and try the blocks in both renderers, run the site: `pnpm --filter @cuikit/site dev`.
 

@@ -1,0 +1,22 @@
+---
+import "@cuikit/registry/theme.css";
+import "@cuikit/registry/connect.css";
+import "../../styles/reference.css";
+
+import { connectDefinition } from "@cuikit/registry/connect.schema";
+
+import { ConnectStage } from "../../connect-stage/connect-stage.tsx";
+import BlockReference from "../../components/block-reference.astro";
+import Page from "../../layouts/page.astro";
+
+const { name, guide } = connectDefinition;
+---
+
+<Page title={name} description={guide.does}>
+  <header class="lede">
+    <h1>{name}</h1>
+    <p>{guide.does}</p>
+  </header>
+  <ConnectStage client:load />
+  <BlockReference definition={connectDefinition} />
+</Page>

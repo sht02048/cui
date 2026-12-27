@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { approvalDefinition } from "@cuikit/registry/approval.schema";
+import { connectDefinition } from "@cuikit/registry/connect.schema";
 import { describe, expect, it } from "vitest";
 
 import { listBlocks } from "../../../scripts/build-block-css.ts";
@@ -28,7 +29,7 @@ describe("the contents", () => {
   it("list the documentation pages in order", () => {
     expect(groups.map(({ title, links }) => [title, links.map(({ label }) => label)])).toEqual([
       ["Introduction", ["What is CUI", "Install", "Theming"]],
-      ["Blocks", expect.arrayContaining(["Approval"])],
+      ["Blocks", expect.arrayContaining(["Approval", "Connect"])],
       ["Adapters", ["A2UI", "json-render"]],
     ]);
   });
@@ -134,5 +135,19 @@ describe("the approval page", () => {
 
   it("has every event", () => {
     expect(readTexts(page, ".events li")).toEqual(approvalDefinition.events);
+  });
+});
+
+describe("the connect page", () => {
+  const page = readPage("/blocks/connect/");
+
+  it("starts with the name and what the block does", () => {
+    expect(readTexts(page, "main h1")).toEqual([connectDefinition.name]);
+    expect(readTexts(page, "main h1 + p")).toEqual([connectDefinition.guide.does]);
+  });
+
+  it("has every prop and event", () => {
+    expect(readTexts(page, "tbody th code")).toEqual(Object.keys(connectDefinition.props.shape));
+    expect(readTexts(page, ".events li")).toEqual(connectDefinition.events);
   });
 });
