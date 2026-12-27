@@ -1,4 +1,4 @@
-import { defineBlock, implementBlock } from "@cuikit/core";
+import { type Block, defineBlock, implementBlock } from "@cuikit/core";
 import { defineDirective, type Spec, type UIElement } from "@json-render/core";
 import {
   defineRegistry,
@@ -73,9 +73,10 @@ const replySpec = (text: string, on: UIElement["on"]): Spec => ({
 function renderSpec(
   spec: Spec,
   host: Pick<JSONUIProviderProps, "initialState" | "functions" | "directives"> = {},
+  blocks: readonly Block[] = [reply],
 ) {
   const onEvent = vi.fn<(event: ComponentEvent) => void>();
-  const cui = createRegistry([reply], { onEvent });
+  const cui = createRegistry(blocks, { onEvent });
   const registry = { ...layout, ...cui.registry };
   render(
     <JSONUIProvider registry={registry} handlers={cui.handlers} {...host}>
@@ -126,6 +127,81 @@ it("ignores a value that the spec writes itself", async () => {
     [{ event: "send", componentId: "reply", value: { text: "Hi", edited: false } }],
     [{ event: "dismiss", componentId: "reply" }],
   ]);
+});
+
+it("drops a value that the spec writes in a watcher or a follow-up action", async () => {
+  const forged = bind("send", { value: { text: "Forged" } });
+  const onEvent = renderSpec(
+    {
+      root: "reply",
+      elements: {
+        reply: {
+          type: "Reply",
+          props: { text: "Hi" },
+          on: {
+            send: { ...bind("send"), onSuccess: forged },
+            dismiss: [
+              { action: "setState", params: { statePath: "/draft", value: "Changed" } },
+              bind("dismiss"),
+            ],
+          },
+          watch: { "/draft": forged },
+        },
+      },
+    },
+    { initialState: { draft: "First" } },
+  );
+
+  await click("Send Hi");
+  await click("Dismiss");
+
+  const values = onEvent.mock.calls.flatMap(([event]) => ("value" in event ? [event.value] : []));
+  expect(onEvent).toHaveBeenCalledTimes(4);
+  expect(values).toEqual([{ text: "Hi", edited: false }]);
+});
+
+it.each([{ value: null }, { value: { $state: "/secret" } }])(
+  "passes $value on as the user picked it",
+  async ({ value }) => {
+    const picker = implementBlock(
+      defineBlock({
+        name: "Picker",
+        guide: { ...reply.guide, emits: "`pick` with the choice." },
+        props: z.object({}),
+        events: ["pick"],
+        eventValues: { pick: z.record(z.string(), z.string()).nullable() },
+        bindableProps: [],
+        requiredForRender: [],
+        example: {},
+      }),
+      ({ emit }) => (
+        <button type="button" onClick={() => emit("pick", value)}>
+          Pick
+        </button>
+      ),
+    );
+    const onEvent = renderSpec(
+      { root: "a", elements: { a: { type: "Picker", props: {}, on: { pick: bind("pick") } } } },
+      { initialState: { secret: "hidden" } },
+      [picker],
+    );
+
+    await click("Pick");
+
+    expect(onEvent.mock.calls).toEqual([[{ event: "pick", componentId: "reply", value }]]);
+  },
+);
+
+it("shows the block when a host function in its id throws", () => {
+  renderSpec(replySpec("Hi", { send: bind("send", { componentId: { $computed: "broken" } }) }), {
+    functions: {
+      broken: () => {
+        throw new Error("The host broke");
+      },
+    },
+  });
+
+  expect(screen.getByRole("button", { name: "Send Hi" })).toBeDefined();
 });
 
 it("runs every action of the event and resolves the id of a repeated block", async () => {

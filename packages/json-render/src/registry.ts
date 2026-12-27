@@ -6,7 +6,7 @@ import { createCatalog } from "./catalog.js";
 import {
   COMPONENT_EVENT_ACTION,
   type ComponentEvent,
-  componentEventSchema,
+  toComponentEvent,
 } from "./component-event.js";
 
 /** Options for {@link createRegistry}. */
@@ -48,7 +48,7 @@ export function createRegistry(
   const { handlers } = defineRegistry(createCatalog(blocks), {
     actions: {
       [COMPONENT_EVENT_ACTION]: async (params) => {
-        await onEvent(componentEventSchema.parse(params));
+        await onEvent(toComponentEvent(params));
       },
     },
   });

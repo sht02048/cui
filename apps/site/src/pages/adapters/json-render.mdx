@@ -46,7 +46,7 @@ json-render does not tell a component its own key, so the spec binds each event 
 
 Inside `repeat`, every item has the same key, so give each one its own id, for example `{ "$template": "approval-${id}" }`.
 
-A block of your own can send a value with an event, such as the text that the user edited: give the event a zod 4 schema in `eventValues` of `defineBlock`. `onEvent` then receives it as `value`: `({ event, componentId, value }) => console.log(event, componentId, value)`. The block adds the value to the params itself, so the spec binds the event as usual. json-render drops a param that is `null`, so make the value an object with a nullable field if it can be empty. If the value does not match the schema, the block sends nothing and logs an error.
+A block of your own can send a value with an event, such as the text that the user edited: give the event a zod 4 schema in `eventValues` of `defineBlock`. `onEvent` then receives it as `value`: `({ event, componentId, value }) => console.log(event, componentId, value)`. The block adds the value to the params itself, so the spec binds the event as usual. If the value does not match the schema, the block sends nothing and logs an error.
 
 ## Add to your own catalog
 

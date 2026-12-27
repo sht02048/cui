@@ -15,7 +15,7 @@ export function toBlockRenderer(
 
   return function BlockRenderer({ element, loading }: ComponentRenderProps) {
     const [instance] = useState(() => ({}));
-    const id = useElementId(element.on);
+    const findId = useElementId(element.on);
     const sendEvent = useEventSender(element.on);
 
     return (
@@ -31,8 +31,8 @@ export function toBlockRenderer(
           }
           void sendEvent(event, value);
         }}
-        onInvalid={(issues) => report(instance, { block: block.name, id, issues })}
-        onThrow={(issues) => report(instance, { block: block.name, id, issues })}
+        onInvalid={(issues) => report(instance, { block: block.name, id: findId(), issues })}
+        onThrow={(issues) => report(instance, { block: block.name, id: findId(), issues })}
       />
     );
   };
