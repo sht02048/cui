@@ -113,6 +113,15 @@ describe("the attributes of the outer element", () => {
     });
     expect(slot("approval")).toBe(screen.getByRole("region", { name: "Deploy?" }));
   });
+
+  it("follow a tone that changes later", () => {
+    const { send } = renderApproval({});
+    expect(attributes()["cuiTone"]).toBe("default");
+
+    send({ tone: "danger" });
+
+    expect(attributes()["cuiTone"]).toBe("danger");
+  });
 });
 
 describe("an answer", () => {

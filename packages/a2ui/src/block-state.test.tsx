@@ -266,6 +266,22 @@ describe.each([
   });
 });
 
+describe("a rejected message among other messages", () => {
+  it("does not stop the messages after it", () => {
+    const { onError, send } = openSurface();
+    send(
+      updateComponents({ ...deploy({ status: "huge" }), id: "broken" }),
+      updateComponents(deploy()),
+    );
+
+    expect(screen.getByRole("heading").textContent).toBe("Deploy?");
+    expect(screen.getAllByRole("button")).toHaveLength(2);
+    expect(onError.mock.calls).toEqual([
+      [expect.objectContaining({ block: "Approval", id: "broken" })],
+    ]);
+  });
+});
+
 describe("surfaces that A2UI rejects together with their components", () => {
   it("are each reported", () => {
     const { catalogId, onError, send } = openSurface();
