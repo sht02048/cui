@@ -74,22 +74,15 @@ a:hover {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
   text-decoration: none;
 }
 
-.mark-dot {
+.mark svg {
   width: 1rem;
   height: 1rem;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.mark-name {
-  padding: 0 0.5rem;
-  border: 1px solid var(--ink);
-  border-radius: 999px;
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
+  fill: var(--accent);
 }
 
 .contents {
@@ -116,9 +109,8 @@ a:hover {
 
 .contents h2 {
   margin: 0 0 0.25rem;
-  color: var(--subtle);
-  font-size: 1rem;
-  font-weight: 400;
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 
 .contents ul {
@@ -130,6 +122,7 @@ a:hover {
 .contents li a {
   display: inline-block;
   padding: 0.125rem 0;
+  color: var(--subtle);
   font-size: 1rem;
   text-decoration-color: transparent;
 }
@@ -139,8 +132,9 @@ a:hover {
 }
 
 .contents li a[aria-current="page"] {
-  text-decoration: underline 2px var(--accent);
-  text-underline-offset: 0.375em;
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
 }
 
 main {

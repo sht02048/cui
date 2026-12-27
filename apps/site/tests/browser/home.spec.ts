@@ -84,43 +84,56 @@ test.describe("the grid", () => {
   });
 
   test("has seven cells: six live blocks and the A2UI messages", async ({ page }) => {
-    await expect(cells(page).locator("figcaption span")).toHaveText([
-      "light host",
-      "dark host",
-      "brand host",
-      "danger",
-      "streaming",
-      "answered",
+    await expect(cells(page).locator("figcaption")).toHaveText([
+      "Light host",
+      "Dark host",
+      "Brand host",
+      "Danger",
+      "Streaming",
+      "Answered",
       "A2UI message",
     ]);
     await expect(cells(page).locator(APPROVAL)).toHaveCount(6);
 
-    await expect(cell(page, "danger").locator(APPROVAL)).toHaveAttribute("data-cui-tone", "danger");
-    await expect(cell(page, "streaming").locator(APPROVAL)).toHaveAttribute("aria-busy", "true");
-    await expect(cell(page, "answered").locator(APPROVAL)).toHaveAttribute(
+    await expect(cell(page, "Danger").locator(APPROVAL)).toHaveAttribute("data-cui-tone", "danger");
+    await expect(cell(page, "Streaming").locator(APPROVAL)).toHaveAttribute("aria-busy", "true");
+    await expect(cell(page, "Answered").locator(APPROVAL)).toHaveAttribute(
       "data-cui-status",
       "answered",
     );
     await expect(cell(page, "A2UI message")).toContainText('"component": "Approval"');
   });
 
+  test("names each cell below its content, without repeating the block", async ({ page }) => {
+    await expect(cells(page).locator(APPROVAL)).toHaveCount(6);
+    await expect(cells(page).getByText("Approval", { exact: true })).toHaveCount(0);
+
+    for (const figure of await cells(page).all()) {
+      const caption = await figure.locator("figcaption").boundingBox();
+      const content = await figure.locator(":scope > :not(figcaption)").boundingBox();
+      expect(caption?.y).toBeGreaterThan(
+        content ? content.y + content.height : Number.POSITIVE_INFINITY,
+      );
+    }
+  });
+
   test("gives the block another background in each host", async ({ page }) => {
     for (const [label, color] of [
-      ["light host", "rgb(244, 244, 245)"],
-      ["dark host", "rgb(39, 39, 42)"],
-      ["brand host", "rgb(253, 230, 214)"],
+      ["Light host", "rgb(244, 244, 245)"],
+      ["Dark host", "rgb(39, 39, 42)"],
+      ["Brand host", "rgb(253, 230, 214)"],
     ] as const) {
       await expect(cell(page, label).locator(APPROVAL)).toHaveCSS("background-color", color);
     }
   });
 
   test("answers only the block whose button is pressed", async ({ page }) => {
-    await cell(page, "danger").getByRole("button", { name: "Keep" }).click();
-    await cell(page, "dark host").getByRole("button", { name: "Deploy" }).click();
+    await cell(page, "Danger").getByRole("button", { name: "Keep" }).click();
+    await cell(page, "Dark host").getByRole("button", { name: "Deploy" }).click();
 
-    await expect(cell(page, "danger").getByText("Declined", { exact: true })).toBeVisible();
-    await expect(cell(page, "dark host").getByText("Approved", { exact: true })).toBeVisible();
-    await expect(cell(page, "light host").getByRole("button", { name: "Deploy" })).toBeEnabled();
+    await expect(cell(page, "Danger").getByText("Declined", { exact: true })).toBeVisible();
+    await expect(cell(page, "Dark host").getByText("Approved", { exact: true })).toBeVisible();
+    await expect(cell(page, "Light host").getByRole("button", { name: "Deploy" })).toBeEnabled();
   });
 });
 
@@ -161,9 +174,9 @@ test("shortens an answered line that is wider than its cell", async ({ page }) =
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/");
 
-  await cell(page, "danger").getByRole("button", { name: "Delete" }).click();
-  await expect(cell(page, "danger").getByText("Approved", { exact: true })).toBeVisible();
+  await cell(page, "Danger").getByRole("button", { name: "Delete" }).click();
+  await expect(cell(page, "Danger").getByText("Approved", { exact: true })).toBeVisible();
 
-  const block = await cell(page, "danger").locator(APPROVAL).boundingBox();
+  const block = await cell(page, "Danger").locator(APPROVAL).boundingBox();
   expect(block?.width).toBeLessThanOrEqual(320 - 2 * (16 + 1 + 16 + 16));
 });
