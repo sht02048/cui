@@ -1,0 +1,46 @@
+.segments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.125rem;
+  padding: 0.1875rem;
+  border-radius: 0.625rem;
+  background: var(--wash);
+  color: var(--subtle);
+}
+
+.segments label {
+  position: relative;
+  padding: 0.1875rem 0.6875rem;
+  border-radius: 0.4375rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.segments label:hover {
+  color: var(--ink);
+}
+
+.segments label:has(:checked) {
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+}
+
+.segments label:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+}
+
+.segments input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+@media (max-width: 48rem) {
+  .segments label {
+    padding: 0.5rem 0.6875rem;
+  }
+}

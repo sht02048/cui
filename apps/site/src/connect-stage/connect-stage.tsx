@@ -7,11 +7,10 @@ import {
   type ConnectOptions,
   SCENARIOS,
   SERVICES,
+  SIGN_IN_TIME,
   STATUSES,
   toConnectMessage,
 } from "./scenario.ts";
-
-const SIGN_IN_TIME = 1400;
 
 export function ConnectStage() {
   const [service, setService] = useState<ConnectOptions["service"]>("GitHub");

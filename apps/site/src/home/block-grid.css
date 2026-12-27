@@ -1,0 +1,83 @@
+.block-grid-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.block-grid-header p {
+  margin: 0.25rem 0 0;
+  color: var(--subtle);
+}
+
+.block-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-width: 0;
+  margin: 0;
+  padding: 1rem;
+  background: #ffffff;
+}
+
+.cell-host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1;
+  place-items: center;
+  min-height: 17rem;
+  padding: 1.5rem 1rem;
+  border-radius: 0.625rem;
+  background: var(--cui-background);
+}
+
+.cell-block {
+  width: 100%;
+  max-width: 24rem;
+}
+
+.cell figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 0.25rem 0.25rem;
+}
+
+.cell figcaption strong {
+  font-weight: 500;
+}
+
+.cell figcaption p {
+  margin: 0.125rem 0 0;
+  color: var(--subtle);
+  font-size: 0.875rem;
+}
+
+.cell figcaption a {
+  flex: none;
+  color: var(--subtle);
+  font-size: 0.8125rem;
+}
+
+.cell figcaption a:hover {
+  color: var(--ink);
+}
+
+@media (max-width: 63.9375rem) {
+  .block-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

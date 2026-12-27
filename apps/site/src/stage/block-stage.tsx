@@ -8,6 +8,7 @@ import { type ReactNode, useCallback, useState } from "react";
 import { withSurface } from "./a2ui-messages.ts";
 import { A2uiPreview } from "./a2ui-preview.tsx";
 import { ActionLog, type SentAction } from "./action-log.tsx";
+import { type Host, HOSTS, toHostAttributes } from "./hosts.ts";
 import { JsonRenderPreview } from "./json-render-preview.tsx";
 import type { BlockMessage } from "./preview.ts";
 import { ControlRow, SegmentedControl } from "./segmented-control.tsx";
@@ -17,7 +18,6 @@ export const STATES = ["ready", "streaming", "invalid"] as const satisfies reado
 
 const VIEWS = ["Preview", "A2UI", "json-render"] as const;
 const RENDERERS = ["A2UI", "json-render"] as const;
-const HOSTS = ["light", "dark", "brand"] as const;
 
 type Renderer = (typeof RENDERERS)[number];
 
@@ -55,7 +55,7 @@ export function BlockStage({
   const hydrated = useHydrated();
   const [view, setView] = useState<(typeof VIEWS)[number]>("Preview");
   const [renderer, setRenderer] = useState<Renderer>("A2UI");
-  const [host, setHost] = useState<(typeof HOSTS)[number]>("light");
+  const [host, setHost] = useState<Host>("light");
   const [actions, setActions] = useState<readonly SentAction[]>([]);
 
   const logEvent = useCallback(
@@ -73,12 +73,7 @@ export function BlockStage({
   };
   return (
     <section aria-label="Live example">
-      <div
-        className="stage"
-        data-testid="stage"
-        data-host={host}
-        data-theme={host === "dark" ? "dark" : undefined}
-      >
+      <div className="stage" data-testid="stage" {...toHostAttributes(host)}>
         <div className="stage-views">
           <SegmentedControl label="view" options={VIEWS} value={view} onChange={setView} />
         </div>
