@@ -6,7 +6,7 @@ import { createCatalog } from "./catalog.js";
 import {
   COMPONENT_EVENT_ACTION,
   type ComponentEvent,
-  componentEventSchema,
+  toComponentEvent,
 } from "./component-event.js";
 
 /** Options for {@link createRegistry}. */
@@ -19,7 +19,8 @@ export interface CreateRegistryOptions {
    * once.
    *
    * json-render does not tell a component its own key, so `id` is the `componentId` that the spec
-   * passes to `cuiEvent`. It is `undefined` when the spec does not bind an event of the block.
+   * passes to `cuiEvent`. It is `undefined` when the spec does not bind an event of the block or
+   * the id cannot be resolved.
    */
   onError?: BlockErrorListener;
 }
@@ -48,7 +49,7 @@ export function createRegistry(
   const { handlers } = defineRegistry(createCatalog(blocks), {
     actions: {
       [COMPONENT_EVENT_ACTION]: async (params) => {
-        await onEvent(componentEventSchema.parse(params));
+        await onEvent(toComponentEvent(params));
       },
     },
   });

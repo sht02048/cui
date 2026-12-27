@@ -46,6 +46,14 @@ json-render does not tell a component its own key, so the spec binds each event 
 
 Inside `repeat`, every item has the same key, so give each one its own id, for example `{ "$template": "approval-${id}" }`.
 
+A block of your own can send a value with an event, such as the text that the user edited: give the event a zod 4 schema in `eventValues` of `defineBlock`. `onEvent` then receives it as `value`. The block adds the value itself, so the spec binds the event as usual, and only the `handlers` from `createRegistry` can read it. If the value does not match the schema, the block sends nothing and logs an error.
+
+```ts
+const { registry, handlers } = createRegistry([reply], {
+  onEvent: ({ event, componentId, value }) => console.log(event, componentId, value),
+});
+```
+
 ## Add to your own catalog
 
 ```ts

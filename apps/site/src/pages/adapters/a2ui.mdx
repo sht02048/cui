@@ -42,6 +42,14 @@ Send `catalog.toJson()` to the agent. It has the guide of each block, the descri
 
 A button sends an A2UI action whose `name` is the event, such as `approve`, and whose `sourceComponentId` is the component id. The agent does not bind events. Both buttons stay locked until the agent sends the block again with another `status`.
 
+A block of your own can send a value with an event, such as the text that the user edited: give the event a zod 4 schema in `eventValues` of `defineBlock`. The action then has the value in `context.value`. Inside a list template, `context` also has the `dataPath` of the item. If the value does not match the schema, the block sends nothing and logs an error.
+
+```ts
+const processor = new MessageProcessor([catalog], ({ name, context }) =>
+  console.log(name, context["value"]),
+);
+```
+
 ## End the stream
 
 A2UI has no message for the end of a stream, so tell the surface yourself. Call `setStreaming(surface, false)` when the agent's turn ends, and `setStreaming(surface, true)` before the agent sends more messages for the same surface. Without it, a block that never gets its title keeps the placeholder.

@@ -89,6 +89,29 @@ describe("the prompt for several blocks", () => {
   });
 });
 
+describe("the prompt for a block whose event carries a value", () => {
+  const reply = defineBlock({
+    ...notice,
+    name: "Reply",
+    guide: { ...notice.guide, emits: "`send` with the edited text." },
+    events: ["send"],
+    eventValues: { send: z.object({ text: z.string().describe("The edited text.") }) },
+  });
+
+  it("shows the shape of the value and who writes it", () => {
+    const prompt = createCatalog([reply]).prompt();
+
+    expect(findLine(prompt, "- Reply: ")).toContain(
+      'Value of `send` as JSON Schema: {"type":"object","properties":{"text":{"type":"string","description":"The edited text."}}',
+    );
+    expect(findLine(prompt, "- cuiEvent: ")).toContain("Do not write `value` yourself.");
+  });
+
+  it("does not mention values when no event has one", () => {
+    expect(findLine(createCatalog([notice]).prompt(), "- cuiEvent: ")).not.toContain("`value`");
+  });
+});
+
 it("describes props that are wrapped, have a schema id, or have no JSON Schema type", () => {
   const event = defineBlock({
     ...notice,

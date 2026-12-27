@@ -1,4 +1,5 @@
 import { Component, type ReactNode, useEffect } from "react";
+import { z } from "zod";
 
 import type { Block } from "./block-definition.js";
 import type { BlockIssue } from "./block-error.js";
@@ -41,12 +42,26 @@ export interface BlockViewProps {
   reading: BlockReading<Record<string, unknown>>;
   /** Changes when the agent sends new values. A block that threw is then tried again. */
   resetKey: unknown;
-  /** Sends an event of the block to the host. */
-  emit: (this: void, event: string) => void;
+  /**
+   * Sends an event of the block to the host. `value` has passed the schema of the event, and is
+   * `undefined` when the event has none.
+   */
+  emit: (this: void, event: string, value: unknown) => void;
   /** Called after each render of an `invalid` block. */
   onInvalid: (this: void, issues: readonly BlockIssue[]) => void;
   /** Called when the component of the block throws. */
   onThrow: (this: void, issues: readonly BlockIssue[]) => void;
+}
+
+function checkValues(block: Block, emit: BlockViewProps["emit"]) {
+  return (event: string, value?: unknown) => {
+    const parsed = block.eventValues?.[event]?.safeParse(value);
+    if (parsed?.success === false) {
+      console.error(`${block.name} did not send \`${event}\`: ${z.prettifyError(parsed.error)}`);
+      return;
+    }
+    emit(event, parsed?.data);
+  };
 }
 
 /**
@@ -66,7 +81,8 @@ export function BlockView({
       onInvalid(reading.issues);
     }
   });
-  const notice = <block.Component state="invalid" props={undefined} emit={emit} />;
+  const send = checkValues(block, emit);
+  const notice = <block.Component state="invalid" props={undefined} emit={send} />;
   return (
     <BlockBoundary
       resetKey={resetKey}
@@ -79,7 +95,7 @@ export function BlockView({
         onThrow([{ path: "", message: error instanceof Error ? error.message : String(error) }])
       }
     >
-      {reading.state === "invalid" ? notice : <block.Component {...reading} emit={emit} />}
+      {reading.state === "invalid" ? notice : <block.Component {...reading} emit={send} />}
     </BlockBoundary>
   );
 }
