@@ -12,6 +12,7 @@ Read [`AGENTS.md`](AGENTS.md) for the working rules. Pull requests target `main`
 | `packages/json-render` | `@cuikit/json-render` | Adapter that exposes blocks to json-render                                         |
 | `packages/cli`         | `@cuikit/cli`         | The `cuikit` command that copies block sources into an app                         |
 | `apps/playground`      | `@cuikit/playground`  | Shows the same blocks in both renderers; private, not published                    |
+| `apps/site`            | `@cuikit/site`        | The public site: documentation and live block pages; private, not published        |
 | `evals`                | `@cuikit/evals`       | Checks with a real LLM that an agent picks the right block; private, not published |
 
 [`GLOSSARY.md`](GLOSSARY.md) defines block, part, runtime, adapter, and host.
@@ -34,7 +35,7 @@ Each block is a folder in `registry` with three files, named after the folder:
 - Colors appear only as the default of a token, as in `var(--cui-border, #e4e4e7)`. The file declares no token and does not use `light-dark()` or `prefers-color-scheme`.
 - Each default is the same as the light value in `theme.css`. To add a token, add it to `TOKENS` in `scripts/find-css-problems.ts` and to the theme.
 
-Tests and the playground import blocks from `@cuikit/registry/<block>`, `@cuikit/registry/<block>.schema`, and `@cuikit/registry/<block>.css`. `registry/registry.test.ts` finds every folder in `registry` and checks its files, guide, and example, so a new block needs no new entry there.
+Tests, the playground, and the site import blocks from `@cuikit/registry/<block>`, `@cuikit/registry/<block>.schema`, and `@cuikit/registry/<block>.css`. `registry/registry.test.ts` finds every folder in `registry` and checks its files, guide, and example, so a new block needs no new entry there.
 
 ### CLI
 
@@ -63,6 +64,20 @@ The published packages are ESM only. The build does not minify them, and they sh
 
 The playground draws the same approval block from a fixed A2UI message list and a fixed json-render spec, so it needs no model and no API key. Its controls change the `status` and `tone` that the agent would send and switch the theme. `pnpm dev` reads the packages from `src` and the blocks from `registry`, so a change in either shows up without a build.
 
+### Site
+
+`apps/site` is an Astro app that builds to static files in `apps/site/dist`. The documentation pages are MDX files in `src/pages`, and the live block is a React island. Like the playground, it reads the packages from `src` and the blocks from `registry`, in the build too, so it needs no build of the packages first.
+
+The contents list every block that has a schema file in `registry`. The page of a block, `src/pages/blocks/<block>.astro`, is written by hand, because each block needs its own example conversation; `BlockReference` fills in the props, the guide, and the events from the definition. `pnpm test` fails when a block has no page.
+
+The tests are in `apps/site/tests`. `static-output.test.ts` builds the site and reads the HTML. The files in `browser` run in Chromium with Playwright, against a fresh build. Install the browser once:
+
+```sh
+pnpm --filter @cuikit/site exec playwright install --only-shell chromium
+```
+
+`astro check` needs TypeScript 6, so the site has its own copy. The rest of the repository uses TypeScript 7.
+
 ## Getting started
 
 You need Node 24 and the pnpm version set in the `packageManager` field of `package.json`.
@@ -83,10 +98,11 @@ Run `pnpm install` in every new worktree before you commit.
 | `pnpm format`          | Formats with oxfmt                                                                                    |
 | `pnpm format:check`    | Checks formatting                                                                                     |
 | `pnpm check:file-size` | Fails when a code file is over 5,000 tokens (bytes / 4)                                               |
-| `pnpm test`            | Runs Vitest; package tests run in happy-dom                                                           |
+| `pnpm test`            | Runs Vitest; package tests run in happy-dom, and the site is built first                              |
+| `pnpm test:browser`    | Runs the browser tests of the site; needs Chromium, see [Site](#site)                                 |
 | `pnpm eval:blocks`     | Asks a real LLM to answer the cases in `evals/cases` and scores the blocks it picks; needs an API key |
 | `pnpm dev`             | Starts the playground dev server and prints its URL                                                   |
-| `pnpm build`           | Builds every package, block CSS, and the playground into `dist`                                       |
+| `pnpm build`           | Builds every package, block CSS, the playground, and the site into `dist`                             |
 | `pnpm changeset`       | Records a version bump and changelog entry for a package change                                       |
 
 ## Block selection eval
@@ -122,4 +138,4 @@ UI that the renderer cannot show, such as broken JSON or a block with invalid pr
 
 The pre-commit hook stops when `node_modules` is missing. Otherwise it runs lint, format check, typecheck, and the file size check in parallel.
 
-CI (GitHub Actions) runs on pull requests and on pushes to `main`: typecheck → lint → format check → file size → test → build. The `check` job waits for every other job and fails if any of them failed, was cancelled, or was skipped. `check` is the status check that `main` requires, so do not rename it. When you add a job, add it to the `needs` of `check` and to the results that `check` tests.
+CI (GitHub Actions) runs on pull requests and on pushes to `main`: typecheck → lint → format check → file size → test → build → browser test. The `check` job waits for every other job and fails if any of them failed, was cancelled, or was skipped. `check` is the status check that `main` requires, so do not rename it. When you add a job, add it to the `needs` of `check` and to the results that `check` tests.

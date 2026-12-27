@@ -1,0 +1,48 @@
+---
+layout: ../layouts/document.astro
+title: Install
+description: Copy a block into your app with the CUI command line tool.
+---
+
+import ScrollTable from "../components/scroll-table.astro";
+
+export const components = { table: ScrollTable };
+
+Run this in the folder of your app:
+
+```sh
+npx @cuikit/cli add approval
+```
+
+**CUI is a pre-release.** The packages are not on npm yet, so this command does not work until the first release. Until then, copy the [block source](https://github.com/sht02048/cui/tree/main/registry/approval) yourself.
+
+## What the command does
+
+1. Finds your renderer in `package.json`: `@a2ui/react` or `@json-render/react`. If there is neither, it asks.
+2. Installs `@cuikit/core` and the matching adapter with pnpm, npm, or bun, whichever your lockfile belongs to. Without such a lockfile it only writes them to `package.json`.
+3. Copies the block files. The first time, it asks for the folder and saves it in `cuikit.json`. The default is `src/blocks` if your app has a `src` folder, and `blocks` otherwise.
+
+Blocks import zod 4. If `package.json` does not have it, or has an older version, the command tells you.
+
+Then import the styles once in your app, and connect the block to [A2UI](/adapters/a2ui/) or [json-render](/adapters/json-render/):
+
+```ts
+import "./blocks/approval/approval.css";
+```
+
+## Options
+
+| Option              | Effect                                                                                                    |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
+| `--yes`             | Does not ask and uses the defaults. Fails if the renderer is unknown and `--renderer` is not set          |
+| `--json`            | Prints the result as one JSON object                                                                      |
+| `--force`           | Overwrites files that you changed                                                                         |
+| `--renderer <name>` | `a2ui` or `json-render`, instead of what `package.json` says                                              |
+| `--css <variant>`   | `plain` or `layer`, which puts the block CSS in `@layer cui`. Default `plain`; `cuikit.json` remembers it |
+| `--skip-install`    | Writes the packages to `package.json` but does not install them                                           |
+
+You can add several names at once, for example `add approval theme`. The optional CSS files `theme` and `a2ui-bridge` are described in [Theming](/theming/).
+
+## Update a block
+
+Run `add` again with a newer version of the command. `cuikit.json` has a hash of each copied file, so the command can tell which files you changed. It keeps those, warns you, and updates the rest. Only `--force` replaces them. Commit `cuikit.json`.

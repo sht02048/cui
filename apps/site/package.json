@@ -1,0 +1,39 @@
+{
+  "name": "@cuikit/site",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Public site: documentation and live block pages",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "preview": "astro preview",
+    "typecheck": "astro check",
+    "test:browser": "playwright test",
+    "build": "astro build"
+  },
+  "dependencies": {
+    "@a2ui/react": "^0.17.3",
+    "@a2ui/web_core": "^0.19.1",
+    "@astrojs/mdx": "^8.2.1",
+    "@astrojs/react": "^7.1.11",
+    "@cuikit/a2ui": "workspace:^",
+    "@cuikit/core": "workspace:^",
+    "@cuikit/json-render": "workspace:^",
+    "@cuikit/registry": "workspace:^",
+    "@json-render/core": "^0.24.0",
+    "@json-render/react": "^0.24.0",
+    "astro": "^7.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.66.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^6.0.0",
+    "vite": "^8.4.6"
+  }
+}

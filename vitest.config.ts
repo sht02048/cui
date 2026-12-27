@@ -18,6 +18,19 @@ export default defineConfig({
       },
       {
         test: {
+          name: "site",
+          include: ["apps/site/tests/**/*.test.ts"],
+          environment: "happy-dom",
+          environmentOptions: {
+            happyDOM: {
+              settings: { disableCSSFileLoading: true, handleDisabledFileLoadingAsSuccess: true },
+            },
+          },
+          globalSetup: ["apps/site/tests/build-site.ts"],
+        },
+      },
+      {
+        test: {
           name: "evals",
           include: ["evals/src/**/*.test.ts"],
           environment: "node",

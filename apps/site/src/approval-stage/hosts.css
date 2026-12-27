@@ -1,0 +1,11 @@
+[data-host="brand"] {
+  --cui-background: #fff8f3;
+  --cui-foreground: #2b1406;
+  --cui-muted: #fde6d6;
+  --cui-muted-foreground: #8a5a3c;
+  --cui-primary: #ff5800;
+  --cui-primary-foreground: #ffffff;
+  --cui-border: #f6cfb3;
+  --cui-ring: #8a5a3c;
+  --cui-radius-surface: 1.75rem;
+}

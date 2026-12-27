@@ -1,0 +1,150 @@
+.stage {
+  display: flex;
+  flex-direction: column;
+  height: 24rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--cui-background);
+  color: var(--cui-foreground);
+  overflow: hidden;
+}
+
+.stage-views {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.875rem;
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 27rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem 1.25rem;
+  overflow-y: auto;
+}
+
+.chat p {
+  margin: 0;
+}
+
+.chat .chat-user {
+  align-self: flex-end;
+  max-width: 80%;
+  padding: 0.5rem 0.875rem;
+  border-radius: 1.125rem;
+  background: var(--cui-muted);
+}
+
+.stage-message {
+  flex: 1;
+  margin: 0;
+  padding: 0 1.25rem 1.25rem;
+  line-height: 1.6;
+  overflow: auto;
+}
+
+.segments {
+  display: inline-flex;
+  gap: 0.125rem;
+  padding: 0.1875rem;
+  border-radius: 0.625rem;
+  background: var(--wash);
+  color: var(--subtle);
+}
+
+.segments label {
+  position: relative;
+  padding: 0.1875rem 0.6875rem;
+  border-radius: 0.4375rem;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.segments label:hover {
+  color: var(--ink);
+}
+
+.segments label:has(:checked) {
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+}
+
+.segments label:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+}
+
+.segments input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.action-log {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.action-log h2,
+.action-log p,
+.action-log ol {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.action-log h2,
+.action-log p {
+  color: var(--subtle);
+}
+
+.action-log ol {
+  padding: 0;
+  list-style: none;
+}
+
+.controls {
+  margin-top: 2rem;
+}
+
+.control-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.875rem 0;
+}
+
+.control-row + .control-row {
+  border-top: 1px solid var(--line);
+}
+
+.control-name {
+  font-weight: 500;
+}
+
+.control-values {
+  color: var(--subtle);
+  font-family: var(--mono);
+  font-size: 0.78125rem;
+}
+
+@media (max-width: 48rem) {
+  .segments label {
+    padding: 0.5rem 0.6875rem;
+  }
+
+  .control-values {
+    display: none;
+  }
+}

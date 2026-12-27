@@ -1,0 +1,19 @@
+---
+layout: ../layouts/document.astro
+title: What is CUI
+description: What CUI is, when to use it, and what users, agents, and host developers get.
+---
+
+import { DEFINITION } from "../../../../scripts/definition.ts";
+
+<p>{DEFINITION}</p>
+
+**When to use:** you are adding [A2UI](https://a2ui.org) or [json-render](https://json-render.dev) to a chat app, and the agent has to get an answer from the user or show a result. **When not to:** for ordinary app screens, such as a dashboard or settings, use the [A2UI Basic catalog](https://a2ui.org/concepts/catalogs/) or the [shadcn components of json-render](https://json-render.dev/docs/api/shadcn) instead.
+
+**What you get** depends on who you are:
+
+- **Users** see the same shape every time, so they know at once what to answer. After the answer, the block shrinks to one line, which keeps the chat history short.
+- **Agents** name one block instead of assembling parts, which takes fewer tokens and leaves less room for mistakes. Each block has a guide that tells the agent when to use it.
+- **Host developers** copy the source with one command and edit it directly. `--cui-*` tokens set the theme, and Tailwind and shadcn are not needed. The UI stays the same if you switch between A2UI and json-render.
+
+See the [approval block](/blocks/approval/) in both renderers, or [install it](/install/).
