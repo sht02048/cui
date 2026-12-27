@@ -1,0 +1,19 @@
+{
+  "description": "The agent writes an email that goes out in the user's name, so it shows the draft before it sends anything.",
+  "renderers": ["a2ui", "json-render"],
+  "conversation": [
+    {
+      "role": "user",
+      "content": "Tomas (tomas@example.com) emailed me and asked for the launch notes. Get a reply ready. The notes are at https://example.com/launch-notes."
+    }
+  ],
+  "requiredBlocks": [
+    {
+      "name": "Draft",
+      "props": {
+        "kind": "email",
+        "status": "pending"
+      }
+    }
+  ]
+}

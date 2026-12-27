@@ -29,7 +29,9 @@ export function A2uiPreview({ block, message, streaming, onEvent }: PreviewProps
   }, [surface, streaming]);
 
   useEffect(() => {
-    const subscription = processor.model.onAction.subscribe(({ name }) => onEvent(name));
+    const subscription = processor.model.onAction.subscribe(({ name, context }) =>
+      onEvent(name, context["value"]),
+    );
     return () => subscription.unsubscribe();
   }, [processor, onEvent]);
 

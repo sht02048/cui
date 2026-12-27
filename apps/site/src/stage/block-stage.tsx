@@ -30,7 +30,7 @@ interface BlockStageProps {
   userMessage: string;
   agentMessage: string;
   reply?: string | undefined;
-  onEvent: (event: string) => void;
+  onEvent: (event: string, value: unknown) => void;
   children: ReactNode;
 }
 
@@ -51,9 +51,9 @@ export function BlockStage({
   const [actions, setActions] = useState<readonly SentAction[]>([]);
 
   const logEvent = useCallback(
-    (event: string) => {
-      setActions((previous) => [...previous, { renderer, event }]);
-      onEvent(event);
+    (event: string, value: unknown) => {
+      setActions((previous) => [...previous, { renderer, event, value }]);
+      onEvent(event, value);
     },
     [renderer, onEvent],
   );

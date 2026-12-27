@@ -11,5 +11,5 @@ export interface PreviewProps {
   block: Block;
   message: BlockMessage;
   streaming: boolean;
-  onEvent: (event: string) => void;
+  onEvent: (event: string, value: unknown) => void;
 }

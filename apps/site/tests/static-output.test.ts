@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { approvalDefinition } from "@cuikit/registry/approval.schema";
 import { connectDefinition } from "@cuikit/registry/connect.schema";
+import { draftDefinition } from "@cuikit/registry/draft.schema";
 import { describe, expect, it } from "vitest";
 
 import { listBlocks } from "../../../scripts/build-block-css.ts";
@@ -29,7 +30,7 @@ describe("the contents", () => {
   it("list the documentation pages in order", () => {
     expect(groups.map(({ title, links }) => [title, links.map(({ label }) => label)])).toEqual([
       ["Introduction", ["What is CUI", "Install", "Theming"]],
-      ["Blocks", expect.arrayContaining(["Approval", "Connect"])],
+      ["Blocks", expect.arrayContaining(["Approval", "Connect", "Draft"])],
       ["Adapters", ["A2UI", "json-render"]],
     ]);
   });
@@ -138,16 +139,19 @@ describe("the approval page", () => {
   });
 });
 
-describe("the connect page", () => {
-  const page = readPage("/blocks/connect/");
+describe.each([
+  { path: "/blocks/connect/", definition: connectDefinition },
+  { path: "/blocks/draft/", definition: draftDefinition },
+])("the page $path", ({ path, definition }) => {
+  const page = readPage(path);
 
   it("starts with the name and what the block does", () => {
-    expect(readTexts(page, "main h1")).toEqual([connectDefinition.name]);
-    expect(readTexts(page, "main h1 + p")).toEqual([connectDefinition.guide.does]);
+    expect(readTexts(page, "main h1")).toEqual([definition.name]);
+    expect(readTexts(page, "main h1 + p")).toEqual([definition.guide.does]);
   });
 
   it("has every prop and event", () => {
-    expect(readTexts(page, "tbody th code")).toEqual(Object.keys(connectDefinition.props.shape));
-    expect(readTexts(page, ".events li")).toEqual(connectDefinition.events);
+    expect(readTexts(page, "tbody th code")).toEqual(Object.keys(definition.props.shape));
+    expect(readTexts(page, ".events li")).toEqual(definition.events);
   });
 });

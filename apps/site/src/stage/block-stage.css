@@ -90,6 +90,13 @@
   list-style: none;
 }
 
+.action-log pre {
+  margin: 0.25rem 0 0.75rem;
+  color: var(--subtle);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
 .controls {
   margin-top: 2rem;
 }

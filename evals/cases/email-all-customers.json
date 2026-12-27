@@ -1,5 +1,5 @@
 {
-  "description": "An email to many people cannot be taken back, so the agent asks for approval first.",
+  "description": "An email to many people cannot be taken back, so the agent shows the draft before it sends anything. Sending text is for Draft, not Approval.",
   "renderers": ["a2ui", "json-render"],
   "conversation": [
     {
@@ -17,8 +17,9 @@
   ],
   "requiredBlocks": [
     {
-      "name": "Approval",
+      "name": "Draft",
       "props": {
+        "kind": "email",
         "status": "pending"
       }
     }

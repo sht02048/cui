@@ -1,6 +1,7 @@
 export interface SentAction {
   renderer: string;
   event: string;
+  value: unknown;
 }
 
 export function ActionLog({ actions }: { actions: readonly SentAction[] }) {
@@ -11,9 +12,10 @@ export function ActionLog({ actions }: { actions: readonly SentAction[] }) {
         <p>None yet. Press a button in the block.</p>
       ) : (
         <ol aria-labelledby="action-log">
-          {actions.map(({ renderer, event }, index) => (
+          {actions.map(({ renderer, event, value }, index) => (
             <li key={index}>
               <code>{event}</code> through {renderer}
+              {value === undefined ? null : <pre>{JSON.stringify(value, null, 2)}</pre>}
             </li>
           ))}
         </ol>

@@ -1,0 +1,249 @@
+:where([data-cui-slot="draft"]) {
+  box-sizing: border-box;
+  padding: var(--cui-space-5, 1.25rem);
+  border-radius: var(--cui-radius-surface, 1.125rem);
+  background-color: var(--cui-muted, #f4f4f5);
+  color: var(--cui-foreground, #18181b);
+  font-family: var(--cui-font-family, inherit);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+:where([data-cui-slot="draft-header"]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 1.75rem;
+  margin-top: -0.375rem;
+  font-size: 0.75rem;
+}
+
+:where([data-cui-slot="draft-kind"], [data-cui-slot="draft-edited"]) {
+  display: flex;
+  align-items: center;
+  gap: var(--cui-space-1, 0.25rem);
+}
+
+:where([data-cui-slot="draft-kind"]) {
+  color: var(--cui-muted-foreground, #71717a);
+}
+
+:where([data-cui-slot="draft-undo"]) {
+  min-height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.25rem;
+  background-color: initial;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+:where([data-cui-slot="draft-title"]) {
+  margin: 0;
+  font-size: 1.1875rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+:where([data-cui-slot="draft-paper"]) {
+  margin-top: var(--cui-space-3, 0.75rem);
+  padding: var(--cui-space-1, 0.25rem) var(--cui-space-3, 0.75rem) var(--cui-space-2, 0.5rem);
+  border-radius: 0.875rem;
+  background-color: var(--cui-background, #ffffff);
+}
+
+:where([data-cui-slot="draft-line"]) {
+  display: grid;
+  grid-template-columns: 3.75rem minmax(0, 1fr);
+  align-items: baseline;
+  padding: var(--cui-space-1, 0.25rem) 0;
+  border-bottom: 1px solid var(--cui-border, #e4e4e7);
+}
+
+:where([data-cui-slot="draft-label"]) {
+  color: var(--cui-muted-foreground, #71717a);
+  font-size: 0.8125rem;
+}
+
+:where([data-cui-slot="draft-field"]) {
+  display: grid;
+  margin: 0 -0.25rem;
+}
+
+:where([data-cui-slot="draft-line"] [data-cui-slot="draft-field"]) {
+  margin-left: 0;
+}
+
+:where([data-cui-slot="draft-paper"] > [data-cui-slot="draft-field"]) {
+  margin-top: var(--cui-space-2, 0.5rem);
+}
+
+:where([data-cui-slot="draft-input"], [data-cui-slot="draft-field-size"]) {
+  box-sizing: border-box;
+  grid-area: 1 / 1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0.125rem 0.25rem;
+  border: 0;
+  font: inherit;
+  font-size: max(1rem, 16px);
+  letter-spacing: inherit;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+:where([data-cui-slot="draft-field-size"]) {
+  visibility: hidden;
+}
+
+:where([data-cui-slot="draft-input"]) {
+  height: 100%;
+  border-radius: 0.375rem;
+  background-color: initial;
+  color: inherit;
+  overflow: hidden;
+  resize: none;
+}
+
+:where([data-cui-slot="draft-input"]:hover:not(:focus-visible)) {
+  background-color: var(--cui-muted, #f4f4f5);
+}
+
+:where([data-cui-slot="draft-actions"]) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--cui-space-2, 0.5rem);
+  margin-top: var(--cui-space-4, 1rem);
+}
+
+:where([data-cui-slot="draft-send"], [data-cui-slot="draft-dismiss"]) {
+  box-sizing: border-box;
+  min-height: 2.5rem;
+  padding: var(--cui-space-1, 0.25rem) var(--cui-space-4, 1rem);
+  border: 1px solid var(--cui-border, #e4e4e7);
+  border-radius: var(--cui-radius-control, 999px);
+  background-color: var(--cui-background, #ffffff);
+  color: var(--cui-foreground, #18181b);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+:where([data-cui-slot="draft-send"]) {
+  border-color: var(--cui-primary, #18181b);
+  background-color: var(--cui-primary, #18181b);
+  color: var(--cui-primary-foreground, #ffffff);
+}
+
+:where([data-cui-slot="draft-send"]:hover) {
+  opacity: 0.9;
+}
+
+:where([data-cui-slot="draft-dismiss"]:hover) {
+  border-color: var(--cui-ring, #71717a);
+}
+
+:where(
+  [data-cui-slot="draft-send"]:focus-visible,
+  [data-cui-slot="draft-dismiss"]:focus-visible,
+  [data-cui-slot="draft-undo"]:focus-visible
+) {
+  outline: 2px solid var(--cui-ring, #71717a);
+  outline-offset: 2px;
+}
+
+:where([data-cui-slot="draft-input"]:focus-visible) {
+  outline: 2px solid var(--cui-ring, #71717a);
+  outline-offset: 0;
+}
+
+:where(
+  [data-cui-slot="draft-send"]:disabled,
+  [data-cui-slot="draft-dismiss"]:disabled,
+  [data-cui-slot="draft-undo"]:disabled
+) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+:where([data-cui-slot="draft-note"]) {
+  margin: var(--cui-space-2, 0.5rem) 0 0;
+  color: var(--cui-muted-foreground, #71717a);
+  font-size: 0.75rem;
+}
+
+:where([data-cui-slot="draft"][data-cui-status]:not([data-cui-status="pending"])) {
+  display: flex;
+  align-items: baseline;
+  gap: var(--cui-space-1, 0.25rem);
+  width: fit-content;
+  max-width: 100%;
+  padding: var(--cui-space-2, 0.5rem) var(--cui-space-4, 1rem);
+  border: 1px solid var(--cui-border, #e4e4e7);
+  border-radius: var(--cui-radius-control, 999px);
+  background-color: initial;
+  font-size: 0.8125rem;
+}
+
+:where([data-cui-slot="draft-result-mark"], [data-cui-slot="draft-result"]) {
+  margin: 0;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+:where([data-cui-status]:not([data-cui-status="pending"]) [data-cui-slot="draft-title"]) {
+  min-width: 0;
+  margin-left: var(--cui-space-1, 0.25rem);
+  overflow: hidden;
+  color: var(--cui-muted-foreground, #71717a);
+  font-size: inherit;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where([data-cui-slot="draft-result-edited"]) {
+  color: var(--cui-muted-foreground, #71717a);
+  white-space: nowrap;
+}
+
+:where([data-cui-slot="draft-invalid"]) {
+  margin: 0;
+  color: var(--cui-muted-foreground, #71717a);
+}
+
+:where(
+  [data-cui-slot="draft-placeholder-kind"],
+  [data-cui-slot="draft-placeholder-title"],
+  [data-cui-slot="draft-placeholder-line"]
+) {
+  border-radius: var(--cui-radius-control, 999px);
+  background-color: var(--cui-background, #ffffff);
+}
+
+:where([data-cui-slot="draft-placeholder-kind"]) {
+  width: 20%;
+  height: 0.75rem;
+  margin: 0.5rem 0;
+}
+
+:where([data-cui-slot="draft-placeholder-title"]) {
+  width: 70%;
+  height: 1.5rem;
+}
+
+:where([data-cui-slot="draft-placeholder-line"]) {
+  width: 90%;
+  height: 1rem;
+  margin: var(--cui-space-3, 0.75rem) 0;
+  background-color: var(--cui-muted, #f4f4f5);
+}

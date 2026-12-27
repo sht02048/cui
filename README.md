@@ -105,6 +105,7 @@ Blocks import zod 4. If `package.json` does not have it, or has an older version
 | ------------- | ----------------------------------------------------------------------------- |
 | `approval`    | The approval block                                                            |
 | `connect`     | The connect block. See [Connect](#connect)                                    |
+| `draft`       | The draft block. See [Draft](#draft)                                          |
 | `theme`       | Optional CSS that sets every token, with dark colors. See [Styles](#styles)   |
 | `a2ui-bridge` | Optional CSS that gives A2UI Basic parts the same look. See [Styles](#styles) |
 
@@ -209,6 +210,36 @@ In an A2UI app, `createCatalog` also returns a function named `connect`. Rename 
 import { connect as connectBlock } from "./blocks/connect/connect";
 ```
 
+### Draft
+
+`Draft` shows an email or a chat message that the agent wrote. The user edits the recipient, the subject, and the body in the block itself, then presses `Send` or `Not now`. A `message` has a channel in place of the recipient and no subject.
+
+The block does not send the text anywhere. Your app does that when it receives `send`, with the value of the event:
+
+```json
+{
+  "to": "tomas@example.com",
+  "subject": "Re: Launch notes",
+  "body": "Hi Tomas, here they are.",
+  "edited": true
+}
+```
+
+`edited` tells the agent whether the user changed its draft. A `message` has no `subject` in the value. `dismiss` has no value.
+
+While the text differs from the draft, the block shows `Edited · Undo`, and `Undo` brings the draft back. `Send` is disabled while the recipient or the body is blank. If the agent sends another `to`, `subject`, or `body`, the new draft replaces what the user edited.
+
+After a click the block is locked, and it follows the `status` that comes next:
+
+| `status`   | What the user sees                                                                                       |
+| ---------- | -------------------------------------------------------------------------------------------------------- |
+| `pending`  | The draft. A draft with new text can be answered again, even if the user already answered the one before |
+| `answered` | One line: `✓ Sent Re: Launch notes`, with `· edited` if the user edited the text or `edited` is `true`   |
+| `declined` | One line: `Not sent Re: Launch notes`                                                                    |
+| `expired`  | One line: `– Expired` and the title, as in the approval                                                  |
+
+The line names the recipient or the channel when there is no subject.
+
 ### Styles
 
 Edit `approval.css`, or leave it alone and style the block from your own CSS. Every selector is inside `:where()`, so it has no specificity and any rule of yours wins:
@@ -245,6 +276,21 @@ And these of the connect block, which uses the same values of `data-cui-state`:
 |                   | `connect-invalid` while the state is `invalid`                                                                                                         |
 | `data-cui-status` | On the outer element when it is `ready`: `pending`, `connecting`, `failed`, `connected`                                                                |
 | `data-cui-open`   | On `connect-permissions`: `true`, `false`                                                                                                              |
+
+And these of the draft, which uses the same values of `data-cui-state` and `data-cui-status` as the approval:
+
+| Attribute       | Values                                                                                                                                                      |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-cui-slot` | `draft` (the outer element), `draft-title`, `draft-result`                                                                                                  |
+|                 | `draft-header`, `draft-kind`, `draft-paper` (the white surface), `draft-actions`, `draft-dismiss`, `draft-send`, `draft-note` while the status is `pending` |
+|                 | `draft-line` (the recipient or the subject), `draft-label`, `draft-field`, `draft-field-size` (hidden text that gives the field its height), `draft-input`  |
+|                 | `draft-edited`, `draft-undo` while the text differs from the draft                                                                                          |
+|                 | `draft-result-mark` when the status is `answered` or `expired`, `draft-result-edited`                                                                       |
+|                 | `draft-placeholder-kind`, `draft-placeholder-title`, `draft-placeholder-line` while the state is `streaming`                                                |
+|                 | `draft-invalid` while the state is `invalid`                                                                                                                |
+| `data-cui-kind` | On the outer element when it is `ready`: `email`, `message`                                                                                                 |
+
+`draft-input` and `draft-field-size` need the same font, padding, and line height, or a field gets the wrong height.
 
 To change the look of every block at once, set tokens. A block reads each one with a default, so you only set those that you want to change:
 
@@ -461,7 +507,7 @@ In json-render 0.24, `catalog.validate()` rejects bindings such as `{ "$state": 
 
 ## Status
 
-Pre-release. The packages, including the CLI, are not published to npm, so the `npx` commands above do not work yet. Until then, copy a folder such as [`registry/approval`](registry/approval) yourself. The blocks so far are `Approval` and `Connect`. Both work in A2UI and json-render.
+Pre-release. The packages, including the CLI, are not published to npm, so the `npx` commands above do not work yet. Until then, copy a folder such as [`registry/approval`](registry/approval) yourself. The blocks so far are `Approval`, `Connect`, and `Draft`. All of them work in A2UI and json-render.
 
 To read the documentation and try the blocks in both renderers, run the site: `pnpm --filter @cuikit/site dev`.
 
