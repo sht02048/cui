@@ -1,3 +1,4 @@
+import "../styles/chat.css";
 import "./approval-stage.css";
 import "./hosts.css";
 

@@ -1,0 +1,81 @@
+.state-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 19rem;
+  margin: 0;
+  padding: 1rem;
+  background: #ffffff;
+}
+
+.cell figcaption {
+  display: flex;
+  justify-content: space-between;
+  color: var(--subtle);
+  font-size: 0.8125rem;
+}
+
+.cell b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.cell-host {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 1rem;
+  border-radius: 0.625rem;
+  background: var(--cui-background);
+}
+
+.cell-block {
+  width: 100%;
+  max-width: 24rem;
+}
+
+.cell-wide {
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+
+.cell-messages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, auto));
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.cell-messages pre {
+  margin: 0;
+  padding: 0.5rem 0;
+  font-size: 0.6875rem;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+
+@media (max-width: 64rem) {
+  .state-grid,
+  .cell-messages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cell {
+    min-height: 16rem;
+  }
+
+  .cell-wide {
+    min-height: 0;
+  }
+}

@@ -1,15 +1,13 @@
 ---
 import { navigation } from "../navigation.ts";
+import Mark from "./mark.astro";
 
 const withSlash = (path: string) => (path.endsWith("/") ? path : `${path}/`);
 const currentPath = withSlash(Astro.url.pathname);
 ---
 
 <header class="sidebar">
-  <a class="mark" href="/">
-    <span class="mark-dot"></span>
-    <span class="mark-name">CUI</span>
-  </a>
+  <Mark />
   <details class="contents">
     <summary>Contents</summary>
     <nav aria-label="Contents">

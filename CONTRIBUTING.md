@@ -68,6 +68,8 @@ The playground draws the same approval block from a fixed A2UI message list and 
 
 `apps/site` is an Astro app that builds to static files in `apps/site/dist`. The documentation pages are MDX files in `src/pages`, and the live block is a React island. Like the playground, it reads the packages from `src` and the blocks from `registry`, in the build too, so it needs no build of the packages first.
 
+The home page is `src/pages/index.astro`, with its parts in `src/home`. It has its own header instead of the contents. The chat replay and the grid draw the approval with the A2UI adapter and the same messages as the page of the block.
+
 The contents list every block that has a schema file in `registry`. The page of a block, `src/pages/blocks/<block>.astro`, is written by hand, because each block needs its own example conversation; `BlockReference` fills in the props, the guide, and the events from the definition. `pnpm test` fails when a block has no page.
 
 The tests are in `apps/site/tests`. `static-output.test.ts` builds the site and reads the HTML. The files in `browser` run in Chromium with Playwright, against a fresh build. Install the browser once:

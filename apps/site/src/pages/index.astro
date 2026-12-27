@@ -1,16 +1,90 @@
 ---
-import "../styles/document.css";
+import "@cuikit/registry/theme.css";
+import "@cuikit/registry/approval.css";
+import "../styles/home.css";
 
 import { DEFINITION } from "../../../../scripts/definition.ts";
-import Page from "../layouts/page.astro";
+import Mark from "../components/mark.astro";
+import { ChatReplay } from "../home/chat-replay.tsx";
+import { CopyCommand } from "../home/copy-command.tsx";
+import StateGrid from "../home/state-grid.astro";
+import Base from "../layouts/base.astro";
+
+const INSTALL_COMMAND = "npx @cuikit/cli add approval";
 ---
 
-<Page title="Chat UI blocks for AI agents" description={DEFINITION}>
-  <article class="document">
-    <h1>CUI</h1>
-    <p>{DEFINITION}</p>
-    <p>
-      <a href="/what-is-cui/">Read the documentation</a>
-    </p>
-  </article>
-</Page>
+<Base title="Chat UI blocks for AI agents" description={DEFINITION}>
+  <div class="home">
+    <header class="home-header">
+      <Mark />
+      <nav aria-label="Site">
+        <a href="/what-is-cui/">Docs</a>
+        <a href="/blocks/approval/">Blocks</a>
+        <a href="https://github.com/sht02048/cui">GitHub</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <h1>
+            Chat UI blocks <span>your agent can send.</span>
+          </h1>
+          <p class="definition">{DEFINITION}</p>
+          <CopyCommand client:load command={INSTALL_COMMAND} />
+          <p class="release-note">
+            Pre-release: the command works once the packages are on npm.{" "}
+            <a href="/install/">Copy the source until then</a>.
+          </p>
+        </div>
+        <ChatReplay client:load />
+      </section>
+      <StateGrid />
+      <section class="facts">
+        <h2>When to use it</h2>
+        <div>
+          <h3>Use it</h3>
+          <p>
+            You are adding A2UI or json-render to a chat app, and the agent has to get an answer
+            from the user or show a result.
+          </p>
+        </div>
+        <div>
+          <h3>Use something else</h3>
+          <p>
+            For ordinary app screens, such as a dashboard or settings, use the A2UI Basic catalog or
+            the shadcn components of json-render.
+          </p>
+        </div>
+      </section>
+      <section class="facts">
+        <h2>What you get</h2>
+        <div>
+          <h3>Users</h3>
+          <p>
+            The same shape every time, so they know at once what to answer. After the answer, the
+            block shrinks to one line.
+          </p>
+        </div>
+        <div>
+          <h3>Agents</h3>
+          <p>
+            One block to name instead of parts to assemble, with fewer tokens and less room for
+            mistakes. A guide says when to use it.
+          </p>
+        </div>
+        <div>
+          <h3>Host developers</h3>
+          <p>
+            Source copied with one command, to edit directly. <code>--cui-*</code> tokens set the
+            theme, without Tailwind or shadcn. The UI stays the same if you switch between A2UI and
+            json-render.
+          </p>
+        </div>
+      </section>
+      <p class="next-pages">
+        <a href="/install/">Install CUI</a>
+        <a href="/blocks/approval/">Try the approval block</a>
+      </p>
+    </main>
+  </div>
+</Base>
