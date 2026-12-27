@@ -155,7 +155,7 @@ const isBlank = (text: string) => text.trim() === "";
 const isSameText = (one: DraftText, other: DraftText) =>
   one.to === other.to && one.subject === other.subject && one.body === other.body;
 
-const toRecordTitle = ({ to, subject }: DraftText) => subject || to;
+const toRecordTitle = ({ to, subject = "" }: DraftText) => (isBlank(subject) ? to : subject);
 
 const toOneLine = (text: string) => text.replaceAll(/\r\n?|\n/g, " ");
 
@@ -168,7 +168,8 @@ function repeatsSentText(agentText: DraftText, { agentText: previous, answer }: 
   return (
     answer?.event === "send" &&
     (["to", "subject", "body"] as const).every(
-      (name) => agentText[name] === previous[name] || agentText[name] === answer.text[name],
+      (name) =>
+        agentText[name] === previous[name] || agentText[name]?.trim() === answer.text[name]?.trim(),
     )
   );
 }
@@ -184,15 +185,16 @@ function followAgent(review: Review | undefined, props: DraftProps): Review {
     return review;
   }
   const isReopened = status === "pending" && review.status !== "pending";
+  const isResultOfSend = status !== "pending" && isWaitingAfterSend(review);
   const isNewDraft = isNewText && (isReopened || !repeatsSentText(agentText, review));
-  const { answer } = review;
-  if (isReopened || (isNewDraft && status === "pending")) {
+  if (isReopened || (isNewDraft && !isResultOfSend)) {
     return { status, agentText, text: isNewDraft ? agentText : review.text, answer: undefined };
   }
-  return isNewDraft
-    ? { status, agentText, text: agentText, answer: answer && { ...answer, text: agentText } }
-    : { ...review, status, agentText };
+  return { ...review, status, agentText };
 }
+
+const isWaitingAfterSend = ({ status, answer }: Review) =>
+  status === "pending" && answer?.event === "send";
 
 interface DraftPaperProps {
   toLabel: string;

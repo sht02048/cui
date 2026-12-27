@@ -140,7 +140,7 @@ describe("the record", () => {
       props: { status: "answered", edited: true },
       record: ["✓", "Sent", "Re: Launch notes", "· edited"],
     },
-    { props: { status: "answered", subject: "" }, record: ["✓", "Sent", "tomas@example.com"] },
+    { props: { status: "answered", subject: " " }, record: ["✓", "Sent", "tomas@example.com"] },
     {
       props: { status: "answered", kind: "message", to: "#launch" },
       record: ["✓", "Sent", "#launch"],
@@ -178,6 +178,27 @@ describe("the record", () => {
       expect(readRecord()).toEqual(["✓", "Sent", "Re: Launch notes"]);
     },
   );
+
+  it("keeps the subject that was sent when the agent answers with other text", async () => {
+    const { send } = openDraft(email);
+    await userEvent.type(screen.getByRole("textbox", { name: "Subject" }), "!");
+    await click("Send");
+
+    send({ ...email, body: "Shortened by the agent.", status: "answered" });
+
+    expect(readRecord()).toEqual(["✓", "Sent", "Re: Launch notes!", "· edited"]);
+  });
+
+  it("does not call a later draft edited", async () => {
+    const { send } = openDraft(email);
+    await addToBody("!");
+    await click("Send");
+    send({ ...email, status: "answered" });
+
+    send({ ...email, subject: "Another email", body: "Other text", status: "answered" });
+
+    expect(readRecord()).toEqual(["✓", "Sent", "Another email"]);
+  });
 
   it("ignores an edit that the user did not send", async () => {
     const { send } = openDraft(email);
@@ -232,6 +253,16 @@ describe("the lock after an answer", () => {
     send({ ...email, subject, body, status: "answered" });
     expect(readRecord()).toEqual(["✓", "Sent", subject, "· edited"]);
     expect(readEvents()).toHaveLength(1);
+  });
+
+  it("stays while the agent repeats the sent text without its outer spaces", async () => {
+    const { send } = openDraft(email);
+    await addToBody("!{enter}");
+    await click("Send");
+
+    send({ ...email, body: `${email.body}!` });
+
+    expect(isLocked()).toBe(true);
   });
 
   it.each(["Send", "Not now"])("ends when a new draft arrives after %s", async (name) => {
