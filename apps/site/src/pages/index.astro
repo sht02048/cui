@@ -1,13 +1,16 @@
 ---
 import "@cuikit/registry/theme.css";
 import "@cuikit/registry/approval.css";
+import "@cuikit/registry/artifact.css";
+import "@cuikit/registry/connect.css";
+import "@cuikit/registry/draft.css";
 import "../styles/home.css";
 
 import { DEFINITION } from "../../../../scripts/definition.ts";
 import Mark from "../components/mark.astro";
+import { BlockGrid } from "../home/block-grid.tsx";
 import { ChatReplay } from "../home/chat-replay.tsx";
 import { CopyCommand } from "../home/copy-command.tsx";
-import StateGrid from "../home/state-grid.astro";
 import Base from "../layouts/base.astro";
 
 const INSTALL_COMMAND = "npx @cuikit/cli add approval";
@@ -38,7 +41,7 @@ const INSTALL_COMMAND = "npx @cuikit/cli add approval";
         </div>
         <ChatReplay client:load />
       </section>
-      <StateGrid />
+      <BlockGrid client:load />
       <section class="facts">
         <h2>When to use it</h2>
         <div>

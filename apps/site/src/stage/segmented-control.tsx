@@ -1,3 +1,5 @@
+import "./segmented-control.css";
+
 import { useId } from "react";
 
 export interface SegmentedControlProps<Option extends string> {

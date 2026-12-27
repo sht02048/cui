@@ -66,7 +66,7 @@ The published packages are ESM only. The build does not minify them, and they sh
 
 `apps/site` is an Astro app that builds to static files in `apps/site/dist`. The documentation pages are MDX files in `src/pages`, and the live block is a React island. It reads the packages from `src` and the blocks from `registry`, in the build too, so it needs no build of the packages first, and a change in either shows up in `pnpm dev`.
 
-The home page is `src/pages/index.astro`, with its parts in `src/home`. It has its own header instead of the contents. The chat replay and the grid draw the approval with the A2UI adapter and the same messages as the page of the block.
+The home page is `src/pages/index.astro`, with its parts in `src/home`. It has its own header instead of the contents. The chat replay draws the approval, and the grid draws one live example of each block. Both use the A2UI adapter and the same messages as the pages of the blocks.
 
 The contents list every block that has a schema file in `registry`. The page of a block, `src/pages/blocks/<block>.astro`, is written by hand, because each block needs its own example conversation. That conversation and its controls are in `src/<block>-stage`, and `src/stage` has what every page shares: the frame, the previews in both renderers, and the messages; `BlockReference` fills in the props, the guide, and the events from the definition. `pnpm test` fails when a block has no page.
 

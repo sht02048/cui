@@ -55,6 +55,8 @@ export const SCENARIOS: Record<ConnectOptions["service"], Scenario> = {
   },
 };
 
+export const SIGN_IN_TIME = 1400;
+
 const SIGN_IN_ERROR = "You cancelled the sign-in";
 
 export function toConnectMessage({ service, status, state }: ConnectOptions): BlockMessage {
