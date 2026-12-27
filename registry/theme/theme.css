@@ -9,12 +9,14 @@
   --cui-destructive-foreground: #ffffff;
   --cui-border: #e4e4e7;
   --cui-ring: #71717a;
-  --cui-radius: 0.5rem;
+  --cui-radius-surface: 1.125rem;
+  --cui-radius-control: 999px;
   --cui-font-family: inherit;
   --cui-space-1: 0.25rem;
   --cui-space-2: 0.5rem;
   --cui-space-3: 0.75rem;
   --cui-space-4: 1rem;
+  --cui-space-5: 1.25rem;
 }
 
 .dark,

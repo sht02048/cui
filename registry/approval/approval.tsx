@@ -7,6 +7,11 @@ import { approvalDefinition } from "./approval.schema.js";
 
 const LOADING_LABEL = "Loading";
 const INVALID_NOTICE = "This block can't be shown.";
+const RESULT_MARKS: Record<Exclude<AnswerStatus, "pending">, string> = {
+  answered: "✓",
+  declined: "✕",
+  expired: "–",
+};
 const RESULT_LABELS: Record<AnswerStatus, string> = {
   pending: "",
   answered: "Approved",
@@ -47,6 +52,14 @@ export const approval = implementBlock(
         data-cui-tone={props.tone}
         aria-labelledby={titleId}
       >
+        {props.status === "pending" ? null : (
+          <span data-cui-slot="approval-result-mark" aria-hidden="true">
+            {RESULT_MARKS[props.status]}
+          </span>
+        )}
+        <p data-cui-slot="approval-result" aria-live="polite">
+          {RESULT_LABELS[props.status]}
+        </p>
         <h2 data-cui-slot="approval-title" id={titleId}>
           {props.title}
         </h2>
@@ -56,14 +69,6 @@ export const approval = implementBlock(
         {props.status === "pending" ? (
           <div data-cui-slot="approval-actions">
             <button
-              data-cui-slot="approval-approve"
-              type="button"
-              disabled={locked}
-              onClick={() => answer("approve")}
-            >
-              {props.approveLabel}
-            </button>
-            <button
               data-cui-slot="approval-decline"
               type="button"
               disabled={locked}
@@ -71,11 +76,16 @@ export const approval = implementBlock(
             >
               {props.declineLabel}
             </button>
+            <button
+              data-cui-slot="approval-approve"
+              type="button"
+              disabled={locked}
+              onClick={() => answer("approve")}
+            >
+              {props.approveLabel}
+            </button>
           </div>
         ) : null}
-        <p data-cui-slot="approval-result" aria-live="polite">
-          {RESULT_LABELS[props.status]}
-        </p>
       </section>
     );
   },
@@ -92,7 +102,10 @@ function ApprovalPlaceholder() {
       <div data-cui-slot="approval-placeholder">
         <div data-cui-slot="approval-placeholder-title" />
         <div data-cui-slot="approval-placeholder-description" />
-        <div data-cui-slot="approval-placeholder-actions" />
+        <div data-cui-slot="approval-placeholder-actions">
+          <div data-cui-slot="approval-placeholder-action" />
+          <div data-cui-slot="approval-placeholder-action" />
+        </div>
       </div>
     </section>
   );

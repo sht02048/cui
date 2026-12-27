@@ -309,7 +309,7 @@ describe("cuikit add with CSS", () => {
       "registry.json": '{ "note": ["note.tsx", "note.css"], "theme": ["theme.css"] }',
       "note/note.tsx": "export {};\n",
       "note/note.css": ":where(p) {\n  margin: 0;\n}\n",
-      "theme/theme.css": ":root {\n  --cui-radius: 0;\n}\n",
+      "theme/theme.css": ":root {\n  --cui-radius-surface: 0;\n}\n",
     };
     for (const [path, content] of Object.entries(files)) {
       mkdirSync(join(registry, path, ".."), { recursive: true });
@@ -337,7 +337,7 @@ describe("cuikit add with CSS", () => {
     expect(status).toBe(0);
     expect(report.addedPackages).toEqual([]);
     expect(report.warnings).toEqual([]);
-    expect(read("blocks/theme/theme.css")).toBe(":root {\n  --cui-radius: 0;\n}\n");
+    expect(read("blocks/theme/theme.css")).toBe(":root {\n  --cui-radius-surface: 0;\n}\n");
   });
 });
 
