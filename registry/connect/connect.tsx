@@ -71,7 +71,7 @@ export const connect = implementBlock(connectDefinition, function Connect({ stat
         {connected ? null : (
           <>
             <p data-cui-slot="connect-reason" aria-live="polite">
-              {status === "failed" ? (props.error ?? DEFAULT_ERROR) : props.reason}
+              {status === "failed" ? props.error || DEFAULT_ERROR : props.reason}
             </p>
             <ConnectButton status={status} locked={lockedStatus !== undefined} onClick={signIn} />
           </>
@@ -83,15 +83,22 @@ export const connect = implementBlock(connectDefinition, function Connect({ stat
 });
 
 const toRecordTitle = (service: string, account: string | undefined) =>
-  account === undefined ? service : `${service} · ${account}`;
+  account ? `${service} · ${account}` : service;
 
 function ServiceIcon({ service, iconUrl }: { service: string; iconUrl: string | undefined }) {
+  const [brokenUrl, setBrokenUrl] = useState<string>();
+
   return (
     <span data-cui-slot="connect-icon" aria-hidden="true">
-      {iconUrl === undefined ? (
-        Array.from(service.trim())[0]?.toUpperCase()
+      {iconUrl && iconUrl !== brokenUrl ? (
+        <img
+          data-cui-slot="connect-icon-image"
+          src={iconUrl}
+          alt=""
+          onError={() => setBrokenUrl(iconUrl)}
+        />
       ) : (
-        <img data-cui-slot="connect-icon-image" src={iconUrl} alt="" />
+        Array.from(service.trim())[0]?.toUpperCase()
       )}
     </span>
   );

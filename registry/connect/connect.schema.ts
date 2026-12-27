@@ -29,7 +29,7 @@ export const connectDefinition = defineBlock({
     status: z
       .enum(["pending", "connecting", "failed", "connected"])
       .describe(
-        "Start with `pending`. `connecting` while the sign-in is open, then `connected` or `failed`.",
+        "Start with `pending`. After every `connect`, send `connecting` while the sign-in is open, then `connected` or `failed`.",
       ),
     error: z
       .string()

@@ -1,7 +1,7 @@
 import { connect } from "@cuikit/registry/connect";
 import type { Spec } from "@json-render/core";
 import { JSONUIProvider, Renderer } from "@json-render/react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -120,8 +120,8 @@ describe("a failed connection", () => {
     expect(onEvent.mock.calls).toEqual([[{ event: "connect", componentId: "github" }]]);
   });
 
-  it("has a default error", () => {
-    openConnect({ status: "failed" });
+  it.each([{}, { error: "" }])("has a default error for %o", (props) => {
+    openConnect({ status: "failed", ...props });
 
     expect(screen.getByText("Sign-in didn't finish")).toBeDefined();
   });
@@ -131,6 +131,7 @@ describe("a finished connection", () => {
   it.each([
     { account: "acme", title: "GitHub · acme" },
     { account: undefined, title: "GitHub" },
+    { account: "", title: "GitHub" },
   ])("is a record of $title without a button", ({ account, title }) => {
     openConnect({ status: "connected", ...(account === undefined ? {} : { account }) });
 
@@ -157,6 +158,20 @@ describe("the icon", () => {
     expect(image?.getAttribute("src")).toBe("https://example.com/github.svg");
     expect(image?.getAttribute("alt")).toBe("");
     expect(slot("connect-icon")?.textContent).toBe("");
+  });
+
+  it("falls back to the first letter until a picture that loads arrives", () => {
+    const { send } = openConnect({ iconUrl: "https://example.com/missing.svg" });
+    fireEvent.error(document.querySelector("img") ?? document.body);
+
+    expect(document.querySelector("img")).toBeNull();
+    expect(slot("connect-icon")?.textContent).toBe("G");
+
+    send({ iconUrl: "https://example.com/github.svg" });
+
+    expect(document.querySelector("img")?.getAttribute("src")).toBe(
+      "https://example.com/github.svg",
+    );
   });
 });
 

@@ -183,7 +183,7 @@ The block does not sign anyone in. It sends `connect`, your app opens the sign-i
 
 A click locks the button until the `status` changes, so send `connecting` before a second `failed`.
 
-The block has no brand logos. Pass the address of an icon as `iconUrl`; without it, the block shows the first letter of the service.
+The block has no brand logos. Pass the address of an icon as `iconUrl`; without it, or when it does not load, the block shows the first letter of the service.
 
 ### Styles
 

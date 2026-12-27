@@ -29,6 +29,7 @@ for (const renderer of RENDERERS) {
   });
 
   test(`goes from a click to the record in ${renderer}`, async ({ page }) => {
+    await page.clock.install();
     await choose(page, "renderer", renderer);
 
     await block(page).getByRole("button", { name: "Connect", exact: true }).click();
@@ -37,6 +38,9 @@ for (const renderer of RENDERERS) {
     await expect(sentActions(page).getByRole("listitem")).toHaveText([
       `connect through ${renderer}`,
     ]);
+
+    await page.clock.runFor(5000);
+
     await expect(block(page).getByRole("heading")).toHaveText("GitHub · acme");
     await expect(block(page).getByRole("button")).toHaveCount(0);
   });
