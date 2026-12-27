@@ -29,7 +29,10 @@ const USES = new Map([
     "--cui-border",
     "Borders of the decline button, the tile of an icon or a file, the fields of a draft, the items of a list, and the one-line record",
   ],
-  ["--cui-ring", "Focus outline, and the decline border on hover"],
+  [
+    "--cui-ring",
+    "Focus outline, the line of the draft field in use, and the decline border on hover",
+  ],
   ["--cui-format-pdf", "Letters on the tile of a PDF"],
   ["--cui-format-docx", "Letters on the tile of a Word document"],
   ["--cui-format-xlsx", "Letters on the tile of a spreadsheet"],

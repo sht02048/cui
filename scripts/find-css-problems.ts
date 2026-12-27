@@ -32,7 +32,7 @@ export const TOKENS = [
   "--cui-space-5",
 ];
 
-const ALLOWED_STATES = new Set(["hover", "active", "focus-visible", "disabled"]);
+const ALLOWED_STATES = new Set(["hover", "active", "focus-visible", "focus-within", "disabled"]);
 
 function isAllowedPart(part: SelectorComponent): boolean {
   if (part.type === "attribute") {

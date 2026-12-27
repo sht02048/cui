@@ -30,7 +30,7 @@ Each block is a folder in `registry` with three files, named after the folder. A
 
 `scripts/build-block-css.ts` runs each block's CSS through Lightning CSS and writes two files that are not minified: `registry/dist/<block>/<block>.css` and `<block>.layer.css`, which has the same rules in `@layer cui`. `scripts/build-block-css.test.ts` checks the result:
 
-- Every selector is inside `:where()` and uses only `data-cui-*` attributes and the states `hover`, `active`, `focus-visible`, and `disabled`. A pseudo-element such as `::before` cannot go inside `:where()`, so use an element with its own `data-cui-slot`.
+- Every selector is inside `:where()` and uses only `data-cui-*` attributes and the states `hover`, `active`, `focus-visible`, `focus-within`, and `disabled`. A pseudo-element such as `::before` cannot go inside `:where()`, so use an element with its own `data-cui-slot`.
 - Motion goes in `@media (prefers-reduced-motion: no-preference)`, and the name of its `@keyframes` starts with `cui-<block>-`.
 - Colors appear only as the default of a token, as in `var(--cui-border, #e4e4e7)`. The file declares no token and does not use `light-dark()` or `prefers-color-scheme`.
 - Each default is the same as the light value in `theme.css`. To add a token, add it to `TOKENS` in `scripts/find-css-problems.ts` and to the theme.

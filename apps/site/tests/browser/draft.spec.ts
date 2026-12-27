@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 const RENDERERS = ["A2UI", "json-render"] as const;
 
@@ -10,6 +10,12 @@ const choose = (page: Page, control: string, option: string) =>
 
 const block = (page: Page) => page.locator('[data-cui-slot="draft"]');
 const field = (page: Page, name: string) => block(page).getByRole("textbox", { name });
+const lineOf = (page: Page, name: string) =>
+  block(page)
+    .locator('[data-cui-slot="draft-line"]')
+    .filter({ has: page.getByLabel(name) });
+const readStyle = (element: Locator, property: string) =>
+  element.evaluate((node, name) => getComputedStyle(node).getPropertyValue(name), property);
 const sentActions = (page: Page) => page.getByRole("list", { name: "Sent actions" });
 
 test.beforeEach(async ({ page }) => {
@@ -111,15 +117,62 @@ test("goes through the fields and the buttons with the keyboard", async ({ page 
   }
 });
 
-test("outlines the field in use with the ring of the host", async ({ page }) => {
-  for (const { host, ring } of [
-    { host: "light", ring: "rgb(113, 113, 122)" },
-    { host: "dark", ring: "rgb(161, 161, 170)" },
-  ]) {
+for (const { host, ring, foreground } of [
+  { host: "light", ring: "rgb(113, 113, 122)", foreground: "rgb(24, 24, 27)" },
+  { host: "dark", ring: "rgb(161, 161, 170)", foreground: "rgb(250, 250, 250)" },
+]) {
+  test(`marks the line in use with the ring of the ${host} host`, async ({ page }) => {
     await choose(page, "host", host);
-    await field(page, "Subject").focus();
+    const line = lineOf(page, "Subject");
+    const label = block(page).getByText("Subject", { exact: true });
+    const [restingLine, restingLabel] = await Promise.all([
+      readStyle(line, "border-bottom-color"),
+      readStyle(label, "color"),
+    ]);
+    expect(restingLine).not.toBe(ring);
+    expect(restingLabel).not.toBe(foreground);
 
-    await expect(field(page, "Subject")).toHaveCSS("outline", `2px solid ${ring}`);
+    await field(page, "Subject").focus();
+    await expect(field(page, "Subject")).toHaveCSS("outline-style", "none");
+    await expect(line).toHaveCSS("border-bottom-color", ring);
+    await expect(label).toHaveCSS("color", foreground);
+
+    await field(page, "To").focus();
+    await expect(lineOf(page, "To")).toHaveCSS("border-bottom-color", ring);
+    await expect(line).toHaveCSS("border-bottom-color", restingLine);
+    await expect(label).toHaveCSS("color", restingLabel);
+  });
+
+  test(`marks the left edge of the body in use with the ring of the ${host} host`, async ({
+    page,
+  }) => {
+    await choose(page, "host", host);
+    const edge = field(page, "Body").locator("..");
+    await expect(edge).not.toHaveCSS("border-left-color", ring);
+
+    await field(page, "Body").focus();
+    await expect(field(page, "Body")).toHaveCSS("outline-style", "none");
+    await expect(edge).toHaveCSS("border-left", `2px solid ${ring}`);
+
+    await field(page, "To").focus();
+    await expect(edge).not.toHaveCSS("border-left-color", ring);
+  });
+}
+
+test("marks the channel of a message in use like a line of an email", async ({ page }) => {
+  await choose(page, "kind", "message");
+  await field(page, "Channel").focus();
+
+  await expect(lineOf(page, "Channel")).toHaveCSS("border-bottom-color", "rgb(113, 113, 122)");
+});
+
+test("does not move the text of a field when it gets the focus", async ({ page }) => {
+  for (const name of ["Subject", "Body"]) {
+    const before = await field(page, name).boundingBox();
+    await field(page, name).focus();
+    await expect(field(page, name)).toBeFocused();
+
+    expect(await field(page, name).boundingBox()).toEqual(before);
   }
 });
 

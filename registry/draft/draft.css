@@ -63,11 +63,21 @@
   align-items: baseline;
   padding: var(--cui-space-1, 0.25rem) 0;
   border-bottom: 1px solid var(--cui-border, #e4e4e7);
+  box-shadow: inset 0 -1px 0 var(--cui-background, #ffffff);
+}
+
+:where([data-cui-slot="draft-line"]:focus-within) {
+  border-bottom-color: var(--cui-ring, #71717a);
+  box-shadow: inset 0 -1px 0 var(--cui-ring, #71717a);
 }
 
 :where([data-cui-slot="draft-label"]) {
   color: var(--cui-muted-foreground, #71717a);
   font-size: 0.8125rem;
+}
+
+:where([data-cui-slot="draft-line"]:focus-within [data-cui-slot="draft-label"]) {
+  color: var(--cui-foreground, #18181b);
 }
 
 :where([data-cui-slot="draft-field"]) {
@@ -81,6 +91,25 @@
 
 :where([data-cui-slot="draft-paper"] > [data-cui-slot="draft-field"]) {
   margin-top: var(--cui-space-2, 0.5rem);
+  margin-left: -0.5rem;
+  padding-left: 0.125rem;
+  border-left: 0.125rem solid var(--cui-background, #ffffff);
+}
+
+:where([data-cui-slot="draft-paper"] > [data-cui-slot="draft-field"]:focus-within) {
+  border-left-color: var(--cui-ring, #71717a);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-cui-slot="draft-line"], [data-cui-slot="draft-field"]) {
+    transition:
+      border-color 150ms,
+      box-shadow 150ms;
+  }
+
+  :where([data-cui-slot="draft-label"]) {
+    transition: color 150ms;
+  }
 }
 
 :where([data-cui-slot="draft-input"], [data-cui-slot="draft-field-size"]) {
@@ -108,6 +137,7 @@
   border-radius: 0.375rem;
   background-color: initial;
   color: inherit;
+  outline: none;
   overflow: hidden;
   resize: none;
 }
@@ -157,11 +187,6 @@
 ) {
   outline: 2px solid var(--cui-ring, #71717a);
   outline-offset: 2px;
-}
-
-:where([data-cui-slot="draft-input"]:focus-visible) {
-  outline: 2px solid var(--cui-ring, #71717a);
-  outline-offset: 0;
 }
 
 :where(
