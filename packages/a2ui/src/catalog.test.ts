@@ -73,6 +73,37 @@ describe("the catalog document for the agent", () => {
     expect(instructions).toContain('"question": "Lunch?"');
   });
 
+  it("shows the shape of the value that an event carries", () => {
+    const reply = implementBlock(
+      defineBlock({
+        name: "Reply",
+        guide,
+        props: z.object({ text: z.string() }),
+        events: ["send"],
+        eventValues: { send: z.object({ text: z.string().describe("The edited text.") }) },
+        bindableProps: [],
+        requiredForRender: ["text"],
+        example: { text: "Thanks!" },
+      }),
+      () => null,
+    );
+    const document = createCatalog([approval, reply], { catalogId }).catalog.toJson();
+    const { instructions } = document;
+    const valueInDescription: unknown = expect.stringContaining("Value of `send` as JSON Schema");
+
+    expect(instructions).toContain("`context.value`");
+    expect(instructions).toMatch(/^- Reply `send`: .*"description":"The edited text\."/m);
+    expect(instructions).not.toContain("- Approval `");
+    expect(document).toMatchObject({
+      components: {
+        Reply: { description: valueInDescription },
+      },
+    });
+    expect(createCatalog([approval], { catalogId }).catalog.instructions).not.toContain(
+      "context.value",
+    );
+  });
+
   it("maps every bindable type to its dynamic type", () => {
     const { catalog } = createCatalog([poll], { catalogId });
     const dynamic = (type: string) => ({ $ref: `common_types.json#/$defs/${type}` });

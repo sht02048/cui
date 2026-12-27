@@ -149,6 +149,23 @@ A block is three files:
 
 To make your own block, call `defineBlock` in a schema file and `implementBlock` in a view file, as the approval does, and pass the result to an adapter. `defineBlock` throws when a field of the guide is blank or the example does not match the props.
 
+An event can carry a value, such as the text that the user edited. Give the event a zod 4 schema in `eventValues`, and pass the value to `emit` in the view file. An event without a schema sends only its name, as the events of the approval do:
+
+```ts
+export const replyDefinition = defineBlock({
+  // name, guide, props, and the other fields
+  events: ["send", "dismiss"],
+  eventValues: {
+    send: z.object({ text: z.string().describe("The text after the user's edits.") }),
+  },
+});
+
+emit("send", { text });
+emit("dismiss");
+```
+
+The agent sees the schema as JSON Schema in the description of the block. If a value does not match its schema, the block sends nothing and logs an error.
+
 ### Block states
 
 An adapter tells a block how much of it has arrived, and the view file decides what each state looks like:
@@ -282,6 +299,8 @@ Send `catalog.toJson()` to the agent. It has the guide of each block, the descri
 
 A button sends an A2UI action whose `name` is the event, such as `approve`, and whose `sourceComponentId` is the component id. The agent does not bind events. Inside a list template every item has the same component id, so the action also carries the item's place in the data model, for example `"context": { "dataPath": "/items/1" }`.
 
+When an event carries a value, the action has it in `context.value`, next to `dataPath` if there is one, for example `"context": { "value": { "text": "See you at 3." }, "dataPath": "/items/1" }`. Read it from the `context` that the action listener of `MessageProcessor` receives: `({ name, context }) => console.log(name, context["value"])`. An event without a value has no `value` in `context`.
+
 ### Streaming and errors in A2UI
 
 A block whose bound title has no value yet shows its placeholder. A2UI has no message for the end of a stream, so tell the surface yourself: call `setStreaming(surface, false)` when the agent's turn ends, and `setStreaming(surface, true)` before the agent sends more messages for the same surface. A surface counts as streaming until the first call, so without it a block that never gets its title keeps the placeholder.
@@ -361,6 +380,8 @@ const prompt = createCatalog([approvalDefinition]).prompt({ customRules });
 `customRules` holds the rules for every CUI block. To add your own, pass `[...customRules, "Your rule."]`. The prompt describes each block with its guide, its props, and its example.
 
 json-render does not tell a component its own key, so the spec binds each event to the `cuiEvent` action and passes the event name and the component id as params. `catalog.prompt()` tells the agent to do this. If an event has no binding, or its binding names another event, the component sends nothing and logs an error. The `id` in `onError` is the same component id; it is `undefined` when the spec binds no event of the block. Inside `repeat`, every item has the same key, so give each one its own id, for example `{ "$template": "approval-${id}" }`.
+
+When an event carries a value, `onEvent` receives it as `value`, for example `{ event: "send", componentId: "reply", value: { text: "See you at 3." } }`. The block adds it to the params of `cuiEvent`, so the spec binds the event as usual and does not write `value`; one that it writes is ignored. An event without a value has no `value`. json-render drops a param that is `null`, so make the value an object with a nullable field if it can be empty.
 
 ```json
 {

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { z } from "zod";
 
 import type { BlockState } from "./block-state.js";
+import type { EmitArguments, EventValueSchemas } from "./event-value.js";
 
 /** Tells an agent when to use a block. Every field is required and must not be blank. */
 export interface BlockGuide {
@@ -22,6 +23,7 @@ export interface BlockGuide {
 export interface BlockDefinition<
   Props extends z.ZodObject = z.ZodObject,
   Event extends string = string,
+  Values extends EventValueSchemas<Event> = EventValueSchemas<Event>,
 > {
   /** Component type that agents write in a message, such as `Approval`. */
   name: string;
@@ -31,6 +33,11 @@ export interface BlockDefinition<
   props: Props;
   /** Events that carry the user's answer. */
   events: readonly Event[];
+  /**
+   * zod 4 schema of the value that an event carries, by event name, such as the text that the user
+   * edited. An event that is not listed here sends only its name.
+   */
+  eventValues?: Values;
   /** Props that an agent can bind to the data model in place of a literal value. */
   bindableProps: readonly (keyof z.output<Props> & string)[];
   /**
@@ -42,12 +49,16 @@ export interface BlockDefinition<
   example: z.input<Props>;
 }
 
-interface BlockEmitter<Event extends string> {
-  /** Sends one of the events in the block's definition to the host. */
-  emit(this: void, event: Event): void;
+interface BlockEmitter<Event extends string, Values> {
+  /**
+   * Sends one of the events in the block's definition to the host. An event with a schema in
+   * `eventValues` takes its value as the second argument. A value that does not match the schema is
+   * not sent, and an error is logged.
+   */
+  emit(this: void, ...args: EmitArguments<Event, Values>): void;
 }
 
-interface ReadyBlockInput<Props, Event extends string> extends BlockEmitter<Event> {
+interface ReadyBlockInput<Props, Event extends string, Values> extends BlockEmitter<Event, Values> {
   /** The props are complete and valid. */
   state: "ready";
   /** Props with every binding resolved and every default filled in. */
@@ -57,7 +68,8 @@ interface ReadyBlockInput<Props, Event extends string> extends BlockEmitter<Even
 interface UnreadyBlockInput<
   State extends BlockState,
   Event extends string,
-> extends BlockEmitter<Event> {
+  Values,
+> extends BlockEmitter<Event, Values> {
   /** `streaming`: show a placeholder. `invalid`: say that the block cannot be shown. */
   state: State;
   /** There are no props until the block is `ready`. */
@@ -68,42 +80,56 @@ interface UnreadyBlockInput<
  * What the React component of a block receives. It does not know which renderer it runs in. Check
  * `state` first: `props` has a value only when the state is `ready`.
  */
-export type BlockInput<Props, Event extends string = string> =
-  | ReadyBlockInput<Props, Event>
-  | UnreadyBlockInput<"streaming", Event>
-  | UnreadyBlockInput<"invalid", Event>;
+export type BlockInput<Props, Event extends string = string, Values = Record<never, never>> =
+  | ReadyBlockInput<Props, Event, Values>
+  | UnreadyBlockInput<"streaming", Event, Values>
+  | UnreadyBlockInput<"invalid", Event, Values>;
 
 /** A block definition together with its React component. The adapters take a list of blocks. */
 export interface Block<
   Props extends z.ZodObject = z.ZodObject,
   Event extends string = string,
-> extends BlockDefinition<Props, Event> {
+  Values extends EventValueSchemas<Event> = EventValueSchemas<Event>,
+> extends BlockDefinition<Props, Event, Values> {
   /** React implementation. */
-  Component(this: void, input: BlockInput<z.output<Props>, Event>): ReactNode;
+  Component(this: void, input: BlockInput<z.output<Props>, Event, Values>): ReactNode;
 }
 
-function findProblems({ guide, props, example }: BlockDefinition): string[] {
+function findProblems({
+  guide,
+  props,
+  events,
+  eventValues = {},
+  example,
+}: BlockDefinition): string[] {
   const blankFields = Object.entries({
     does: guide.does,
     useWhen: guide.useWhen,
     avoidWhen: guide.avoidWhen,
     emits: guide.emits,
   }).flatMap(([field, text]) => (text.trim() === "" ? [`\`guide.${field}\` is blank.`] : []));
+  const unknownEvents = Object.keys(eventValues).flatMap((event) =>
+    events.includes(event) ? [] : [`\`eventValues.${event}\` is not in \`events\`.`],
+  );
   const parsed = props.safeParse(example);
-  return parsed.success
-    ? blankFields
-    : [...blankFields, `\`example\` does not match \`props\`: ${parsed.error.message}`];
+  const wrongExample = parsed.success
+    ? []
+    : [`\`example\` does not match \`props\`: ${parsed.error.message}`];
+  return [...blankFields, ...unknownEvents, ...wrongExample];
 }
 
 /**
- * Defines what agents see of a block and infers its prop and event types from the schema and the
- * event list.
+ * Defines what agents see of a block and infers the types of its props, events, and event values
+ * from the schemas and the event list.
  *
- * Throws when a field of the guide is blank or the example does not match the props schema.
+ * Throws when a field of the guide is blank, `eventValues` names an event that is not in `events`,
+ * or the example does not match the props schema.
  */
-export function defineBlock<Props extends z.ZodObject, const Event extends string>(
-  definition: BlockDefinition<Props, Event>,
-): BlockDefinition<Props, Event> {
+export function defineBlock<
+  Props extends z.ZodObject,
+  const Event extends string,
+  Values extends EventValueSchemas<Event> = Record<never, never>,
+>(definition: BlockDefinition<Props, Event, Values>): BlockDefinition<Props, Event, Values> {
   const problems = findProblems(definition);
   if (problems.length > 0) {
     throw new Error(`Invalid definition of ${definition.name}: ${problems.join(" ")}`);
@@ -112,9 +138,13 @@ export function defineBlock<Props extends z.ZodObject, const Event extends strin
 }
 
 /** Adds the React component to a block definition. */
-export function implementBlock<Props extends z.ZodObject, Event extends string>(
-  definition: BlockDefinition<Props, Event>,
-  Component: (this: void, input: BlockInput<z.output<Props>, Event>) => ReactNode,
-): Block<Props, Event> {
+export function implementBlock<
+  Props extends z.ZodObject,
+  Event extends string,
+  Values extends EventValueSchemas<Event>,
+>(
+  definition: BlockDefinition<Props, Event, Values>,
+  Component: (this: void, input: BlockInput<z.output<Props>, Event, Values>) => ReactNode,
+): Block<Props, Event, Values> {
   return { ...definition, Component };
 }

@@ -30,7 +30,8 @@ export interface CreateCatalogOptions {
 export interface CuiCatalog {
   /**
    * A2UI v1.0 catalog for `MessageProcessor`. `catalog.toJson()` is the document to send to an agent.
-   * Its `instructions` hold the rules for every CUI block and one example message for each block.
+   * Its `instructions` hold the rules for every CUI block, the shape of each value that an event
+   * carries, and one example message for each block.
    */
   catalog: Catalog<ReactComponentImplementation>;
   /**

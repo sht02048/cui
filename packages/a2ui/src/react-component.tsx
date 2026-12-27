@@ -36,6 +36,14 @@ function keepArrivedValues(block: Block, values: SurfaceBlockProps["values"]) {
   );
 }
 
+function toEvent(name: string, value: unknown, dataPath: string) {
+  const context = {
+    ...(value === undefined ? {} : { value }),
+    ...(dataPath === ROOT_DATA_PATH ? {} : { dataPath }),
+  };
+  return Object.keys(context).length === 0 ? { name } : { name, context };
+}
+
 function SurfaceBlock({ block, values, context, surface, reporter }: SurfaceBlockProps) {
   const streaming = useSignalValue(streamingSignal(surface));
   const { id, properties } = context.componentModel;
@@ -53,9 +61,8 @@ function SurfaceBlock({ block, values, context, surface, reporter }: SurfaceBloc
           : readRejected(rejection, streaming)
       }
       resetKey={values}
-      emit={(name) => {
-        const event = dataPath === ROOT_DATA_PATH ? { name } : { name, context: { dataPath } };
-        void context.dispatchAction({ event });
+      emit={(name, value) => {
+        void context.dispatchAction({ event: toEvent(name, value, dataPath) });
       }}
       onInvalid={(issues) => {
         if (rejection === undefined) {

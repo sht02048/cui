@@ -1,4 +1,4 @@
-import { agentRules, type BlockDefinition } from "@cuikit/core";
+import { agentRules, type BlockDefinition, toEventValueJsonSchemas } from "@cuikit/core";
 import { defineCatalog } from "@json-render/core";
 import { schema } from "@json-render/react/schema";
 
@@ -10,6 +10,19 @@ import { COMPONENT_EVENT_ACTION, componentEventSchema } from "./component-event.
  * together with the app's own rules if it has any.
  */
 export const customRules: string[] = [...agentRules];
+
+const ACTION_DESCRIPTION =
+  'Sends the user\'s answer to the host. Bind every event of a CUI component to this action. Params: { event: the name of the bound event, componentId: the key of the element in `elements` }. Inside `repeat`, make componentId unique for each item, for example { "$template": "approval-${id}" }.';
+
+const EVENT_VALUE_NOTE =
+  "When the description of a component shows a value for an event, the component adds it to the params as `value`. Do not write `value` yourself.";
+
+function describeAction(definitions: readonly BlockDefinition[]): string {
+  const hasValues = definitions.some(
+    (definition) => Object.keys(toEventValueJsonSchemas(definition)).length > 0,
+  );
+  return hasValues ? `${ACTION_DESCRIPTION} ${EVENT_VALUE_NOTE}` : ACTION_DESCRIPTION;
+}
 
 const toPlaceholderName = (_name: string, index: number) =>
   index === 0 ? "<ContainerComponent>" : "<ComponentName>";
@@ -44,8 +57,7 @@ export function createCatalog(definitions: readonly BlockDefinition[]) {
     ),
     actions: {
       [COMPONENT_EVENT_ACTION]: {
-        description:
-          'Sends the user\'s answer to the host. Bind every event of a CUI component to this action. Params: { event: the name of the bound event, componentId: the key of the element in `elements` }. Inside `repeat`, make componentId unique for each item, for example { "$template": "approval-${id}" }.',
+        description: describeAction(definitions),
         params: componentEventSchema,
       },
     },

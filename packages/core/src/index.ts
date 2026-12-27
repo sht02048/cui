@@ -16,6 +16,11 @@ export {
 } from "./block-error.js";
 export { toBlockDescription } from "./block-description.js";
 export {
+  type EmitArguments,
+  type EventValueSchemas,
+  toEventValueJsonSchemas,
+} from "./event-value.js";
+export {
   type BlockReading,
   type BlockState,
   readBlock,
