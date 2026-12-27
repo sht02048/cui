@@ -71,7 +71,7 @@ With CUI, it sends one `Approval`:
 }
 ```
 
-The block shows a placeholder while the message arrives, locks the buttons after a click, and shows the result once the agent sends the new `status`.
+The block shows a placeholder until its required values arrive, locks the buttons after a click, and shows the result once the agent sends the new `status`.
 
 ## How it fits together
 

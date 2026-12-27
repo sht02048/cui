@@ -7,5 +7,5 @@ const DEFINITION =
 const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
 
 it("has the definition of CUI once, word for word", () => {
-  expect(readme.split(DEFINITION)).toHaveLength(2);
+  expect(readme.split("\n").filter((line) => line.includes(DEFINITION))).toEqual([DEFINITION]);
 });
