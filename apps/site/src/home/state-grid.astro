@@ -15,12 +15,12 @@ interface Cell {
 const PENDING: ApprovalOptions = { status: "pending", tone: "default", state: "ready" };
 
 const cells: Cell[] = [
-  { label: "light host" },
-  { label: "dark host", host: "dark" },
-  { label: "brand host", host: "brand" },
-  { label: "danger", options: { tone: "danger" } },
-  { label: "streaming", options: { state: "streaming" } },
-  { label: "answered", options: { status: "answered" } },
+  { label: "Light host" },
+  { label: "Dark host", host: "dark" },
+  { label: "Brand host", host: "brand" },
+  { label: "Danger", options: { tone: "danger" } },
+  { label: "Streaming", options: { state: "streaming" } },
+  { label: "Answered", options: { status: "answered" } },
 ];
 
 const messages = toA2uiMessages(toSentApproval(PENDING));
@@ -29,20 +29,15 @@ const messages = toA2uiMessages(toSentApproval(PENDING));
 <section class="state-grid" aria-label="The approval block in each theme and state">
   {cells.map(({ label, host = "light", options }) => (
     <figure class="cell">
-      <figcaption>
-        <b>Approval</b> <span>{label}</span>
-      </figcaption>
       <div class="cell-host" data-host={host} data-theme={host === "dark" ? "dark" : undefined}>
         <div class="cell-block">
           <LiveApproval client:only="react" {...PENDING} {...options} />
         </div>
       </div>
+      <figcaption>{label}</figcaption>
     </figure>
   ))}
   <figure class="cell cell-wide">
-    <figcaption>
-      <b>Approval</b> <span>A2UI message</span>
-    </figcaption>
     <div class="cell-messages">
       {messages.map((message, index) => (
         <pre tabindex="0" aria-label={`A2UI message ${index + 1}`}>{
@@ -50,5 +45,6 @@ const messages = toA2uiMessages(toSentApproval(PENDING));
         }</pre>
       ))}
     </div>
+    <figcaption>A2UI message</figcaption>
   </figure>
 </section>

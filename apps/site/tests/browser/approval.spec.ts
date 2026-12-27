@@ -173,3 +173,26 @@ test("shows the contents beside the page on a desktop", async ({ page }) => {
     "page",
   );
 });
+
+test("marks the current page in the contents by color, without an underline", async ({ page }) => {
+  const contents = page.getByRole("navigation", { name: "Contents" });
+  const readColor = (name: string) =>
+    contents
+      .getByRole("link", { name, exact: true })
+      .evaluate((link) => getComputedStyle(link).color);
+  const current = contents.getByRole("link", { name: "Approval", exact: true });
+
+  await expect(current).toHaveAttribute("aria-current", "page");
+  await expect(current).toHaveCSS("text-decoration-line", "none");
+  expect(await readColor("Approval")).not.toBe(await readColor("Install"));
+});
+
+test("draws the mark without a border", async ({ page }) => {
+  const mark = page.getByRole("link", { name: "CUI", exact: true });
+  const borders = await mark.evaluate((link) =>
+    [link, ...link.querySelectorAll("*")].map((part) => getComputedStyle(part).borderTopWidth),
+  );
+
+  expect(new Set(borders)).toEqual(new Set(["0px"]));
+  await expect(mark.getByText("CUI", { exact: true })).toHaveCSS("border-top-width", "0px");
+});

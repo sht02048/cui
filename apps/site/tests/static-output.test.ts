@@ -49,6 +49,25 @@ describe("the contents", () => {
   });
 });
 
+describe("the mark", () => {
+  const paths = ["/", ...groups.flatMap(({ links }) => links.map(({ path }) => path))];
+
+  it.each(paths)("is named by its text and hides its drawing on %s", (path) => {
+    const link = readPage(path).querySelector('header a[href="/"]');
+
+    expect(link?.textContent.trim()).toBe("CUI");
+    expect(link?.hasAttribute("aria-label")).toBe(false);
+    expect(link?.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("has an orange favicon that is not a circle", () => {
+    const favicon = readFileSync(join(dist, "favicon.svg"), "utf8");
+
+    expect(favicon).not.toContain("<circle");
+    expect(favicon).toContain('fill="#ff5800"');
+  });
+});
+
 it.each(["/", "/what-is-cui/"])("has the definition word for word on %s", (path) => {
   expect(readTexts(readPage(path), "main p")).toContain(DEFINITION);
 });

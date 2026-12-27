@@ -20,15 +20,7 @@
 }
 
 .cell figcaption {
-  display: flex;
-  justify-content: space-between;
-  color: var(--subtle);
   font-size: 0.8125rem;
-}
-
-.cell b {
-  color: var(--ink);
-  font-weight: 500;
 }
 
 .cell-host {
