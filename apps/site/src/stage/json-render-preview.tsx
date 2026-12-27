@@ -6,7 +6,7 @@ import type { PreviewProps } from "./preview.ts";
 
 export function JsonRenderPreview({ block, message, streaming, onEvent }: PreviewProps) {
   const { registry, handlers } = useMemo(
-    () => createRegistry([block], { onEvent: ({ event }) => onEvent(event) }),
+    () => createRegistry([block], { onEvent: ({ event, value }) => onEvent(event, value) }),
     [block, onEvent],
   );
 
