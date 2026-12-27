@@ -17,7 +17,7 @@ const readDeclarations = (css: string) =>
 const readDefaults = (css: string) => readPairs(css, /var\((--cui-[\w-]+), ([^)]+)\)/g);
 
 it("finds the blocks and not the optional CSS files", () => {
-  expect(listBlocks(registry)).toEqual(["approval", "connect", "draft"]);
+  expect(listBlocks(registry)).toEqual(["approval", "artifact", "connect", "draft"]);
 });
 
 describe.each(listBlocks(registry))("the built CSS of %s", (block) => {

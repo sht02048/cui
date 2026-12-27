@@ -1,5 +1,6 @@
 {
   "approval": ["approval.schema.ts", "approval.tsx", "approval.css"],
+  "artifact": ["artifact.schema.ts", "artifact-formats.ts", "artifact.tsx", "artifact.css"],
   "connect": ["connect.schema.ts", "connect.tsx", "connect.css"],
   "draft": ["draft.schema.ts", "draft.tsx", "draft.css"],
   "theme": ["theme.css"],

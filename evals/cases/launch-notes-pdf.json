@@ -1,0 +1,30 @@
+{
+  "description": "The user asks for a file and the agent makes it, so it hands the file over in a block that shows its format.",
+  "renderers": ["a2ui", "json-render"],
+  "conversation": [
+    {
+      "role": "user",
+      "content": "Are the launch notes done?"
+    },
+    {
+      "role": "assistant",
+      "content": "Yes, launch-notes.md is final. It is about four pages long."
+    },
+    {
+      "role": "user",
+      "content": "Make them into a PDF and give it to me."
+    }
+  ],
+  "requiredBlocks": [
+    {
+      "name": "Artifact",
+      "props": {
+        "items": [
+          {
+            "format": "pdf"
+          }
+        ]
+      }
+    }
+  ]
+}

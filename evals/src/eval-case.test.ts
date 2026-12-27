@@ -5,6 +5,22 @@ import { CASES_DIRECTORY, loadCases, parseCase } from "./eval-case.js";
 
 const definitions = new Map(blocks.map((block) => [block.name, block]));
 
+function fillIn(expected: unknown, example: unknown): unknown {
+  if (Array.isArray(expected)) {
+    const examples: readonly unknown[] = Array.isArray(example) ? example : [];
+    return expected.map((value) => fillIn(value, examples[0]));
+  }
+  if (typeof expected !== "object" || expected === null) {
+    return expected;
+  }
+  const defaults = new Map(Object.entries(example ?? {}));
+  const values = Object.entries(expected).map(([name, value]) => [
+    name,
+    fillIn(value, defaults.get(name)),
+  ]);
+  return { ...Object.fromEntries(defaults), ...Object.fromEntries(values) };
+}
+
 describe("the case files", () => {
   const cases = loadCases(CASES_DIRECTORY);
 
@@ -21,7 +37,10 @@ describe("the case files", () => {
 
     expect(names.filter((name) => !definitions.has(name))).toEqual([]);
     for (const { name, props } of requiredBlocks) {
-      expect(() => definitions.get(name)?.props.partial().strict().parse(props)).not.toThrow();
+      const definition = definitions.get(name);
+      const sent = definition?.props.parse(fillIn(props, definition.example));
+
+      expect(sent).toMatchObject(props);
     }
   });
 });

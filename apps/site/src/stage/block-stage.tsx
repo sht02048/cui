@@ -23,6 +23,12 @@ type Renderer = (typeof RENDERERS)[number];
 
 const PREVIEWS = { A2UI: A2uiPreview, "json-render": JsonRenderPreview };
 
+export interface NextTurn {
+  userMessage: string;
+  agentMessage: string;
+  message: BlockMessage;
+}
+
 interface BlockStageProps {
   block: Block;
   message: BlockMessage;
@@ -30,7 +36,8 @@ interface BlockStageProps {
   userMessage: string;
   agentMessage: string;
   reply?: string | undefined;
-  onEvent: (event: string, value: unknown) => void;
+  nextTurn?: NextTurn | undefined;
+  onEvent?: (event: string, value: unknown) => void;
   children: ReactNode;
 }
 
@@ -41,6 +48,7 @@ export function BlockStage({
   userMessage,
   agentMessage,
   reply,
+  nextTurn,
   onEvent,
   children,
 }: BlockStageProps) {
@@ -53,7 +61,7 @@ export function BlockStage({
   const logEvent = useCallback(
     (event: string, value: unknown) => {
       setActions((previous) => [...previous, { renderer, event, value }]);
-      onEvent(event, value);
+      onEvent?.(event, value);
     },
     [renderer, onEvent],
   );
@@ -88,6 +96,21 @@ export function BlockStage({
               />
             )}
             {reply !== undefined && <p className="chat-agent">{reply}</p>}
+            {nextTurn !== undefined && (
+              <>
+                <p className="chat-user">{nextTurn.userMessage}</p>
+                <p className="chat-agent">{nextTurn.agentMessage}</p>
+                {hydrated && (
+                  <Preview
+                    key={renderer}
+                    block={block}
+                    message={nextTurn.message}
+                    streaming={false}
+                    onEvent={logEvent}
+                  />
+                )}
+              </>
+            )}
           </div>
         ) : (
           <pre className="stage-message" tabIndex={0} aria-label={`${view} message`}>

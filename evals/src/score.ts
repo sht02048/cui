@@ -1,18 +1,32 @@
-import { isDeepStrictEqual } from "node:util";
-
 import type { AgentOutput, OutputBlock } from "./agent-output.js";
 import type { Expectation } from "./eval-case.js";
 
 type RequiredBlock = Expectation["requiredBlocks"][number];
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+function hasValue(actual: unknown, expected: unknown): boolean {
+  if (Array.isArray(expected)) {
+    return (
+      Array.isArray(actual) && expected.every((value, index) => hasValue(actual[index], value))
+    );
+  }
+  if (isObject(expected)) {
+    return (
+      isObject(actual) &&
+      Object.entries(expected).every(([name, value]) => hasValue(actual[name], value))
+    );
+  }
+  return actual === expected;
+}
 
 function findMissingBlock({ name, props }: RequiredBlock, blocks: readonly OutputBlock[]) {
   const candidates = blocks.filter((block) => block.name === name);
   if (candidates.length === 0) {
     return [`Required block ${name} is missing.`];
   }
-  const matches = candidates.some((block) =>
-    Object.entries(props).every(([prop, value]) => isDeepStrictEqual(block.props[prop], value)),
-  );
+  const matches = candidates.some((block) => hasValue(block.props, props));
   return matches
     ? []
     : [

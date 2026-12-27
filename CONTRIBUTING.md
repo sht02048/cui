@@ -18,7 +18,7 @@ Read [`AGENTS.md`](AGENTS.md) for the working rules. Pull requests target `main`
 
 ### Block sources
 
-Each block is a folder in `registry` with three files, named after the folder:
+Each block is a folder in `registry` with three files, named after the folder. A block that would get too large can have more files, such as `registry/artifact/artifact-formats.ts`:
 
 | File                                   | Content                                                                                                                      |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -129,6 +129,8 @@ A case is one JSON file. CI checks the format of every case file, and that the b
 | `requiredBlocks`  | Blocks that must be in the answer: `name`, and optionally `props` that must have exactly these values |
 | `forbiddenBlocks` | Names of blocks that must not be in the answer                                                        |
 | `noUi`            | `true` when the answer must be text only                                                              |
+
+In a value of `props`, name only the fields of an object that matter, and only the first items of a list. The answer can have more.
 
 UI that the renderer cannot show, such as broken JSON or a block with invalid props, fails every case. UI written outside the format that the prompt asks for counts as text, because the app shows it as text. The scorer does not notice an A2UI binding that points to missing data, or a block that the same answer hides or deletes.
 
