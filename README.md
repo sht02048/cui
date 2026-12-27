@@ -184,6 +184,13 @@ The block does not sign anyone in. It sends `connect`, your app opens the sign-i
 A click locks the button until the `status` changes, so send `connecting` before a second `failed`.
 
 The block has no brand logos. Pass the address of an icon as `iconUrl`; without it, or when it does not load, the block shows the first letter of the service.
+The browser loads that address as soon as the block is drawn, so if the agent writes it, limit where images may come from, for example with `img-src` in your Content Security Policy.
+
+In an A2UI app, `createCatalog` also returns a function named `connect`. Rename the block where you import both:
+
+```ts
+import { connect as connectBlock } from "./blocks/connect/connect";
+```
 
 ### Styles
 
