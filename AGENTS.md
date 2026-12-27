@@ -9,6 +9,12 @@ CUI is a library of AI chat blocks that work in both A2UI and json-render. Struc
 - What depends on A2UI or json-render goes in that adapter. Blocks and the runtime do not import either one.
 - Do not depend on a headless UI library, shadcn, or Tailwind.
 
+## When to add a block
+
+- A block is one moment in a chat conversation, such as an approval, a choice, an input, or progress.
+- It must be better than assembling A2UI Basic or json-render parts in at least one of these ways: it gets an answer from the user, it handles its own states from the first streamed value to the answered record, or it keeps the same shape every time.
+- Do not add general-purpose parts such as a button or a card.
+
 ## Public repository
 
 - Never put real names, email addresses, hostnames, tailnet addresses, device names, accounts, local paths, or tokens in code, docs, settings, commit messages, or pull requests. A value that enters public history is hard to remove.

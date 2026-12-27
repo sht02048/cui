@@ -1,6 +1,77 @@
 # CUI
 
-CUI is a library of chat UI blocks for AI agents. Each block is defined once and works in both [A2UI](https://a2ui.org) and [json-render](https://json-render.dev), so an agent can send the same chat UI in either format.
+CUI is a library of chat UI blocks that AI agents send: one block per moment in a conversation, rendered the same in A2UI and json-render.
+
+**When to use:** you are adding [A2UI](https://a2ui.org) or [json-render](https://json-render.dev) to a chat app, and the agent has to get an answer from the user or show a result. **When not to:** for ordinary app screens, such as a dashboard or settings, use the [A2UI Basic catalog](https://a2ui.org/concepts/catalogs/) or the [shadcn components of json-render](https://json-render.dev/docs/api/shadcn) instead.
+
+**What you get** depends on who you are:
+
+- **Users** see the same shape every time, so they know at once what to answer. After the answer, one line replaces the buttons, which keeps the chat history short.
+- **Agents** name one block instead of assembling parts, which takes fewer tokens and leaves less room for mistakes. Each block has a guide that tells the agent when to use it.
+- **Host developers** copy the source with one command and edit it directly. `--cui-*` tokens set the theme, and Tailwind and shadcn are not needed. The UI stays the same if you switch between A2UI and json-render.
+
+## One block instead of nine parts
+
+An agent wants to ask before it deploys. With A2UI Basic, it assembles nine parts every time, and the buttons are still there after the user answers:
+
+```json
+{
+  "version": "1.0",
+  "updateComponents": {
+    "surfaceId": "chat",
+    "components": [
+      { "id": "root", "component": "Card", "child": "content" },
+      {
+        "id": "content",
+        "component": "Column",
+        "children": ["title", "description", "actions"]
+      },
+      { "id": "title", "component": "Text", "text": "Deploy to production?" },
+      { "id": "description", "component": "Text", "text": "This replaces the running version." },
+      { "id": "actions", "component": "Row", "children": ["approve", "decline"] },
+      {
+        "id": "approve",
+        "component": "Button",
+        "child": "approve_label",
+        "variant": "primary",
+        "action": { "event": { "name": "approve" } }
+      },
+      { "id": "approve_label", "component": "Text", "text": "Deploy" },
+      {
+        "id": "decline",
+        "component": "Button",
+        "child": "decline_label",
+        "action": { "event": { "name": "decline" } }
+      },
+      { "id": "decline_label", "component": "Text", "text": "Not now" }
+    ]
+  }
+}
+```
+
+With CUI, it sends one `Approval`:
+
+```json
+{
+  "version": "1.0",
+  "updateComponents": {
+    "surfaceId": "chat",
+    "components": [
+      {
+        "id": "root",
+        "component": "Approval",
+        "title": "Deploy to production?",
+        "description": "This replaces the running version.",
+        "approveLabel": "Deploy",
+        "declineLabel": "Not now",
+        "status": "pending"
+      }
+    ]
+  }
+}
+```
+
+The block shows a placeholder until its required values arrive, locks the buttons after a click, and shows the result once the agent sends the new `status`.
 
 ## How it fits together
 
