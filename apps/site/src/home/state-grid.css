@@ -33,6 +33,7 @@
 
 .cell-host {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   flex: 1;
   place-items: center;
   padding: 1rem;

@@ -156,3 +156,14 @@ test("stacks the hero and does not scroll sideways on a phone", async ({ page })
   const replay = await chat(page).boundingBox();
   expect(replay?.y).toBeGreaterThan(command?.y ?? Number.POSITIVE_INFINITY);
 });
+
+test("shortens an answered line that is wider than its cell", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/");
+
+  await cell(page, "danger").getByRole("button", { name: "Delete" }).click();
+  await expect(cell(page, "danger").getByText("Approved", { exact: true })).toBeVisible();
+
+  const block = await cell(page, "danger").locator(APPROVAL).boundingBox();
+  expect(block?.width).toBeLessThanOrEqual(320 - 2 * (16 + 1 + 16 + 16));
+});
