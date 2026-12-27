@@ -81,11 +81,20 @@ describe("a block whose event carries a value", () => {
       }),
     ).toThrow("Invalid definition of Reply: `eventValues.send` is not in `events`.");
   });
+
+  it("rejects a value that has no JSON Schema", () => {
+    expect(() => defineBlock({ ...reply, eventValues: { send: z.date() } })).toThrow(
+      "Invalid definition of Reply: `eventValues.send` has no JSON Schema",
+    );
+  });
 });
 
 it("describes a block with a plain event list by its guide alone", () => {
-  const definition = defineBlock({ ...defineNotice({}), events: ["dismiss"] });
+  const definition = defineBlock({
+    ...defineNotice({ guide: { emits: "`dismiss`." } }),
+    events: ["dismiss"],
+  });
 
   expect(definition.events).toEqual(["dismiss"]);
-  expect(toBlockDescription(definition)).toMatch(/Emits nothing\.$/);
+  expect(toBlockDescription(definition)).toMatch(/Emits `dismiss`\.$/);
 });

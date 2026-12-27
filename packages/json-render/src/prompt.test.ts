@@ -93,6 +93,7 @@ describe("the prompt for a block whose event carries a value", () => {
   const reply = defineBlock({
     ...notice,
     name: "Reply",
+    guide: { ...notice.guide, emits: "`send` with the edited text." },
     events: ["send"],
     eventValues: { send: z.object({ text: z.string().describe("The edited text.") }) },
   });

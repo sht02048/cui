@@ -1,6 +1,12 @@
 import { defineBlock, implementBlock } from "@cuikit/core";
-import type { Spec, UIElement } from "@json-render/core";
-import { defineRegistry, JSONUIProvider, Renderer, schema } from "@json-render/react";
+import { defineDirective, type Spec, type UIElement } from "@json-render/core";
+import {
+  defineRegistry,
+  JSONUIProvider,
+  type JSONUIProviderProps,
+  Renderer,
+  schema,
+} from "@json-render/react";
 import { cleanup, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
@@ -64,12 +70,15 @@ const replySpec = (text: string, on: UIElement["on"]): Spec => ({
   elements: { reply: { type: "Reply", props: { text }, ...(on === undefined ? {} : { on }) } },
 });
 
-function renderSpec(spec: Spec, initialState: Record<string, unknown> = {}) {
+function renderSpec(
+  spec: Spec,
+  host: Pick<JSONUIProviderProps, "initialState" | "functions" | "directives"> = {},
+) {
   const onEvent = vi.fn<(event: ComponentEvent) => void>();
   const cui = createRegistry([reply], { onEvent });
   const registry = { ...layout, ...cui.registry };
   render(
-    <JSONUIProvider registry={registry} handlers={cui.handlers} initialState={initialState}>
+    <JSONUIProvider registry={registry} handlers={cui.handlers} {...host}>
       <Renderer spec={spec} registry={registry} />
     </JSONUIProvider>,
   );
@@ -145,11 +154,13 @@ it("runs every action of the event and resolves the id of a repeated block", asy
       },
     },
     {
-      note: "Idle",
-      items: [
-        { id: "1", text: "First" },
-        { id: "2", text: "Second" },
-      ],
+      initialState: {
+        note: "Idle",
+        items: [
+          { id: "1", text: "First" },
+          { id: "2", text: "Second" },
+        ],
+      },
     },
   );
 
@@ -158,5 +169,47 @@ it("runs every action of the event and resolves the id of a repeated block", asy
   expect(screen.getByRole("status").textContent).toBe("Sending");
   expect(onEvent.mock.calls).toEqual([
     [{ event: "send", componentId: "reply-2", value: { text: "Second", edited: false } }],
+  ]);
+});
+
+it("resolves the functions and directives of the host in the params", async () => {
+  const shout = defineDirective({
+    name: "$shout",
+    schema: z.object({ $shout: z.string() }),
+    resolve: ({ $shout }) => $shout.toUpperCase(),
+  });
+  const onEvent = renderSpec(
+    {
+      root: "page",
+      elements: {
+        page: { type: "Column", props: {}, children: ["reply", "note"] },
+        reply: {
+          type: "Reply",
+          props: { text: "Hi" },
+          on: {
+            send: [
+              {
+                action: "setState",
+                params: { statePath: "/note", value: { $shout: "sending" } },
+              },
+              bind("send", { componentId: { $computed: "replyId" } }),
+            ],
+          },
+        },
+        note: { type: "Note", props: { text: { $state: "/note" } } },
+      },
+    },
+    {
+      initialState: { note: "Idle" },
+      functions: { replyId: () => "reply-7" },
+      directives: [shout],
+    },
+  );
+
+  await click("Send Hi");
+
+  expect(screen.getByRole("status").textContent).toBe("SENDING");
+  expect(onEvent.mock.calls).toEqual([
+    [{ event: "send", componentId: "reply-7", value: { text: "Hi", edited: false } }],
   ]);
 });

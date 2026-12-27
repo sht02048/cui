@@ -21,6 +21,20 @@ export type EmitArguments<Event extends string, Values> = {
       : [event: Name];
 }[Event];
 
+export function findEventValueProblems({ events, eventValues = {} }: BlockDefinition): string[] {
+  return Object.entries(eventValues).flatMap(([event, schema]) => {
+    if (!events.includes(event)) {
+      return [`\`eventValues.${event}\` is not in \`events\`.`];
+    }
+    try {
+      z.toJSONSchema(schema ?? z.unknown());
+      return [];
+    } catch (error) {
+      return [`\`eventValues.${event}\` has no JSON Schema: ${String(error)}`];
+    }
+  });
+}
+
 /**
  * Converts the values that a block's events carry to JSON Schema, by event name. Events without a
  * value are left out.

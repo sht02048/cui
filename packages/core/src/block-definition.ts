@@ -2,7 +2,11 @@ import type { ReactNode } from "react";
 import type { z } from "zod";
 
 import type { BlockState } from "./block-state.js";
-import type { EmitArguments, EventValueSchemas } from "./event-value.js";
+import {
+  type EmitArguments,
+  type EventValueSchemas,
+  findEventValueProblems,
+} from "./event-value.js";
 
 /** Tells an agent when to use a block. Every field is required and must not be blank. */
 export interface BlockGuide {
@@ -35,7 +39,8 @@ export interface BlockDefinition<
   events: readonly Event[];
   /**
    * zod 4 schema of the value that an event carries, by event name, such as the text that the user
-   * edited. An event that is not listed here sends only its name.
+   * edited. An event that is not listed here sends only its name. JSON Schema must be able to express
+   * the schema, so it cannot hold a transform or a date.
    */
   eventValues?: Values;
   /** Props that an agent can bind to the data model in place of a literal value. */
@@ -95,35 +100,27 @@ export interface Block<
   Component(this: void, input: BlockInput<z.output<Props>, Event, Values>): ReactNode;
 }
 
-function findProblems({
-  guide,
-  props,
-  events,
-  eventValues = {},
-  example,
-}: BlockDefinition): string[] {
+function findProblems(definition: BlockDefinition): string[] {
+  const { guide, props, example } = definition;
   const blankFields = Object.entries({
     does: guide.does,
     useWhen: guide.useWhen,
     avoidWhen: guide.avoidWhen,
     emits: guide.emits,
   }).flatMap(([field, text]) => (text.trim() === "" ? [`\`guide.${field}\` is blank.`] : []));
-  const unknownEvents = Object.keys(eventValues).flatMap((event) =>
-    events.includes(event) ? [] : [`\`eventValues.${event}\` is not in \`events\`.`],
-  );
   const parsed = props.safeParse(example);
   const wrongExample = parsed.success
     ? []
     : [`\`example\` does not match \`props\`: ${parsed.error.message}`];
-  return [...blankFields, ...unknownEvents, ...wrongExample];
+  return [...blankFields, ...findEventValueProblems(definition), ...wrongExample];
 }
 
 /**
  * Defines what agents see of a block and infers the types of its props, events, and event values
  * from the schemas and the event list.
  *
- * Throws when a field of the guide is blank, `eventValues` names an event that is not in `events`,
- * or the example does not match the props schema.
+ * Throws when a field of the guide is blank, `eventValues` names an event that is not in `events` or
+ * has a schema that JSON Schema cannot express, or the example does not match the props schema.
  */
 export function defineBlock<
   Props extends z.ZodObject,

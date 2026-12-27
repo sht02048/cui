@@ -77,7 +77,7 @@ describe("the catalog document for the agent", () => {
     const reply = implementBlock(
       defineBlock({
         name: "Reply",
-        guide,
+        guide: { ...guide, emits: "`send` with the edited text." },
         props: z.object({ text: z.string() }),
         events: ["send"],
         eventValues: { send: z.object({ text: z.string().describe("The edited text.") }) },

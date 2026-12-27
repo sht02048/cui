@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { useElementId } from "./element-id.js";
 import { findBindingProblem } from "./event-binding.js";
-import { bindsValue, useEmitWithValue } from "./event-value.js";
+import { useEventSender } from "./event-sender.js";
 
 export function toBlockRenderer(
   block: Block,
@@ -13,10 +13,10 @@ export function toBlockRenderer(
 ): ComponentRenderer {
   const report = createErrorReporter(onError);
 
-  return function BlockRenderer({ element, emit, loading }: ComponentRenderProps) {
+  return function BlockRenderer({ element, loading }: ComponentRenderProps) {
     const [instance] = useState(() => ({}));
     const id = useElementId(element.on);
-    const emitWithValue = useEmitWithValue(element.on);
+    const sendEvent = useEventSender(element.on);
 
     return (
       <BlockView
@@ -29,11 +29,7 @@ export function toBlockRenderer(
             console.error(`${element.type} did not send \`${event}\`: ${problem}`);
             return;
           }
-          if (value === undefined && !bindsValue(element.on, event)) {
-            emit(event);
-            return;
-          }
-          void emitWithValue(event, value);
+          void sendEvent(event, value);
         }}
         onInvalid={(issues) => report(instance, { block: block.name, id, issues })}
         onThrow={(issues) => report(instance, { block: block.name, id, issues })}
