@@ -250,6 +250,9 @@ describe("the lock after an answer", () => {
     send({ ...email, subject, body });
     expect(isLocked()).toBe(true);
 
+    send(email);
+    expect(isLocked()).toBe(true);
+
     send({ ...email, subject, body, status: "answered" });
     expect(readRecord()).toEqual(["✓", "Sent", subject, "· edited"]);
     expect(readEvents()).toHaveLength(1);
@@ -296,6 +299,19 @@ describe("the lock after an answer", () => {
       });
     },
   );
+
+  it("ends with the first draft when the agent takes another one back", async () => {
+    const { send } = openDraft(email);
+    await click("Send");
+
+    send({ ...email, to: "ana@example.com", body: "Hi Ana", status: "answered" });
+    send({ ...email, status: "declined" });
+    send(email);
+
+    expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: "To" }).value).toBe(email.to);
+    expect(screen.queryByText("Edited")).toBeNull();
+    expect(isLocked()).toBe(false);
+  });
 
   it("ends when the agent opens the draft again, and the edit is still there", async () => {
     const { send } = openDraft(email);

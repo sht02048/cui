@@ -11,8 +11,8 @@ type DraftText = Pick<DraftProps, "to" | "subject" | "body">;
 
 interface Answer {
   event: "send" | "dismiss";
+  agentText: DraftText;
   text: DraftText;
-  edited: boolean;
 }
 
 interface Review {
@@ -66,7 +66,7 @@ export const draft = implementBlock(draftDefinition, function Draft({ state, pro
   const mark = RESULT_MARKS[status];
   const recorded = answer?.event === "send" || status === "declined" ? answer : undefined;
   const reply = (event: Answer["event"]) => {
-    setReview({ ...review, answer: { event, text, edited } });
+    setReview({ ...review, answer: { event, agentText, text } });
     if (event === "send") {
       emit("send", { ...text, edited });
     } else {
@@ -114,7 +114,8 @@ export const draft = implementBlock(draftDefinition, function Draft({ state, pro
       <h2 data-cui-slot="draft-title" id={titleId}>
         {pending || status === "expired" ? props.title : toRecordTitle(recorded?.text ?? agentText)}
       </h2>
-      {status === "answered" && (props.edited || recorded?.edited) ? (
+      {status === "answered" &&
+      (props.edited || (recorded && !isSameText(recorded.text, recorded.agentText))) ? (
         <span data-cui-slot="draft-result-edited">· edited</span>
       ) : null}
       {pending ? (
@@ -164,15 +165,11 @@ function toAgentText({ kind, to, subject = "", body }: DraftProps): DraftText {
   return kind === "email" ? { ...text, subject: toOneLine(subject) } : text;
 }
 
-function repeatsSentText(agentText: DraftText, { agentText: previous, answer }: Review) {
-  return (
-    answer?.event === "send" &&
-    (["to", "subject", "body"] as const).every(
-      (name) =>
-        agentText[name] === previous[name] || agentText[name]?.trim() === answer.text[name]?.trim(),
-    )
+const isRepeatOf = (answer: Answer, agentText: DraftText) =>
+  answer.event === "send" &&
+  (["to", "subject", "body"] as const).every((name) =>
+    [answer.agentText[name]?.trim(), answer.text[name]?.trim()].includes(agentText[name]?.trim()),
   );
-}
 
 function followAgent(review: Review | undefined, props: DraftProps): Review {
   const { status } = props;
@@ -180,24 +177,22 @@ function followAgent(review: Review | undefined, props: DraftProps): Review {
   if (review === undefined) {
     return { status, agentText, text: agentText, answer: undefined };
   }
+  const { answer } = review;
   const isNewText = !isSameText(agentText, review.agentText);
   if (!isNewText && status === review.status) {
     return review;
   }
   const isReopened = status === "pending" && review.status !== "pending";
-  const isResultOfSend = status !== "pending" && isWaitingAfterSend(review);
-  const isNewDraft = isNewText && (isReopened || !repeatsSentText(agentText, review));
-  const isAnswerOver = isReopened || (isNewDraft && !isResultOfSend);
+  const isRepeat = answer !== undefined && isRepeatOf(answer, agentText);
+  const isWaiting = review.status === "pending" && answer?.event === "send";
+  const isResult = isWaiting && status !== "pending";
   return {
     status,
     agentText,
-    text: isNewDraft ? agentText : review.text,
-    answer: isAnswerOver ? undefined : review.answer,
+    text: isNewText && !(isWaiting && isRepeat) ? agentText : review.text,
+    answer: isReopened || (isNewText && !isRepeat && !isResult) ? undefined : answer,
   };
 }
-
-const isWaitingAfterSend = ({ status, answer }: Review) =>
-  status === "pending" && answer?.event === "send";
 
 interface DraftPaperProps {
   toLabel: string;
