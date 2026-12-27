@@ -6,7 +6,7 @@ CUI is a library of chat UI blocks that AI agents send: one block per moment in 
 
 **What you get** depends on who you are:
 
-- **Users** see the same shape every time, so they know at once what to answer. After the answer, one line replaces the buttons, which keeps the chat history short.
+- **Users** see the same shape every time, so they know at once what to answer. After the answer, the block shrinks to one line, which keeps the chat history short.
 - **Agents** name one block instead of assembling parts, which takes fewer tokens and leaves less room for mistakes. Each block has a guide that tells the agent when to use it.
 - **Host developers** copy the source with one command and edit it directly. `--cui-*` tokens set the theme, and Tailwind and shadcn are not needed. The UI stays the same if you switch between A2UI and json-render.
 
@@ -163,7 +163,7 @@ Both adapters take an `onError` option. It receives `{ block, id, issues }`, for
 
 ### Answers
 
-A click on a button sends its event and locks both buttons, so the user cannot answer twice. They stay locked until the agent sends the block again with another `status`. The approval then shows one line, "Approved", "Declined", or "Expired", in place of the buttons, and a screen reader announces it.
+A click on a button sends its event and locks both buttons, so the user cannot answer twice. They stay locked until the agent sends the block again with another `status`. The approval then shrinks to one line with a mark, the result, and the title, for example `✓ Approved Deploy to production?`. The other results are `✕ Declined` and `– Expired`. The description is hidden. A screen reader announces the result without the mark.
 
 The agent sets `tone` to `danger` for an action that deletes something or is hard to undo. It never picks a color.
 
@@ -179,14 +179,15 @@ Edit `approval.css`, or leave it alone and style the block from your own CSS. Ev
 
 These names are stable:
 
-| Attribute         | Values                                                                                                                                                  |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data-cui-slot`   | `approval` (the outer element), `approval-title`, `approval-description`, `approval-actions`, `approval-approve`, `approval-decline`, `approval-result` |
-|                   | `approval-placeholder`, `approval-placeholder-title`, `approval-placeholder-description`, `approval-placeholder-actions` while the state is `streaming` |
-|                   | `approval-invalid` while the state is `invalid`                                                                                                         |
-| `data-cui-state`  | On the outer element: `streaming`, `ready`, `invalid`                                                                                                   |
-| `data-cui-status` | On the outer element when it is `ready`: `pending`, `answered`, `declined`, `expired`                                                                   |
-| `data-cui-tone`   | On the outer element when it is `ready`: `default`, `danger`                                                                                            |
+| Attribute         | Values                                                                                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `data-cui-slot`   | `approval` (the outer element), `approval-title`, `approval-description`, `approval-actions`, `approval-decline`, `approval-approve`, `approval-result`                                                      |
+|                   | `approval-placeholder`, `approval-placeholder-title`, `approval-placeholder-description`, `approval-placeholder-actions`, `approval-placeholder-action` (one for each button) while the state is `streaming` |
+|                   | `approval-result-mark` when the status is not `pending`                                                                                                                                                      |
+|                   | `approval-invalid` while the state is `invalid`                                                                                                                                                              |
+| `data-cui-state`  | On the outer element: `streaming`, `ready`, `invalid`                                                                                                                                                        |
+| `data-cui-status` | On the outer element when it is `ready`: `pending`, `answered`, `declined`, `expired`                                                                                                                        |
+| `data-cui-tone`   | On the outer element when it is `ready`: `default`, `danger`                                                                                                                                                 |
 
 `approval-result` is empty while the status is `pending`. It has to be on the page before its text changes, or a screen reader does not announce the change.
 
@@ -195,15 +196,16 @@ To change the look of every block at once, set tokens. A block reads each one wi
 ```css
 :root {
   --cui-primary: #0b5fff;
-  --cui-radius: 0.25rem;
+  --cui-radius-control: 0.5rem;
 }
 ```
 
-| Tokens                                                                                                                                                                                                          | Use                          |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| `--cui-background`, `--cui-foreground`, `--cui-muted`, `--cui-muted-foreground`, `--cui-primary`, `--cui-primary-foreground`, `--cui-destructive`, `--cui-destructive-foreground`, `--cui-border`, `--cui-ring` | Colors                       |
-| `--cui-radius`, `--cui-font-family`                                                                                                                                                                             | Corners and font             |
-| `--cui-space-1`, `--cui-space-2`, `--cui-space-3`, `--cui-space-4`                                                                                                                                              | Spacing, from small to large |
+| Tokens                                                                                                                                                                                                          | Use                                                              |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `--cui-background`, `--cui-foreground`, `--cui-muted`, `--cui-muted-foreground`, `--cui-primary`, `--cui-primary-foreground`, `--cui-destructive`, `--cui-destructive-foreground`, `--cui-border`, `--cui-ring` | Colors                                                           |
+| `--cui-radius-surface`, `--cui-radius-control`                                                                                                                                                                  | Corners of the block, and of its buttons and the one-line record |
+| `--cui-font-family`                                                                                                                                                                                             | Font                                                             |
+| `--cui-space-1`, `--cui-space-2`, `--cui-space-3`, `--cui-space-4`, `--cui-space-5`                                                                                                                             | Spacing, from small to large                                     |
 
 Blocks do not follow the color scheme of the system. For dark mode, set other token values, for example under `.dark`.
 

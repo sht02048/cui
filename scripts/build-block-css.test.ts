@@ -54,6 +54,22 @@ describe("the built CSS of the approval", () => {
     expect(rule).toContain("  color: var(--cui-destructive-foreground, ");
   });
 
+  it("shrinks only an approval that is no longer pending", () => {
+    const record = '[data-cui-status]:not([data-cui-status="pending"])';
+
+    expect(readRule(`:where([data-cui-slot="approval"]${record})`)).toContain(
+      "border-radius: var(--cui-radius-control, ",
+    );
+    expect(readRule(`${record} [data-cui-slot="approval-description"]`)).toContain("display: none");
+    expect(readRule(`${record} [data-cui-slot="approval-title"]`)).toContain(
+      "text-overflow: ellipsis",
+    );
+  });
+
+  it("leaves the parts in the order of the page, which is the focus order", () => {
+    expect(plain).not.toMatch(/\border:/);
+  });
+
   it.each(["approve", "decline"])("outlines the focused %s button with the ring", (button) => {
     expect(readRule(`[data-cui-slot="approval-${button}"]:focus-visible`)).toMatch(
       /outline: 2px solid var\(--cui-ring, /,
@@ -115,6 +131,11 @@ describe("the style check", () => {
       message: "`--primary` is not",
     },
     {
+      problem: "the radius token that surfaces and controls used to share",
+      css: ":where([data-cui-slot]) { border-radius: var(--cui-radius, 0.5rem) }",
+      message: "`--cui-radius` is not",
+    },
+    {
       problem: "a declared token",
       css: ":where([data-cui-slot]) { --cui-ring: #111 }",
       message: "`--cui-ring` is declared",
@@ -126,6 +147,15 @@ describe("the style check", () => {
     },
   ])("rejects $problem", ({ css, message }) => {
     expect(findCssProblems(css).join("\n")).toContain(message);
+  });
+});
+
+describe("the tokens", () => {
+  it("have separate corners for surfaces and controls, and five spacing steps", () => {
+    expect(TOKENS).toEqual(
+      expect.arrayContaining(["--cui-radius-surface", "--cui-radius-control", "--cui-space-5"]),
+    );
+    expect(TOKENS).not.toContain("--cui-radius");
   });
 });
 

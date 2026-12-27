@@ -21,6 +21,6 @@
   --a2ui-color-secondary: var(--cui-muted, #f4f4f5);
   --a2ui-color-on-secondary: var(--cui-foreground, #18181b);
   --a2ui-color-border: var(--cui-border, #e4e4e7);
-  --a2ui-border-radius: var(--cui-radius, 0.5rem);
+  --a2ui-border-radius: var(--cui-radius-surface, 1.125rem);
   --a2ui-font-family-title: var(--cui-font-family, inherit);
 }

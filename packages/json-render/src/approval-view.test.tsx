@@ -57,12 +57,12 @@ describe("the parts of an approval", () => {
 
     expect(slots()).toEqual([
       "approval",
+      "approval-result",
       "approval-title",
       "approval-description",
       "approval-actions",
-      "approval-approve",
       "approval-decline",
-      "approval-result",
+      "approval-approve",
     ]);
     expect(slot("approval-title")?.textContent).toBe("Deploy?");
     expect(slot("approval-description")?.textContent).toBe("It replaces the running version.");
@@ -80,6 +80,8 @@ describe("the parts of an approval", () => {
       "approval-placeholder-title",
       "approval-placeholder-description",
       "approval-placeholder-actions",
+      "approval-placeholder-action",
+      "approval-placeholder-action",
     ]);
     expect(attributes()).toEqual({
       cuiSlot: "approval",
@@ -132,10 +134,10 @@ describe("an answer", () => {
   });
 
   it.each([
-    { status: "answered", result: "Approved" },
-    { status: "declined", result: "Declined" },
-    { status: "expired", result: "Expired" },
-  ])("is replaced by $result when the status is $status", async ({ status, result }) => {
+    { status: "answered", mark: "✓", result: "Approved" },
+    { status: "declined", mark: "✕", result: "Declined" },
+    { status: "expired", mark: "–", result: "Expired" },
+  ])("becomes $mark $result when the status is $status", async ({ status, mark, result }) => {
     const { send } = renderApproval({});
     const record = slot("approval-result");
     await userEvent.click(screen.getByRole("button", { name: "Approve" }));
@@ -143,13 +145,22 @@ describe("an answer", () => {
     send({ status });
 
     expect(screen.queryByRole("button")).toBeNull();
-    expect(slot("approval-actions")).toBeNull();
+    expect(slots()).toEqual([
+      "approval",
+      "approval-result-mark",
+      "approval-result",
+      "approval-title",
+      "approval-description",
+    ]);
     expect(slot("approval-result")).toBe(record);
     expect(record?.textContent).toBe(result);
     expect(record?.getAttribute("aria-live")).toBe("polite");
+    expect(slot("approval-result-mark")?.textContent).toBe(mark);
+    expect(slot("approval-result-mark")?.getAttribute("aria-hidden")).toBe("true");
 
     send({ status: "pending" });
 
     expect(areDisabled()).toEqual([false, false]);
+    expect(slot("approval-result-mark")).toBeNull();
   });
 });

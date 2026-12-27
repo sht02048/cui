@@ -37,7 +37,7 @@ describe("the A2UI bridge", () => {
   it("gives A2UI the light tokens", () => {
     expect(readStyle("color-scheme")).toBe("light");
     expect(readStyle("--a2ui-color-primary")).toBe("#18181b");
-    expect(readStyle("--a2ui-border-radius")).toBe("0.5rem");
+    expect(readStyle("--a2ui-border-radius")).toBe("1.125rem");
   });
 
   it.each([

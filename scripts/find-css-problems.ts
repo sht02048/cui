@@ -11,12 +11,14 @@ export const TOKENS = [
   "--cui-destructive-foreground",
   "--cui-border",
   "--cui-ring",
-  "--cui-radius",
+  "--cui-radius-surface",
+  "--cui-radius-control",
   "--cui-font-family",
   "--cui-space-1",
   "--cui-space-2",
   "--cui-space-3",
   "--cui-space-4",
+  "--cui-space-5",
 ];
 
 const ALLOWED_STATES = new Set(["hover", "active", "focus-visible", "disabled"]);

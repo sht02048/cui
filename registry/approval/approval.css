@@ -1,9 +1,8 @@
 :where([data-cui-slot="approval"]) {
   box-sizing: border-box;
-  padding: var(--cui-space-4, 1rem);
-  border: 1px solid var(--cui-border, #e4e4e7);
-  border-radius: var(--cui-radius, 0.5rem);
-  background-color: var(--cui-background, #ffffff);
+  padding: var(--cui-space-5, 1.25rem);
+  border-radius: var(--cui-radius-surface, 1.125rem);
+  background-color: var(--cui-muted, #f4f4f5);
   color: var(--cui-foreground, #18181b);
   font-family: var(--cui-font-family, inherit);
   font-size: 0.875rem;
@@ -13,8 +12,10 @@
 
 :where([data-cui-slot="approval-title"]) {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 1.1875rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
 }
 
 :where([data-cui-slot="approval-description"]) {
@@ -23,18 +24,18 @@
 }
 
 :where([data-cui-slot="approval-actions"]) {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: var(--cui-space-2, 0.5rem);
   margin-top: var(--cui-space-4, 1rem);
 }
 
 :where([data-cui-slot="approval-approve"], [data-cui-slot="approval-decline"]) {
   box-sizing: border-box;
-  min-height: 2.25rem;
-  padding: var(--cui-space-1, 0.25rem) var(--cui-space-3, 0.75rem);
+  min-height: 2.5rem;
+  padding: var(--cui-space-1, 0.25rem) var(--cui-space-4, 1rem);
   border: 1px solid var(--cui-border, #e4e4e7);
-  border-radius: var(--cui-radius, 0.5rem);
+  border-radius: var(--cui-radius-control, 999px);
   background-color: var(--cui-background, #ffffff);
   color: var(--cui-foreground, #18181b);
   font: inherit;
@@ -75,14 +76,40 @@
   cursor: not-allowed;
 }
 
-:where([data-cui-slot="approval-result"]) {
-  margin: var(--cui-space-3, 0.75rem) 0 0;
-  color: var(--cui-muted-foreground, #71717a);
-  font-weight: 500;
+:where([data-cui-slot="approval"][data-cui-status]:not([data-cui-status="pending"])) {
+  display: flex;
+  align-items: baseline;
+  gap: var(--cui-space-1, 0.25rem);
+  width: fit-content;
+  max-width: 100%;
+  padding: var(--cui-space-2, 0.5rem) var(--cui-space-4, 1rem);
+  border: 1px solid var(--cui-border, #e4e4e7);
+  border-radius: var(--cui-radius-control, 999px);
+  background-color: initial;
+  font-size: 0.8125rem;
 }
 
-:where([data-cui-status="pending"] [data-cui-slot="approval-result"]) {
+:where([data-cui-slot="approval-result"]) {
   margin: 0;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+:where([data-cui-status]:not([data-cui-status="pending"]) [data-cui-slot="approval-title"]) {
+  min-width: 0;
+  margin-left: var(--cui-space-1, 0.25rem);
+  overflow: hidden;
+  color: var(--cui-muted-foreground, #71717a);
+  font-size: inherit;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:where([data-cui-status]:not([data-cui-status="pending"]) [data-cui-slot="approval-description"]) {
+  display: none;
 }
 
 :where([data-cui-slot="approval-invalid"]) {
@@ -93,10 +120,10 @@
 :where(
   [data-cui-slot="approval-placeholder-title"],
   [data-cui-slot="approval-placeholder-description"],
-  [data-cui-slot="approval-placeholder-actions"]
+  [data-cui-slot="approval-placeholder-action"]
 ) {
-  border-radius: var(--cui-radius, 0.5rem);
-  background-color: var(--cui-muted, #f4f4f5);
+  border-radius: var(--cui-radius-control, 999px);
+  background-color: var(--cui-background, #ffffff);
 }
 
 :where([data-cui-slot="approval-placeholder-title"]) {
@@ -111,7 +138,12 @@
 }
 
 :where([data-cui-slot="approval-placeholder-actions"]) {
-  width: 40%;
-  height: 2.25rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--cui-space-2, 0.5rem);
   margin-top: var(--cui-space-4, 1rem);
+}
+
+:where([data-cui-slot="approval-placeholder-action"]) {
+  height: 2.5rem;
 }
