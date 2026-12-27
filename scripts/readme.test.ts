@@ -1,8 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
-const DEFINITION =
-  "CUI is a library of chat UI blocks that AI agents send: one block per moment in a conversation, rendered the same in A2UI and json-render.";
+import { DEFINITION } from "./definition.ts";
 
 const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
 

@@ -1,0 +1,78 @@
+.lede {
+  margin-bottom: 2.5rem;
+  font-size: 1.0625rem;
+}
+
+.lede h1 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 500;
+}
+
+.lede p {
+  margin: 0;
+  color: var(--subtle);
+}
+
+.reference {
+  margin-top: 4rem;
+}
+
+.reference h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.reference p {
+  margin: 0 0 1rem;
+  color: var(--subtle);
+}
+
+.reference tbody th {
+  white-space: nowrap;
+}
+
+.required {
+  margin-left: 0.5rem;
+  color: var(--subtle);
+  font-size: 0.8125rem;
+}
+
+.guide {
+  margin: 0;
+}
+
+.guide > div {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.625rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.guide dd {
+  margin: 0;
+}
+
+.events {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.events li {
+  padding: 0.625rem 0;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 48rem) {
+  .reference table {
+    min-width: 42rem;
+  }
+
+  .guide > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}

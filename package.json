@@ -13,6 +13,7 @@
     "format:check": "oxfmt --check",
     "check:file-size": "node scripts/check-file-size.ts",
     "test": "vitest run",
+    "test:browser": "pnpm --filter @cuikit/site run test:browser",
     "eval:blocks": "pnpm --filter @cuikit/evals run eval",
     "build": "pnpm -r run build"
   },

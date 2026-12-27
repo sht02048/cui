@@ -1,0 +1,22 @@
+---
+import "@cuikit/registry/theme.css";
+import "@cuikit/registry/approval.css";
+import "../../styles/reference.css";
+
+import { approvalDefinition } from "@cuikit/registry/approval.schema";
+
+import { ApprovalStage } from "../../approval-stage/approval-stage.tsx";
+import BlockReference from "../../components/block-reference.astro";
+import Page from "../../layouts/page.astro";
+
+const { name, guide } = approvalDefinition;
+---
+
+<Page title={name} description={guide.does}>
+  <header class="lede">
+    <h1>{name}</h1>
+    <p>{guide.does}</p>
+  </header>
+  <ApprovalStage client:load />
+  <BlockReference definition={approvalDefinition} />
+</Page>

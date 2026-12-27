@@ -404,6 +404,8 @@ In json-render 0.24, `catalog.validate()` rejects bindings such as `{ "$state": 
 
 Pre-release. The packages, including the CLI, are not published to npm, so the `npx` commands above do not work yet. Until then, copy a folder such as [`registry/approval`](registry/approval) yourself. `Approval` is the first block, and it works in both A2UI and json-render.
 
+To read the documentation and try the blocks in both renderers, run the site: `pnpm --filter @cuikit/site dev`.
+
 To work on CUI, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License

@@ -37,6 +37,10 @@ jobs:
         run: pnpm run test
       - name: Build
         run: pnpm run build
+      - name: Install Chromium
+        run: pnpm --filter @cuikit/site exec playwright install --with-deps --only-shell chromium
+      - name: Browser test
+        run: pnpm run test:browser
 
   check:
     needs: [static]

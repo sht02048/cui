@@ -1,0 +1,80 @@
+---
+import type { BlockDefinition } from "@cuikit/core";
+
+import { toPropRows } from "../props-table.ts";
+import InlineCode from "./inline-code.astro";
+
+interface Props {
+  definition: BlockDefinition;
+}
+
+const { definition } = Astro.props;
+const { guide, events } = definition;
+const guideRows = [
+  { field: "does", text: guide.does },
+  { field: "useWhen", text: guide.useWhen },
+  { field: "avoidWhen", text: guide.avoidWhen },
+  { field: "emits", text: guide.emits },
+];
+---
+
+<section class="reference" aria-labelledby="props">
+  <h2 id="props">Props</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Type</th>
+          <th scope="col">Default</th>
+          <th scope="col">Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        {toPropRows(definition).map(({ name, required, type, defaultValue, description }) => (
+          <tr>
+            <th scope="row">
+              <code>{name}</code>
+              {required && <span class="required">required</span>}
+            </th>
+            <td>
+              <code>{type}</code>
+            </td>
+            <td>{defaultValue === undefined ? "–" : <code>{defaultValue}</code>}</td>
+            <td>
+              <InlineCode text={description} />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="reference" aria-labelledby="guide">
+  <h2 id="guide">Guide</h2>
+  <p>The agent reads these four lines to decide when to send the block.</p>
+  <dl class="guide">
+    {guideRows.map(({ field, text }) => (
+      <div>
+        <dt>
+          <code>{field}</code>
+        </dt>
+        <dd>
+          <InlineCode text={text} />
+        </dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<section class="reference" aria-labelledby="events">
+  <h2 id="events">Events</h2>
+  <ul class="events">
+    {events.map((event) => (
+      <li>
+        <code>{event}</code>
+      </li>
+    ))}
+  </ul>
+</section>

@@ -10,7 +10,17 @@ export interface OversizedFile {
 
 const MAX_TOKENS = 5_000;
 const BYTES_PER_TOKEN = 4;
-const CODE_EXTENSIONS = new Set([".ts", ".tsx", ".mts", ".cts", ".js", ".mjs", ".cjs", ".css"]);
+const CODE_EXTENSIONS = new Set([
+  ".ts",
+  ".tsx",
+  ".mts",
+  ".cts",
+  ".js",
+  ".mjs",
+  ".cjs",
+  ".css",
+  ".astro",
+]);
 const EXCLUDED_DIRECTORIES = new Set(["dist", "vendor"]);
 const CARRIAGE_RETURN = 0x0d;
 const LINE_FEED = 0x0a;

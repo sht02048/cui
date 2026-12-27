@@ -1,0 +1,65 @@
+---
+layout: ../../layouts/document.astro
+title: json-render
+description: Connect CUI blocks to json-render.
+---
+
+`@cuikit/json-render` turns a list of blocks into a json-render registry and its action handlers.
+
+## Connect the blocks
+
+```tsx
+import { createRegistry } from "@cuikit/json-render";
+import { JSONUIProvider, Renderer } from "@json-render/react";
+
+import { approval } from "./blocks/approval/approval";
+
+const { registry, handlers } = createRegistry([approval], {
+  onEvent: ({ event, componentId }) => console.log(event, componentId),
+  onError: ({ block, id, issues }) => console.error(block, id, issues),
+});
+
+<JSONUIProvider registry={registry} handlers={handlers}>
+  <Renderer spec={spec} registry={registry} loading={isStreaming} />
+</JSONUIProvider>;
+```
+
+Pass `loading` while the spec streams, for example `isStreaming` from `useUIStream`. Without it, every spec counts as complete, so a block that is still arriving shows the `invalid` line and calls `onError`.
+
+## Tell the agent
+
+To write the prompt on a server, use the schema files and the `catalog` entry point. Neither loads React:
+
+```ts
+import { createCatalog, customRules } from "@cuikit/json-render/catalog";
+
+import { approvalDefinition } from "./blocks/approval/approval.schema";
+
+const prompt = createCatalog([approvalDefinition]).prompt({ customRules });
+```
+
+`customRules` holds the rules for every CUI block. To add your own, pass `[...customRules, "Your rule."]`. The json-render tab of the [approval block](/blocks/approval/) shows the spec that the agent then sends.
+
+## Receive the answer
+
+json-render does not tell a component its own key, so the spec binds each event to the `cuiEvent` action and passes the event name and the component id as params. `catalog.prompt()` tells the agent to do this. If an event has no binding, the block sends nothing and logs an error. Both buttons stay locked until the agent sends the block again with another `status`.
+
+Inside `repeat`, every item has the same key, so give each one its own id, for example `{ "$template": "approval-${id}" }`.
+
+## Add to your own catalog
+
+```ts
+import { defineCatalog } from "@json-render/core";
+import { schema } from "@json-render/react/schema";
+import { createCatalog } from "@cuikit/json-render/catalog";
+
+const catalog = createCatalog([approval]);
+const merged = defineCatalog(schema, {
+  components: { ...appCatalog.data.components, ...catalog.data.components },
+  actions: { ...appCatalog.data.actions, ...catalog.data.actions },
+});
+const mergedRegistry = { ...appRegistry, ...registry };
+const mergedHandlers = { ...appHandlers, ...handlers };
+```
+
+Put at least two components of your app before the CUI blocks, and one that accepts children first: `merged.prompt()` builds its layout examples from the first two components. Pass `customRules` to it as well.

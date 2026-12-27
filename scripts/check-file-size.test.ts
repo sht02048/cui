@@ -59,11 +59,14 @@ describe("the limit", () => {
 });
 
 describe("the checked files", () => {
-  it.each(["ts", "tsx", "mts", "cts", "js", "mjs", "cjs", "css"])("checks .%s files", (ext) => {
-    write(`src/a.${ext}`, OVER_LIMIT);
+  it.each(["ts", "tsx", "mts", "cts", "js", "mjs", "cjs", "css", "astro"])(
+    "checks .%s files",
+    (ext) => {
+      write(`src/a.${ext}`, OVER_LIMIT);
 
-    expect(findOversizedFiles(root)).toHaveLength(1);
-  });
+      expect(findOversizedFiles(root)).toHaveLength(1);
+    },
+  );
 
   it.each(["src/a.test.ts", "src/fixtures/a.ts", "src/distance/a.ts"])("checks %s", (path) => {
     write(path, OVER_LIMIT);

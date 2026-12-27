@@ -1,0 +1,52 @@
+---
+layout: ../layouts/document.astro
+title: Theming
+description: Set the look of every CUI block with CSS custom properties.
+---
+
+import TokenTable from "../components/token-table.astro";
+
+To change the look of every block at once, set tokens. A block reads each one with a default, so you only set those that you want to change:
+
+```css
+:root {
+  --cui-primary: #0b5fff;
+  --cui-radius-control: 0.5rem;
+}
+```
+
+## Tokens
+
+<TokenTable />
+
+The dark values come from the optional theme below. Blocks do not follow the color scheme of the system, so set dark values yourself, for example under `.dark`.
+
+## Optional theme
+
+The commands below work after the first release; see [Install](/install/).
+
+```sh
+npx @cuikit/cli add theme
+```
+
+`theme.css` sets every token on `:root` and the dark colors on `.dark` and `[data-theme="dark"]`. Use it when your app has no colors of its own to map. Import it once in your app.
+
+## A2UI bridge
+
+```sh
+npx @cuikit/cli add a2ui-bridge
+```
+
+`a2ui-bridge.css` gives the A2UI Basic parts the colors, corners, and heading font of the `--cui-*` tokens, so they match the blocks next to them. It also sets `color-scheme` to `dark` under `.dark` and `[data-theme="dark"]`, and to `light` otherwise. Put the class or attribute on the root element, because A2UI computes some of its colors there.
+
+## One block at a time
+
+Every selector in a block's CSS is inside `:where()`, so it has no specificity and any rule of yours wins:
+
+```css
+[data-cui-slot="approval"][data-cui-tone="danger"] {
+  border: 1px solid crimson;
+}
+```
+
+If your app orders its CSS with cascade layers, add blocks with `--css layer` to get their CSS inside `@layer cui`. The two optional files stay out of the layer. Do not put the bridge in one yourself: the A2UI defaults are not in one, so they would win.

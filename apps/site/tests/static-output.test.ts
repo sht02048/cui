@@ -1,0 +1,96 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { approvalDefinition } from "@cuikit/registry/approval.schema";
+import { describe, expect, it } from "vitest";
+
+import { listBlocks } from "../../../scripts/build-block-css.ts";
+import { DEFINITION } from "../../../scripts/definition.ts";
+
+const dist = resolve(import.meta.dirname, "../dist");
+const registry = resolve(import.meta.dirname, "../../../registry");
+
+const toFile = (path: string) => join(dist, path, "index.html");
+const readPage = (path: string) =>
+  new DOMParser().parseFromString(readFileSync(toFile(path), "utf8"), "text/html");
+
+const readTexts = (root: ParentNode, selector: string) =>
+  [...root.querySelectorAll(selector)].map((element) => element.textContent.trim());
+
+const groups = [...readPage("/").querySelectorAll("nav section")].map((section) => ({
+  title: section.querySelector("h2")?.textContent,
+  links: [...section.querySelectorAll("a")].map((link) => ({
+    label: link.textContent.trim(),
+    path: link.getAttribute("href") ?? "",
+  })),
+}));
+
+describe("the contents", () => {
+  it("list the documentation pages in order", () => {
+    expect(groups.map(({ title, links }) => [title, links.map(({ label }) => label)])).toEqual([
+      ["Introduction", ["What is CUI", "Install", "Theming"]],
+      ["Blocks", expect.arrayContaining(["Approval"])],
+      ["Adapters", ["A2UI", "json-render"]],
+    ]);
+  });
+
+  it("list exactly the blocks of the registry", () => {
+    const blocks = groups.find(({ title }) => title === "Blocks");
+
+    expect(blocks?.links.map(({ path }) => path)).toEqual(
+      listBlocks(registry).map((block) => `/blocks/${block}/`),
+    );
+  });
+
+  it.each(groups.flatMap(({ links }) => links))("have a page for $label", ({ path }) => {
+    expect(existsSync(toFile(path))).toBe(true);
+    expect(readPage(path).querySelector('nav a[aria-current="page"]')?.getAttribute("href")).toBe(
+      path,
+    );
+  });
+});
+
+it.each(["/", "/what-is-cui/"])("has the definition word for word on %s", (path) => {
+  expect(readTexts(readPage(path), "main p")).toContain(DEFINITION);
+});
+
+describe("the approval page", () => {
+  const page = readPage("/blocks/approval/");
+
+  it("starts with the name and what the block does", () => {
+    expect(readTexts(page, "main h1")).toEqual([approvalDefinition.name]);
+    expect(readTexts(page, "main h1 + p")).toEqual([approvalDefinition.guide.does]);
+  });
+
+  it("has every prop with its description", () => {
+    const shape = Object.entries(approvalDefinition.props.shape);
+
+    expect(readTexts(page, "tbody th code")).toEqual(shape.map(([name]) => name));
+    expect(readTexts(page, "tbody td:last-child")).toEqual(
+      shape.map(([, schema]) => schema.description?.replaceAll("`", "")),
+    );
+  });
+
+  it("has the type and the default of a prop", () => {
+    const tone = [...page.querySelectorAll("tbody tr")].find(
+      (row) => row.querySelector("th code")?.textContent === "tone",
+    );
+
+    expect(tone && readTexts(tone, "td").slice(0, 2)).toEqual([
+      '"default" | "danger"',
+      '"default"',
+    ]);
+  });
+
+  it("has the four lines of the guide", () => {
+    const { does, useWhen, avoidWhen, emits } = approvalDefinition.guide;
+
+    expect(readTexts(page, ".guide dt")).toEqual(["does", "useWhen", "avoidWhen", "emits"]);
+    expect(readTexts(page, ".guide dd")).toEqual(
+      [does, useWhen, avoidWhen, emits].map((line) => line.replaceAll("`", "")),
+    );
+  });
+
+  it("has every event", () => {
+    expect(readTexts(page, ".events li")).toEqual(approvalDefinition.events);
+  });
+});

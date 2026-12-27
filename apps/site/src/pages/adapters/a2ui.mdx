@@ -1,0 +1,71 @@
+---
+layout: ../../layouts/document.astro
+title: A2UI
+description: Connect CUI blocks to an A2UI v1.0 renderer.
+---
+
+`@cuikit/a2ui` turns a list of blocks into an A2UI catalog. It supports A2UI v1.0, and not v0.9.1 or earlier.
+
+## Connect the blocks
+
+```tsx
+import { A2uiSurface } from "@a2ui/react";
+import { MessageProcessor } from "@a2ui/web_core";
+import { createCatalog, setStreaming } from "@cuikit/a2ui";
+
+import { approval } from "./blocks/approval/approval";
+
+const { catalog, components, connect } = createCatalog([approval], {
+  catalogId: "https://example.com/catalogs/chat/v1.json",
+  onError: ({ block, id, issues }) => console.error(block, id, issues),
+});
+const processor = new MessageProcessor([catalog], ({ name, sourceComponentId }) =>
+  console.log(name, sourceComponentId),
+);
+connect(processor);
+processor.processMessagesWithErrors(messages);
+
+const surface = processor.getSurface("chat");
+surface && setStreaming(surface, false);
+surface && <A2uiSurface surface={surface} />;
+```
+
+Call `connect(processor)` before the first message. It reports a block that A2UI rejects and shows the block's own state in its place.
+
+## Tell the agent
+
+Send `catalog.toJson()` to the agent. It has the guide of each block, the description of each prop, and `instructions` with the rules for every block and one example message for each. The A2UI tab of the [approval block](/blocks/approval/) shows the messages that the agent then sends.
+
+## Receive the answer
+
+A button sends an A2UI action whose `name` is the event, such as `approve`, and whose `sourceComponentId` is the component id. The agent does not bind events. Both buttons stay locked until the agent sends the block again with another `status`.
+
+## End the stream
+
+A2UI has no message for the end of a stream, so tell the surface yourself. Call `setStreaming(surface, false)` when the agent's turn ends, and `setStreaming(surface, true)` before the agent sends more messages for the same surface. Without it, a block that never gets its title keeps the placeholder.
+
+## Use with the Basic catalog
+
+Derive one catalog from both, and call `toJson()` on it before its first render:
+
+```ts
+import { basicCatalog } from "@a2ui/web_core/catalogs/basic/v1";
+
+const appCatalog = basicCatalog.derive({
+  catalogId: "https://example.com/catalogs/app/v1.json",
+  components: [...basicCatalog.components.keys(), ...components],
+  instructions: catalog.instructions ?? "",
+});
+const appDocument = appCatalog.toJson();
+```
+
+A derived catalog does not take over any instructions, so pass those of the CUI catalog and add your own to them. To give the Basic parts the look of the blocks, use the [A2UI bridge](/theming/#a2ui-bridge).
+
+## zod 3 and zod 4
+
+CUI defines props with zod 4, and A2UI uses its own copy of zod 3. In a project that has zod 4, pnpm links `@a2ui/react` to zod 4, and its types stop matching those of `@a2ui/web_core`. Remove the peer in `pnpm-workspace.yaml`:
+
+```yaml
+overrides:
+  "@a2ui/react>zod:peer": "-"
+```
