@@ -187,10 +187,13 @@ function followAgent(review: Review | undefined, props: DraftProps): Review {
   const isReopened = status === "pending" && review.status !== "pending";
   const isResultOfSend = status !== "pending" && isWaitingAfterSend(review);
   const isNewDraft = isNewText && (isReopened || !repeatsSentText(agentText, review));
-  if (isReopened || (isNewDraft && !isResultOfSend)) {
-    return { status, agentText, text: isNewDraft ? agentText : review.text, answer: undefined };
-  }
-  return { ...review, status, agentText };
+  const isAnswerOver = isReopened || (isNewDraft && !isResultOfSend);
+  return {
+    status,
+    agentText,
+    text: isNewDraft ? agentText : review.text,
+    answer: isAnswerOver ? undefined : review.answer,
+  };
 }
 
 const isWaitingAfterSend = ({ status, answer }: Review) =>

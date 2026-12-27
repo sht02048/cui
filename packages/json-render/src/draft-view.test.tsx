@@ -279,6 +279,24 @@ describe("the lock after an answer", () => {
     });
   });
 
+  it.each(["answered", "declined", "expired"])(
+    "ends with the new draft when its text came with %s first",
+    async (status) => {
+      const { readEvents, send } = openDraft(email);
+      await click("Send");
+      const next = { ...email, to: "ana@example.com", body: "Hi Ana" };
+
+      send({ ...next, status });
+      send(next);
+
+      expect(screen.queryByText("Edited")).toBeNull();
+      await click("Send");
+      expect(readEvents().at(-1)).toMatchObject({
+        value: { to: "ana@example.com", body: "Hi Ana", edited: false },
+      });
+    },
+  );
+
   it("ends when the agent opens the draft again, and the edit is still there", async () => {
     const { send } = openDraft(email);
     await addToBody("!");
