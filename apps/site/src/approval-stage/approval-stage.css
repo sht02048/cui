@@ -1,7 +1,7 @@
 .stage {
   display: flex;
   flex-direction: column;
-  height: 24rem;
+  min-height: 24rem;
   border: 1px solid var(--line);
   border-radius: 1rem;
   background: var(--cui-background);
@@ -23,7 +23,6 @@
   max-width: 27rem;
   margin: 0 auto;
   padding: 0.75rem 1rem 1.25rem;
-  overflow-y: auto;
 }
 
 .chat p {
@@ -39,7 +38,7 @@
 }
 
 .stage-message {
-  flex: 1;
+  height: 20rem;
   margin: 0;
   padding: 0 1.25rem 1.25rem;
   line-height: 1.6;
@@ -48,6 +47,7 @@
 
 .segments {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 0.125rem;
   padding: 0.1875rem;
   border-radius: 0.625rem;

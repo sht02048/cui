@@ -147,6 +147,14 @@ test.describe("on a phone", () => {
     });
   }
 
+  test("shows the whole danger approval without a scroll area", async ({ page }) => {
+    await choose(page, "tone", "danger");
+
+    const stage = page.getByTestId("stage");
+    expect(await stage.evaluate((box) => box.scrollHeight - box.clientHeight)).toBe(0);
+    await expect(stage.locator(".chat")).toHaveCSS("overflow-y", "visible");
+  });
+
   test("folds the contents above the page", async ({ page }) => {
     const install = page.getByRole("link", { name: "Install" });
     await expect(install).toBeHidden();

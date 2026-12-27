@@ -97,12 +97,21 @@ a:hover {
 }
 
 .contents summary {
-  display: none;
+  padding: 0.5rem 0;
+  cursor: pointer;
 }
 
-.contents::details-content {
-  display: block;
-  content-visibility: visible;
+@supports selector(::details-content) {
+  @media (min-width: 48.0625rem) {
+    .contents summary {
+      display: none;
+    }
+
+    .contents::details-content {
+      display: block;
+      content-visibility: visible;
+    }
+  }
 }
 
 .contents h2 {
@@ -182,19 +191,8 @@ thead th {
     display: contents;
   }
 
-  .contents summary {
-    display: list-item;
-    padding: 0.5rem 0;
-    cursor: pointer;
-  }
-
   .contents::details-content {
     flex-basis: 100%;
-    content-visibility: hidden;
-  }
-
-  .contents[open]::details-content {
-    content-visibility: visible;
   }
 
   .contents nav {
