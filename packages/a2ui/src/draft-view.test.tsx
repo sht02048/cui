@@ -170,6 +170,20 @@ describe("the record", () => {
     expect(readRecord()).toEqual(["✓", "Sent", "Re: Launch notes!", "· edited"]);
   });
 
+  it.each([{ first: "declined" }, { first: "pending" }])(
+    "drops an edit that the user dismissed when the draft is sent after $first",
+    async ({ first }) => {
+      const { send } = openDraft(email);
+      await userEvent.type(screen.getByRole("textbox", { name: "Subject" }), "!");
+      await click("Not now");
+
+      send({ ...email, status: first });
+      send({ ...email, status: "answered" });
+
+      expect(readRecord()).toEqual(["✓", "Sent", "Re: Launch notes"]);
+    },
+  );
+
   it("ignores an edit that the user did not send", async () => {
     const { send } = openDraft(email);
     await userEvent.type(screen.getByRole("textbox", { name: "Subject" }), "!");
@@ -203,6 +217,26 @@ describe("the lock after an answer", () => {
 
     send({ ...email, body: `${email.body}!` });
     expect(isLocked()).toBe(true);
+  });
+
+  it("stays while the agent repeats the sent text one field at a time", async () => {
+    const { readEvents, send } = openDraft(email);
+    await userEvent.type(screen.getByRole("textbox", { name: "Subject" }), "!");
+    await addToBody("!");
+    await click("Send");
+
+    const subject = `${email.subject}!`;
+    const body = `${email.body}!`;
+    send({ ...email, subject });
+    expect(isLocked()).toBe(true);
+    expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Body" }).value).toBe(body);
+
+    send({ ...email, subject, body });
+    expect(isLocked()).toBe(true);
+
+    send({ ...email, subject, body, status: "answered" });
+    expect(readRecord()).toEqual(["✓", "Sent", subject, "· edited"]);
+    expect(readEvents()).toHaveLength(1);
   });
 
   it.each(["Send", "Not now"])("ends when a new draft arrives after %s", async (name) => {

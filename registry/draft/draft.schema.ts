@@ -15,7 +15,10 @@ export const draftDefinition = defineBlock({
     kind: z.enum(["email", "message"]).describe("`message` is a post in a chat app such as Slack."),
     title: z.string().describe("Whether to send the draft, as a short question."),
     to: z.string().describe("Address of the recipient, or the channel when `kind` is `message`."),
-    subject: z.string().optional().describe("Subject line. Only for an `email`."),
+    subject: z
+      .string()
+      .optional()
+      .describe("Subject line. Only for an `email`. Send it no later than `body`."),
     body: z.string().describe("The whole text as plain text, with line breaks."),
     sendLabel: z.string().default("Send").describe("Text of the send button, such as `Post`."),
     status: answerStatusSchema,

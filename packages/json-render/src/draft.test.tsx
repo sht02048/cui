@@ -144,6 +144,18 @@ describe("an email", () => {
     expect(readEvents()).toMatchObject([{ value: { subject: "", edited: false } }]);
   });
 
+  it("does not count other line breaks from the agent as an edit", async () => {
+    const { readEvents } = openDraft({ ...email, subject: "Launch\r\nnotes", body: "Hi,\r\nSam" });
+
+    await userEvent.type(field("Body"), "!{backspace}");
+    expect(screen.queryByText("Edited")).toBeNull();
+    await userEvent.click(button("Send"));
+
+    expect(readEvents()).toMatchObject([
+      { value: { subject: "Launch notes", body: "Hi,\nSam", edited: false } },
+    ]);
+  });
+
   it.each(["To", "Body"])("cannot be sent while %s is blank", async (name) => {
     const { readEvents } = openDraft(email);
 

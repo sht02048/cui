@@ -9,11 +9,17 @@ import { draftDefinition } from "./draft.schema.js";
 type DraftProps = z.output<typeof draftDefinition.props>;
 type DraftText = Pick<DraftProps, "to" | "subject" | "body">;
 
+interface Answer {
+  event: "send" | "dismiss";
+  text: DraftText;
+  edited: boolean;
+}
+
 interface Review {
   status: AnswerStatus;
   agentText: DraftText;
   text: DraftText;
-  answer: { text: DraftText; edited: boolean } | undefined;
+  answer: Answer | undefined;
 }
 
 const LOADING_LABEL = "Loading";
@@ -58,8 +64,9 @@ export const draft = implementBlock(draftDefinition, function Draft({ state, pro
   const edited = !isSameText(text, agentText);
   const locked = answer !== undefined;
   const mark = RESULT_MARKS[status];
-  const reply = (event: "send" | "dismiss") => {
-    setReview({ ...review, answer: { text, edited } });
+  const recorded = answer?.event === "send" || status === "declined" ? answer : undefined;
+  const reply = (event: Answer["event"]) => {
+    setReview({ ...review, answer: { event, text, edited } });
     if (event === "send") {
       emit("send", { ...text, edited });
     } else {
@@ -105,9 +112,9 @@ export const draft = implementBlock(draftDefinition, function Draft({ state, pro
         {RESULT_LABELS[status]}
       </p>
       <h2 data-cui-slot="draft-title" id={titleId}>
-        {pending || status === "expired" ? props.title : toRecordTitle(answer?.text ?? agentText)}
+        {pending || status === "expired" ? props.title : toRecordTitle(recorded?.text ?? agentText)}
       </h2>
-      {status === "answered" && (props.edited || answer?.edited) ? (
+      {status === "answered" && (props.edited || recorded?.edited) ? (
         <span data-cui-slot="draft-result-edited">· edited</span>
       ) : null}
       {pending ? (
@@ -150,8 +157,21 @@ const isSameText = (one: DraftText, other: DraftText) =>
 
 const toRecordTitle = ({ to, subject }: DraftText) => subject || to;
 
-const toAgentText = ({ kind, to, subject = "", body }: DraftProps): DraftText =>
-  kind === "email" ? { to, subject, body } : { to, body };
+const toOneLine = (text: string) => text.replaceAll(/\r\n?|\n/g, " ");
+
+function toAgentText({ kind, to, subject = "", body }: DraftProps): DraftText {
+  const text = { to: toOneLine(to), body: body.replaceAll(/\r\n?/g, "\n") };
+  return kind === "email" ? { ...text, subject: toOneLine(subject) } : text;
+}
+
+function repeatsSentText(agentText: DraftText, { agentText: previous, answer }: Review) {
+  return (
+    answer?.event === "send" &&
+    (["to", "subject", "body"] as const).every(
+      (name) => agentText[name] === previous[name] || agentText[name] === answer.text[name],
+    )
+  );
+}
 
 function followAgent(review: Review | undefined, props: DraftProps): Review {
   const { status } = props;
@@ -163,23 +183,15 @@ function followAgent(review: Review | undefined, props: DraftProps): Review {
   if (!isNewText && status === review.status) {
     return review;
   }
-  const { answer } = review;
   const isReopened = status === "pending" && review.status !== "pending";
-  const isNewDraft =
-    status === "pending" &&
-    isNewText &&
-    answer !== undefined &&
-    !isSameText(agentText, answer.text);
-  const text = isNewText ? agentText : review.text;
-  return {
-    status,
-    agentText,
-    text,
-    answer:
-      answer === undefined || isReopened || isNewDraft
-        ? undefined
-        : { ...answer, text: isNewText ? agentText : answer.text },
-  };
+  const isNewDraft = isNewText && (isReopened || !repeatsSentText(agentText, review));
+  const { answer } = review;
+  if (isReopened || (isNewDraft && status === "pending")) {
+    return { status, agentText, text: isNewDraft ? agentText : review.text, answer: undefined };
+  }
+  return isNewDraft
+    ? { status, agentText, text: agentText, answer: answer && { ...answer, text: agentText } }
+    : { ...review, status, agentText };
 }
 
 interface DraftPaperProps {
@@ -238,7 +250,7 @@ function DraftLine({ label, value, locked, onChange }: EditableTextProps & { lab
           value={value}
           readOnly={locked}
           onKeyDown={keepOneLine}
-          onChange={(event) => onChange(event.target.value.replaceAll("\n", " "))}
+          onChange={(event) => onChange(toOneLine(event.target.value))}
         />
       </div>
     </div>
