@@ -60,7 +60,7 @@
 }
 
 :where([data-cui-slot="approval-decline"]:hover) {
-  background-color: var(--cui-muted, #f4f4f5);
+  border-color: var(--cui-ring, #71717a);
 }
 
 :where(
@@ -89,7 +89,7 @@
   font-size: 0.8125rem;
 }
 
-:where([data-cui-slot="approval-result"]) {
+:where([data-cui-slot="approval-result-mark"], [data-cui-slot="approval-result"]) {
   margin: 0;
   font-weight: 500;
   white-space: nowrap;
