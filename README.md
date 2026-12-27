@@ -147,7 +147,7 @@ A block is three files:
 | `approval.tsx`       | The React component                                                                       |
 | `approval.css`       | The styles. Import it once in your app: `import "./blocks/approval/approval.css"`         |
 
-To make your own block, call `defineBlock` in a schema file and `implementBlock` in a view file, as the approval does, and pass the result to an adapter. `defineBlock` throws when a field of the guide is blank, a schema in `eventValues` cannot be written as JSON Schema, or the example does not match the props.
+To make your own block, call `defineBlock` in a schema file and `implementBlock` in a view file, as the approval does, and pass the result to an adapter. `defineBlock` throws when a field of the guide is blank, `eventValues` names an event that is not in `events` or has a schema that cannot be written as JSON Schema, or the example does not match the props.
 
 An event can carry a value, such as the text that the user edited. Give the event a zod 4 schema in `eventValues`, and pass the value to `emit` in the view file. An event without a schema sends only its name, as the events of the approval do:
 

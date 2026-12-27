@@ -1,4 +1,4 @@
-import { type Block, defineBlock, implementBlock } from "@cuikit/core";
+import { type Block, type BlockError, defineBlock, implementBlock } from "@cuikit/core";
 import { defineDirective, type Spec, type UIElement } from "@json-render/core";
 import {
   defineRegistry,
@@ -9,7 +9,7 @@ import {
 } from "@json-render/react";
 import { cleanup, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { type ComponentEvent, createRegistry } from "./index.js";
@@ -74,9 +74,10 @@ function renderSpec(
   spec: Spec,
   host: Pick<JSONUIProviderProps, "initialState" | "functions" | "directives"> = {},
   blocks: readonly Block[] = [reply],
+  onError: (error: BlockError) => void = () => {},
 ) {
   const onEvent = vi.fn<(event: ComponentEvent) => void>();
-  const cui = createRegistry(blocks, { onEvent });
+  const cui = createRegistry(blocks, { onEvent, onError });
   const registry = { ...layout, ...cui.registry };
   render(
     <JSONUIProvider registry={registry} handlers={cui.handlers} {...host}>
@@ -192,16 +193,43 @@ it.each([{ value: null }, { value: { $state: "/secret" } }])(
   },
 );
 
-it("shows the block when a host function in its id throws", () => {
-  renderSpec(replySpec("Hi", { send: bind("send", { componentId: { $computed: "broken" } }) }), {
-    functions: {
-      broken: () => {
-        throw new Error("The host broke");
-      },
+describe("a host function in the id of a block that throws", () => {
+  const functions = {
+    broken: () => {
+      throw new Error("The host broke");
     },
+  };
+  const on = { send: bind("send", { componentId: { $computed: "broken" } }) };
+  const fragile = implementBlock(
+    defineBlock({ ...reply, name: "Fragile", eventValues: {} }),
+    ({ state }) => {
+      if (state === "ready") {
+        throw new Error("Fragile broke");
+      }
+      return <p>{state}</p>;
+    },
+  );
+
+  it("does not remove a block that is ready", () => {
+    renderSpec(replySpec("Hi", on), { functions });
+
+    expect(screen.getByRole("button", { name: "Send Hi" })).toBeDefined();
   });
 
-  expect(screen.getByRole("button", { name: "Send Hi" })).toBeDefined();
+  it.each([
+    { problem: "has invalid props", props: {} },
+    { problem: "throws", props: { text: "Hi" } },
+  ])("still reports a block that $problem", ({ props }) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const onError = vi.fn<(error: BlockError) => void>();
+    const spec: Spec = { root: "a", elements: { a: { type: "Fragile", props, on } } };
+    renderSpec(spec, { functions }, [fragile], onError);
+
+    expect(screen.getByText("invalid")).toBeDefined();
+    expect(onError.mock.calls.map(([{ block, id }]) => [block, id])).toEqual([
+      ["Fragile", undefined],
+    ]);
+  });
 });
 
 it("runs every action of the event and resolves the id of a repeated block", async () => {

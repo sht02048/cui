@@ -10,7 +10,12 @@ export function useElementId(on: UIElement["on"]): () => string | undefined {
       .flat()
       .find(({ action, params }) => action === COMPONENT_EVENT_ACTION && params?.["componentId"])
       ?.params?.["componentId"];
-    const id = resolveParam(param);
-    return typeof id === "string" ? id : undefined;
+    try {
+      const id = resolveParam(param);
+      return typeof id === "string" ? id : undefined;
+    } catch (error) {
+      console.error("The `componentId` of a CUI block could not be resolved:", error);
+      return undefined;
+    }
   };
 }

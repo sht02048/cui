@@ -40,8 +40,7 @@ export interface BlockDefinition<
   /**
    * zod 4 schema of the value that an event carries, by event name, such as the text that the user
    * edited. An event that is not listed here sends only its name. JSON Schema must be able to express
-   * the schema, so it cannot hold a transform or a date, and
-   * its checks must be synchronous.
+   * the output of the schema, so it cannot be a date, and its checks must be synchronous.
    */
   eventValues?: Values;
   /** Props that an agent can bind to the data model in place of a literal value. */
