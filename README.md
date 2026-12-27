@@ -379,9 +379,9 @@ const prompt = createCatalog([approvalDefinition]).prompt({ customRules });
 
 `customRules` holds the rules for every CUI block. To add your own, pass `[...customRules, "Your rule."]`. The prompt describes each block with its guide, its props, and its example.
 
-json-render does not tell a component its own key, so the spec binds each event to the `cuiEvent` action and passes the event name and the component id as params. `catalog.prompt()` tells the agent to do this. If an event has no binding, or its binding names another event, the component sends nothing and logs an error. The `id` in `onError` is the same component id; it is `undefined` when the spec binds no event of the block. Inside `repeat`, every item has the same key, so give each one its own id, for example `{ "$template": "approval-${id}" }`.
+json-render does not tell a component its own key, so the spec binds each event to the `cuiEvent` action and passes the event name and the component id as params. `catalog.prompt()` tells the agent to do this. If an event has no binding, or its binding names another event, the component sends nothing and logs an error. The `id` in `onError` is the same component id; it is `undefined` when the spec binds no event of the block or the id cannot be resolved. Inside `repeat`, every item has the same key, so give each one its own id, for example `{ "$template": "approval-${id}" }`.
 
-When an event carries a value, `onEvent` receives it as `value`, for example `{ event: "send", componentId: "reply", value: { text: "See you at 3." } }`. The block adds it to the params of `cuiEvent`, so the spec binds the event as usual and does not write `value`. One that it writes is dropped, so `value` always comes from the user and matches the schema. An event without a value has no `value`.
+When an event carries a value, `onEvent` receives it as `value`, for example `{ event: "send", componentId: "reply", value: { text: "See you at 3." } }`. The block adds it to the params of `cuiEvent`, so the spec binds the event as usual and does not write `value`. One that it writes is dropped, so `value` always comes from the user and matches the schema. Only the `handlers` from `createRegistry` can read the value, so do not replace the `cuiEvent` handler with your own. An event without a value has no `value`.
 
 ```json
 {
