@@ -16,7 +16,7 @@ const readPage = (path: string) =>
 const readTexts = (root: ParentNode, selector: string) =>
   [...root.querySelectorAll(selector)].map((element) => element.textContent.trim());
 
-const groups = [...readPage("/").querySelectorAll("nav section")].map((section) => ({
+const groups = [...readPage("/what-is-cui/").querySelectorAll("nav section")].map((section) => ({
   title: section.querySelector("h2")?.textContent,
   links: [...section.querySelectorAll("a")].map((link) => ({
     label: link.textContent.trim(),
@@ -51,6 +51,29 @@ describe("the contents", () => {
 
 it.each(["/", "/what-is-cui/"])("has the definition word for word on %s", (path) => {
   expect(readTexts(readPage(path), "main p")).toContain(DEFINITION);
+});
+
+describe("the home page", () => {
+  const page = readPage("/");
+
+  it("has the install command", () => {
+    expect(readTexts(page, "main code")).toContain("npx @cuikit/cli add approval");
+  });
+
+  it.each(["/install/", "/blocks/approval/"])("links to %s", (path) => {
+    expect(page.querySelector(`main a[href="${path}"]`)).not.toBeNull();
+    expect(existsSync(toFile(path))).toBe(true);
+  });
+
+  it("links to the documentation, the blocks, and the repository in its header", () => {
+    const links = [...page.querySelectorAll("header nav a")];
+
+    expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["Docs", "/what-is-cui/"],
+      ["Blocks", "/blocks/approval/"],
+      ["GitHub", "https://github.com/sht02048/cui"],
+    ]);
+  });
 });
 
 describe("the approval page", () => {
