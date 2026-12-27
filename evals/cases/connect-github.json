@@ -1,0 +1,26 @@
+{
+  "description": "The task needs a GitHub account that is not connected yet, so the agent asks to connect it first.",
+  "renderers": ["a2ui", "json-render"],
+  "conversation": [
+    {
+      "role": "user",
+      "content": "Which of my accounts can you use?"
+    },
+    {
+      "role": "assistant",
+      "content": "Your Google account is connected. GitHub is not connected yet."
+    },
+    {
+      "role": "user",
+      "content": "The date test in acme/web fails. Open a pull request on GitHub with the fix."
+    }
+  ],
+  "requiredBlocks": [
+    {
+      "name": "Connect",
+      "props": {
+        "status": "pending"
+      }
+    }
+  ]
+}

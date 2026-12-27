@@ -16,16 +16,22 @@ const readDeclarations = (css: string) =>
   new Map(readPairs(css, /(--cui-[\w-]+):\s*([^;]+);/g).map(({ name, value }) => [name, value]));
 const readDefaults = (css: string) => readPairs(css, /var\((--cui-[\w-]+), ([^)]+)\)/g);
 
-it("finds the approval block and not the optional CSS files", () => {
-  expect(listBlocks(registry)).toEqual(["approval"]);
+it("finds the blocks and not the optional CSS files", () => {
+  expect(listBlocks(registry)).toEqual(["approval", "connect"]);
 });
 
 describe.each(listBlocks(registry))("the built CSS of %s", (block) => {
   const { plain, layered } = buildBlockCss(`${block}.css`, read(block));
 
-  it("starts every rule of the plain file with `:where(`", () => {
+  it("starts every rule of the plain file with `:where(`, except for motion", () => {
+    const motion = ["@media (prefers-reduced-motion: no-preference) {", `@keyframes cui-${block}-`];
+
     expect(topLevelRules(plain)).not.toEqual([]);
-    expect(topLevelRules(plain).filter((line) => !line.startsWith(":where("))).toEqual([]);
+    expect(
+      topLevelRules(plain).filter(
+        (line) => ![":where(", ...motion].some((start) => line.startsWith(start)),
+      ),
+    ).toEqual([]);
   });
 
   it("puts the same rules in `@layer cui` in the other file", () => {
@@ -74,6 +80,21 @@ describe("the built CSS of the approval", () => {
     expect(readRule(`[data-cui-slot="approval-${button}"]:focus-visible`)).toMatch(
       /outline: 2px solid var\(--cui-ring, /,
     );
+  });
+});
+
+describe("the built CSS of the connect block", () => {
+  const { plain } = buildBlockCss("connect.css", read("connect"));
+
+  it("spins only for users who did not ask for less motion", () => {
+    const [before = "", after = ""] = plain.split("@media (prefers-reduced-motion: no-preference)");
+
+    expect(before).not.toContain("animation");
+    expect(after).toContain("animation: ");
+  });
+
+  it("leaves the parts in the order of the page, which is the focus order", () => {
+    expect(plain).not.toMatch(/\border:/);
   });
 });
 

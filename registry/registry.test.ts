@@ -21,6 +21,11 @@ it("finds the approval block", () => {
   expect(blocks).toContain("approval");
 });
 
+it("lists the schema, view, and CSS files of the connect block", () => {
+  expect(blocks).toContain("connect");
+  expect(blockList.connect).toEqual(["connect.schema.ts", "connect.tsx", "connect.css"]);
+});
+
 it.each(["theme", "a2ui-bridge"])("has the optional CSS file %s", (name) => {
   expect(files).toContainEqual([name, `${name}.css`]);
   expect(blocks).not.toContain(name);

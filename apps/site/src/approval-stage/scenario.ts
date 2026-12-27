@@ -4,7 +4,6 @@ import type { z } from "zod";
 
 export const STATUSES = answerStatusSchema.options;
 export const TONES = approvalDefinition.props.shape.tone.unwrap().options;
-export const STATES = ["ready", "streaming", "invalid"] as const satisfies readonly BlockState[];
 
 type ApprovalProps = z.input<typeof approvalDefinition.props>;
 type Tone = (typeof TONES)[number];
