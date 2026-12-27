@@ -29,6 +29,16 @@ it.each(["connect", "draft"] as const)(
   },
 );
 
+it("lists the artifact block with its table of formats", () => {
+  expect(blocks).toContain("artifact");
+  expect(blockList.artifact).toEqual([
+    "artifact.schema.ts",
+    "artifact-formats.ts",
+    "artifact.tsx",
+    "artifact.css",
+  ]);
+});
+
 it.each(["theme", "a2ui-bridge"])("has the optional CSS file %s", (name) => {
   expect(files).toContainEqual([name, `${name}.css`]);
   expect(blocks).not.toContain(name);

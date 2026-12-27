@@ -5,6 +5,8 @@ type PropSchema = Exclude<
   boolean
 >;
 
+type ObjectSchema = Pick<PropSchema, "properties" | "required">;
+
 export interface PropRow {
   name: string;
   required: boolean;
@@ -18,19 +20,23 @@ const formatType = ({ enum: values, type }: PropSchema) =>
     ? [type ?? "unknown"].flat().join(" | ")
     : values.map((value) => JSON.stringify(value)).join(" | ");
 
-export function toPropRows(definition: BlockDefinition): PropRow[] {
-  const { properties = {}, required = [] } = toPropsJsonSchema(definition);
-  return Object.entries(properties).flatMap(([name, schema]) =>
-    typeof schema === "boolean"
-      ? []
-      : [
-          {
-            name,
-            required: required.includes(name),
-            type: formatType(schema),
-            defaultValue: schema.default === undefined ? undefined : JSON.stringify(schema.default),
-            description: schema.description ?? "",
-          },
-        ],
-  );
+function toRows({ properties = {}, required = [] }: ObjectSchema, prefix = ""): PropRow[] {
+  return Object.entries(properties).flatMap(([name, schema]) => {
+    if (typeof schema === "boolean") {
+      return [];
+    }
+    const { items } = schema;
+    const row = {
+      name: `${prefix}${name}`,
+      required: required.includes(name),
+      type: formatType(schema),
+      defaultValue: schema.default === undefined ? undefined : JSON.stringify(schema.default),
+      description: schema.description ?? "",
+    };
+    return typeof items === "object" && !Array.isArray(items)
+      ? [row, ...toRows(items, `${row.name}[].`)]
+      : [row];
+  });
 }
+
+export const toPropRows = (definition: BlockDefinition) => toRows(toPropsJsonSchema(definition));

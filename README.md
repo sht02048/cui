@@ -104,6 +104,7 @@ Blocks import zod 4. If `package.json` does not have it, or has an older version
 | Name          | What you get                                                                  |
 | ------------- | ----------------------------------------------------------------------------- |
 | `approval`    | The approval block                                                            |
+| `artifact`    | The artifact block. See [Artifact](#artifact)                                 |
 | `connect`     | The connect block. See [Connect](#connect)                                    |
 | `draft`       | The draft block. See [Draft](#draft)                                          |
 | `theme`       | Optional CSS that sets every token, with dark colors. See [Styles](#styles)   |
@@ -141,7 +142,7 @@ A coding agent can run `npx @cuikit/cli add approval --yes --json` and read the 
 
 The examples below assume that the approval is in `./blocks/approval`. The view file imports `./approval.schema.js`; if your bundler does not resolve `.js` to a `.ts` file, remove the extension.
 
-A block is three files:
+A block is three files, and a larger one can have more, as the artifact does with its table of formats:
 
 | File                 | Content                                                                                   |
 | -------------------- | ----------------------------------------------------------------------------------------- |
@@ -240,6 +241,31 @@ After a click the block is locked, and it follows the `status` that comes next:
 
 The line names the recipient or the channel when there is no subject.
 
+### Artifact
+
+`Artifact` hands over what the agent made: files, web pages, and pull requests. Each item has a tile with its extension, a title, and one line with the name of the format and the `details` that the agent sent, such as `PDF · 4 pages · 1.2 MB`.
+
+| `format`                             | Tile                                          | Name of the format                           |
+| ------------------------------------ | --------------------------------------------- | -------------------------------------------- |
+| `pdf`, `docx`, `xlsx`, `csv`, `pptx` | `PDF`, `DOCX`, `XLSX`, `CSV`, `PPTX`          | PDF, Word document, Spreadsheet, CSV, Slides |
+| `md`                                 | `MD`                                          | Markdown                                     |
+| `image`, `video`, `archive`, `file`  | `extension`, or `IMG`, `VIDEO`, `ZIP`, `FILE` | Image, Video, Archive, File                  |
+| `page`, `pr`                         | `WEB`, `PR`                                   | Web page, Pull request                       |
+
+An `image` with a `previewUrl` shows that picture in place of the tile. If the picture does not load, the tile comes back. The browser loads the address as soon as the block is drawn, as it does with the `iconUrl` of [Connect](#connect), so limit where images may come from.
+
+The block does not open or download anything. Your app does that when it receives one of these events:
+
+| Event         | When                                                                       | Value            |
+| ------------- | -------------------------------------------------------------------------- | ---------------- |
+| `open`        | The user presses an item                                                   | `{ "index": 0 }` |
+| `download`    | The user presses the download button, which `page` and `pr` do not have    | `{ "index": 0 }` |
+| `downloadAll` | The user presses `Download all`, which needs two or more items to download | None             |
+
+`index` is the position in the `items` that the agent sent, starting at 0. The `url` of an item is for your app; the block does not show it. If the agent writes it, check it before you open it.
+
+While the agent works on the items, it sends `status: "making"`. The block then shows `Making…` with the titles and has no buttons. When the agent sends a new version in another block, it sets `superseded` to `true` on the old one, which fades and says `Updated below`. The old version can still be opened.
+
 ### Styles
 
 Edit `approval.css`, or leave it alone and style the block from your own CSS. Every selector is inside `:where()`, so it has no specificity and any rule of yours wins:
@@ -292,6 +318,22 @@ And these of the draft, which uses the same values of `data-cui-state` and `data
 
 `draft-input` and `draft-field-size` need the same font, padding, and line height, or a field gets the wrong height.
 
+And these of the artifact, which uses the same values of `data-cui-state`:
+
+| Attribute             | Values                                                                                                                                         |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-cui-slot`       | `artifact` (the outer element), `artifact-card` (the surface), `artifact-note` (`Updated below`, or empty)                                     |
+|                       | `artifact-item`, `artifact-open` (the button that covers the item), `artifact-text`, `artifact-title`, `artifact-facts`, for each item         |
+|                       | `artifact-tile`, `artifact-fold` (its corner), `artifact-glyph`, `artifact-extension`, or `artifact-thumbnail`                                 |
+|                       | `artifact-download`, `artifact-download-icon`, or `artifact-open-mark` on a `page` or a `pr`                                                   |
+|                       | `artifact-header`, `artifact-download-all`, `artifact-list`, `artifact-list-item` when there are several items                                 |
+|                       | `artifact-making` in place of the items while the status is `making`                                                                           |
+|                       | `artifact-placeholder`, `artifact-placeholder-tile`, `artifact-placeholder-title`, `artifact-placeholder-facts` while the state is `streaming` |
+|                       | `artifact-invalid` while the state is `invalid`                                                                                                |
+| `data-cui-status`     | On the outer element when it is `ready`: `making`, `ready`                                                                                     |
+| `data-cui-superseded` | On the outer element when it is `ready`: `true`, `false`                                                                                       |
+| `data-cui-format`     | On `artifact-tile`: the `format` of the item                                                                                                   |
+
 To change the look of every block at once, set tokens. A block reads each one with a default, so you only set those that you want to change:
 
 ```css
@@ -301,14 +343,15 @@ To change the look of every block at once, set tokens. A block reads each one wi
 }
 ```
 
-| Tokens                                                                                                                                                                                                          | Use                                                              |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `--cui-background`, `--cui-foreground`, `--cui-muted`, `--cui-muted-foreground`, `--cui-primary`, `--cui-primary-foreground`, `--cui-destructive`, `--cui-destructive-foreground`, `--cui-border`, `--cui-ring` | Colors                                                           |
-| `--cui-radius-surface`, `--cui-radius-control`                                                                                                                                                                  | Corners of the block, and of its buttons and the one-line record |
-| `--cui-font-family`                                                                                                                                                                                             | Font                                                             |
-| `--cui-space-1`, `--cui-space-2`, `--cui-space-3`, `--cui-space-4`, `--cui-space-5`                                                                                                                             | Spacing, from small to large                                     |
+| Tokens                                                                                                                                                                                                                                 | Use                                                                |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `--cui-background`, `--cui-foreground`, `--cui-muted`, `--cui-muted-foreground`, `--cui-primary`, `--cui-primary-foreground`, `--cui-destructive`, `--cui-destructive-foreground`, `--cui-border`, `--cui-ring`                        | Colors                                                             |
+| `--cui-format-pdf`, `--cui-format-docx`, `--cui-format-xlsx`, `--cui-format-csv`, `--cui-format-pptx`, `--cui-format-md`, `--cui-format-image`, `--cui-format-video`, `--cui-format-archive`, `--cui-format-page`, `--cui-format-file` | Letters on the tile of an artifact. A `pr` uses `--cui-foreground` |
+| `--cui-radius-surface`, `--cui-radius-control`                                                                                                                                                                                         | Corners of the block, and of its buttons and the one-line record   |
+| `--cui-font-family`                                                                                                                                                                                                                    | Font                                                               |
+| `--cui-space-1`, `--cui-space-2`, `--cui-space-3`, `--cui-space-4`, `--cui-space-5`                                                                                                                                                    | Spacing, from small to large                                       |
 
-Blocks do not follow the color scheme of the system. For dark mode, set other token values, for example under `.dark`.
+Blocks do not follow the color scheme of the system. For dark mode, set other token values, for example under `.dark`. That includes the `--cui-format-*` colors: their defaults are for a light tile, and the optional theme has lighter ones.
 
 Two CSS files are optional. Get them with `npx @cuikit/cli add theme` and `npx @cuikit/cli add a2ui-bridge`, and import them once in your app:
 
@@ -507,7 +550,7 @@ In json-render 0.24, `catalog.validate()` rejects bindings such as `{ "$state": 
 
 ## Status
 
-Pre-release. The packages, including the CLI, are not published to npm, so the `npx` commands above do not work yet. Until then, copy a folder such as [`registry/approval`](registry/approval) yourself. The blocks so far are `Approval`, `Connect`, and `Draft`. All of them work in A2UI and json-render.
+Pre-release. The packages, including the CLI, are not published to npm, so the `npx` commands above do not work yet. Until then, copy a folder such as [`registry/approval`](registry/approval) yourself. The blocks so far are `Approval`, `Artifact`, `Connect`, and `Draft`. All of them work in A2UI and json-render.
 
 To read the documentation and try the blocks in both renderers, run the site: `pnpm --filter @cuikit/site dev`.
 

@@ -1,0 +1,22 @@
+---
+import "@cuikit/registry/theme.css";
+import "@cuikit/registry/artifact.css";
+import "../../styles/reference.css";
+
+import { artifactDefinition } from "@cuikit/registry/artifact.schema";
+
+import { ArtifactStage } from "../../artifact-stage/artifact-stage.tsx";
+import BlockReference from "../../components/block-reference.astro";
+import Page from "../../layouts/page.astro";
+
+const { name, guide } = artifactDefinition;
+---
+
+<Page title={name} description={guide.does}>
+  <header class="lede">
+    <h1>{name}</h1>
+    <p>{guide.does}</p>
+  </header>
+  <ArtifactStage client:load />
+  <BlockReference definition={artifactDefinition} />
+</Page>

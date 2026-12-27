@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { approvalDefinition } from "@cuikit/registry/approval.schema";
+import { artifactDefinition } from "@cuikit/registry/artifact.schema";
 import { connectDefinition } from "@cuikit/registry/connect.schema";
 import { draftDefinition } from "@cuikit/registry/draft.schema";
 import { describe, expect, it } from "vitest";
@@ -30,7 +31,7 @@ describe("the contents", () => {
   it("list the documentation pages in order", () => {
     expect(groups.map(({ title, links }) => [title, links.map(({ label }) => label)])).toEqual([
       ["Introduction", ["What is CUI", "Install", "Theming"]],
-      ["Blocks", expect.arrayContaining(["Approval", "Connect", "Draft"])],
+      ["Blocks", expect.arrayContaining(["Approval", "Artifact", "Connect", "Draft"])],
       ["Adapters", ["A2UI", "json-render"]],
     ]);
   });
@@ -140,6 +141,7 @@ describe("the approval page", () => {
 });
 
 describe.each([
+  { path: "/blocks/artifact/", definition: artifactDefinition },
   { path: "/blocks/connect/", definition: connectDefinition },
   { path: "/blocks/draft/", definition: draftDefinition },
 ])("the page $path", ({ path, definition }) => {
@@ -151,7 +153,20 @@ describe.each([
   });
 
   it("has every prop and event", () => {
-    expect(readTexts(page, "tbody th code")).toEqual(Object.keys(definition.props.shape));
+    const names = readTexts(page, "tbody th code").filter((name) => !name.includes("[]."));
+
+    expect(names).toEqual(Object.keys(definition.props.shape));
     expect(readTexts(page, ".events li")).toEqual(definition.events);
   });
+});
+
+it("has a row for every field of an item on the artifact page", () => {
+  const fields = Object.keys(artifactDefinition.props.shape.items.element.shape);
+
+  expect(readTexts(readPage("/blocks/artifact/"), "tbody th code")).toEqual([
+    "items",
+    ...fields.map((field) => `items[].${field}`),
+    "status",
+    "superseded",
+  ]);
 });

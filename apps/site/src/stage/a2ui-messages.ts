@@ -17,19 +17,24 @@ interface SentBlock {
   boundValue: string | undefined;
 }
 
+export const toComponentUpdate = (component: string, properties: object): ProcessableMessage => ({
+  version: "1.0",
+  updateComponents: {
+    surfaceId: SURFACE_ID,
+    components: [{ id: "root", component, ...properties }],
+  },
+});
+
 export function toBlockUpdates({
   component,
   props,
   boundProp,
   boundValue,
 }: SentBlock): ProcessableMessage[] {
-  const updateComponents: ProcessableMessage = {
-    version: "1.0",
-    updateComponents: {
-      surfaceId: SURFACE_ID,
-      components: [{ id: "root", component, [boundProp]: { "@path": `/${boundProp}` }, ...props }],
-    },
-  };
+  const updateComponents = toComponentUpdate(component, {
+    [boundProp]: { "@path": `/${boundProp}` },
+    ...props,
+  });
   return boundValue === undefined
     ? [updateComponents]
     : [
