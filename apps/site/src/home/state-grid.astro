@@ -1,9 +1,10 @@
 ---
-import "../approval-stage/hosts.css";
+import "../stage/hosts.css";
 import "./state-grid.css";
 
-import { toA2uiMessages } from "../approval-stage/a2ui-messages.ts";
+import { toApprovalMessage } from "../approval-stage/message.ts";
 import { type ApprovalOptions, toSentApproval } from "../approval-stage/scenario.ts";
+import { withSurface } from "../stage/a2ui-messages.ts";
 import { LiveApproval } from "./live-approval.tsx";
 
 interface Cell {
@@ -23,7 +24,7 @@ const cells: Cell[] = [
   { label: "Answered", options: { status: "answered" } },
 ];
 
-const messages = toA2uiMessages(toSentApproval(PENDING));
+const messages = withSurface(toApprovalMessage(toSentApproval(PENDING)).a2uiUpdates);
 ---
 
 <section class="state-grid" aria-label="The approval block in each theme and state">

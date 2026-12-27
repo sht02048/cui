@@ -31,6 +31,7 @@ Each block is a folder in `registry` with three files, named after the folder:
 `scripts/build-block-css.ts` runs each block's CSS through Lightning CSS and writes two files that are not minified: `registry/dist/<block>/<block>.css` and `<block>.layer.css`, which has the same rules in `@layer cui`. `scripts/build-block-css.test.ts` checks the result:
 
 - Every selector is inside `:where()` and uses only `data-cui-*` attributes and the states `hover`, `active`, `focus-visible`, and `disabled`. A pseudo-element such as `::before` cannot go inside `:where()`, so use an element with its own `data-cui-slot`.
+- Motion goes in `@media (prefers-reduced-motion: no-preference)`, and the name of its `@keyframes` starts with `cui-<block>-`.
 - Colors appear only as the default of a token, as in `var(--cui-border, #e4e4e7)`. The file declares no token and does not use `light-dark()` or `prefers-color-scheme`.
 - Each default is the same as the light value in `theme.css`. To add a token, add it to `TOKENS` in `scripts/find-css-problems.ts` and to the theme.
 
@@ -67,7 +68,7 @@ The published packages are ESM only. The build does not minify them, and they sh
 
 The home page is `src/pages/index.astro`, with its parts in `src/home`. It has its own header instead of the contents. The chat replay and the grid draw the approval with the A2UI adapter and the same messages as the page of the block.
 
-The contents list every block that has a schema file in `registry`. The page of a block, `src/pages/blocks/<block>.astro`, is written by hand, because each block needs its own example conversation; `BlockReference` fills in the props, the guide, and the events from the definition. `pnpm test` fails when a block has no page.
+The contents list every block that has a schema file in `registry`. The page of a block, `src/pages/blocks/<block>.astro`, is written by hand, because each block needs its own example conversation. That conversation and its controls are in `src/<block>-stage`, and `src/stage` has what every page shares: the frame, the previews in both renderers, and the messages; `BlockReference` fills in the props, the guide, and the events from the definition. `pnpm test` fails when a block has no page.
 
 The tests are in `apps/site/tests`. `static-output.test.ts` builds the site and reads the HTML. The files in `browser` run in Chromium with Playwright, against a fresh build. Install the browser once:
 

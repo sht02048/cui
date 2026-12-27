@@ -1,29 +1,26 @@
 import { A2uiSurface, type ReactComponentImplementation } from "@a2ui/react";
 import { MessageProcessor } from "@a2ui/web_core";
 import { createCatalog, setStreaming } from "@cuikit/a2ui";
-import { approval as approvalBlock } from "@cuikit/registry/approval";
 import { useEffect, useState } from "react";
 
-import { CATALOG_ID, SURFACE_ID, toA2uiMessages, toA2uiUpdates } from "./a2ui-messages.ts";
+import { CATALOG_ID, SURFACE_ID, withSurface } from "./a2ui-messages.ts";
 import type { PreviewProps } from "./preview.ts";
-import type { SentApproval } from "./scenario.ts";
 
-const { catalog, connect } = createCatalog([approvalBlock], { catalogId: CATALOG_ID });
-
-function openProcessor(approval: SentApproval) {
+function openProcessor({ block, message }: Pick<PreviewProps, "block" | "message">) {
+  const { catalog, connect } = createCatalog([block], { catalogId: CATALOG_ID });
   const processor = new MessageProcessor<ReactComponentImplementation>([catalog]);
   connect(processor);
-  processor.processMessagesWithErrors(toA2uiMessages(approval));
+  processor.processMessagesWithErrors(withSurface(message.a2uiUpdates));
   return processor;
 }
 
-export function A2uiPreview({ approval, streaming, onEvent }: PreviewProps) {
-  const [processor] = useState(() => openProcessor(approval));
+export function A2uiPreview({ block, message, streaming, onEvent }: PreviewProps) {
+  const [processor] = useState(() => openProcessor({ block, message }));
   const surface = processor.getSurface(SURFACE_ID);
 
   useEffect(() => {
-    processor.processMessagesWithErrors(toA2uiUpdates(approval));
-  }, [processor, approval]);
+    processor.processMessagesWithErrors(message.a2uiUpdates);
+  }, [processor, message]);
 
   useEffect(() => {
     if (surface !== undefined) {

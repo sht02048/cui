@@ -30,6 +30,8 @@ surface && setStreaming(surface, false);
 surface && <A2uiSurface surface={surface} />;
 ```
 
+The [connect block](/blocks/connect/) has the same name as the `connect` function here. Import it under another name, such as `import { connect as connectBlock }`.
+
 Call `connect(processor)` before the first message. It reports a block that A2UI rejects and shows the block's own state in its place.
 
 ## Tell the agent
