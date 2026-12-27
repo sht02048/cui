@@ -11,7 +11,6 @@ Read [`AGENTS.md`](AGENTS.md) for the working rules. Pull requests target `main`
 | `packages/a2ui`        | `@cuikit/a2ui`        | Adapter that exposes blocks to A2UI                                                |
 | `packages/json-render` | `@cuikit/json-render` | Adapter that exposes blocks to json-render                                         |
 | `packages/cli`         | `@cuikit/cli`         | The `cuikit` command that copies block sources into an app                         |
-| `apps/playground`      | `@cuikit/playground`  | Shows the same blocks in both renderers; private, not published                    |
 | `apps/site`            | `@cuikit/site`        | The public site: documentation and live block pages; private, not published        |
 | `evals`                | `@cuikit/evals`       | Checks with a real LLM that an agent picks the right block; private, not published |
 
@@ -35,7 +34,7 @@ Each block is a folder in `registry` with three files, named after the folder:
 - Colors appear only as the default of a token, as in `var(--cui-border, #e4e4e7)`. The file declares no token and does not use `light-dark()` or `prefers-color-scheme`.
 - Each default is the same as the light value in `theme.css`. To add a token, add it to `TOKENS` in `scripts/find-css-problems.ts` and to the theme.
 
-Tests, the playground, and the site import blocks from `@cuikit/registry/<block>`, `@cuikit/registry/<block>.schema`, and `@cuikit/registry/<block>.css`. `registry/registry.test.ts` finds every folder in `registry` and checks its files, guide, and example, so a new block needs no new entry there.
+Tests and the site import blocks from `@cuikit/registry/<block>`, `@cuikit/registry/<block>.schema`, and `@cuikit/registry/<block>.css`. `registry/registry.test.ts` finds every folder in `registry` and checks its files, guide, and example, so a new block needs no new entry there.
 
 ### CLI
 
@@ -62,11 +61,9 @@ The published packages are ESM only. The build does not minify them, and they sh
 
 [Changesets](https://github.com/changesets/changesets) keeps the four published packages on one version.
 
-The playground draws the same approval block from a fixed A2UI message list and a fixed json-render spec, so it needs no model and no API key. Its controls change the `status` and `tone` that the agent would send and switch the theme. `pnpm dev` reads the packages from `src` and the blocks from `registry`, so a change in either shows up without a build.
-
 ### Site
 
-`apps/site` is an Astro app that builds to static files in `apps/site/dist`. The documentation pages are MDX files in `src/pages`, and the live block is a React island. Like the playground, it reads the packages from `src` and the blocks from `registry`, in the build too, so it needs no build of the packages first.
+`apps/site` is an Astro app that builds to static files in `apps/site/dist`. The documentation pages are MDX files in `src/pages`, and the live block is a React island. It reads the packages from `src` and the blocks from `registry`, in the build too, so it needs no build of the packages first, and a change in either shows up in `pnpm dev`.
 
 The home page is `src/pages/index.astro`, with its parts in `src/home`. It has its own header instead of the contents. The chat replay and the grid draw the approval with the A2UI adapter and the same messages as the page of the block.
 
@@ -103,8 +100,8 @@ Run `pnpm install` in every new worktree before you commit.
 | `pnpm test`            | Runs Vitest; package tests run in happy-dom, and the site is built first                              |
 | `pnpm test:browser`    | Runs the browser tests of the site; needs Chromium, see [Site](#site)                                 |
 | `pnpm eval:blocks`     | Asks a real LLM to answer the cases in `evals/cases` and scores the blocks it picks; needs an API key |
-| `pnpm dev`             | Starts the playground dev server and prints its URL                                                   |
-| `pnpm build`           | Builds every package, block CSS, the playground, and the site into `dist`                             |
+| `pnpm dev`             | Starts the site dev server and prints its URL                                                         |
+| `pnpm build`           | Builds every package, block CSS, and the site into `dist`                                             |
 | `pnpm changeset`       | Records a version bump and changelog entry for a package change                                       |
 
 ## Block selection eval
