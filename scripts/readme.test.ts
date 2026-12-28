@@ -5,9 +5,14 @@ import { DEFINITION } from "./definition.ts";
 
 const root = new URL("../", import.meta.url);
 const readme = readFileSync(new URL("README.md", root), "utf8");
+const contributing = readFileSync(new URL("CONTRIBUTING.md", root), "utf8");
 
 const targets = [...readme.matchAll(/\]\(([^)\s]+)\)|(?:href|src|srcset)="([^"]+)"/g)].map(
   ([, link, attribute]) => link ?? attribute ?? "",
+);
+const otherSites = new Set(["a2ui.org", "json-render.dev"]);
+const siteLinks = targets.filter(
+  (target) => /^https?:/.test(target) && !otherSites.has(new URL(target).hostname),
 );
 const repositoryFiles = [...new Set(targets.filter((target) => !/^(?:https?:|#)/.test(target)))];
 
@@ -39,4 +44,11 @@ it("says that CUI is a pre-release before the first install command", () => {
 
   expect(warning).toBeGreaterThan(-1);
   expect(readme.indexOf("npx @cuikit/cli")).toBeGreaterThan(warning);
+});
+
+it("links to the site at its current address, as the contributing guide does", () => {
+  expect(readme).not.toContain("cui-lilac.vercel.app");
+  expect(contributing).not.toContain("cui-lilac.vercel.app");
+  expect(siteLinks).not.toEqual([]);
+  expect(siteLinks.filter((link) => !link.startsWith("https://cui.minsug.me/"))).toEqual([]);
 });

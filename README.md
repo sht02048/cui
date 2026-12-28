@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center"><a href="https://cui-lilac.vercel.app">Docs</a> · <a href="https://cui-lilac.vercel.app/blocks/approval/">Blocks</a> · <a href="https://cui-lilac.vercel.app/install/">Install</a> · <a href="CONTRIBUTING.md">Contributing</a></p>
+<p align="center"><a href="https://cui.minsug.me/">Docs</a> · <a href="https://cui.minsug.me/blocks/approval/">Blocks</a> · <a href="https://cui.minsug.me/install/">Install</a> · <a href="CONTRIBUTING.md">Contributing</a></p>
 
 # CUI
 
@@ -25,12 +25,12 @@ For ordinary app screens, such as a dashboard or settings, use the [A2UI Basic c
 
 ## Blocks
 
-| Block                                                       | What it does                                                                                         |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| [`Approval`](https://cui-lilac.vercel.app/blocks/approval/) | Asks the user to approve or decline one action before the agent takes it.                            |
-| [`Connect`](https://cui-lilac.vercel.app/blocks/connect/)   | Asks the user to connect one of their app accounts, such as GitHub or Slack.                         |
-| [`Draft`](https://cui-lilac.vercel.app/blocks/draft/)       | Shows an email or a chat message that the agent wrote, and lets the user edit it before it goes out. |
-| [`Artifact`](https://cui-lilac.vercel.app/blocks/artifact/) | Hands over what the agent made: documents, images, web pages, or pull requests.                      |
+| Block                                                | What it does                                                                                         |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| [`Approval`](https://cui.minsug.me/blocks/approval/) | Asks the user to approve or decline one action before the agent takes it.                            |
+| [`Connect`](https://cui.minsug.me/blocks/connect/)   | Asks the user to connect one of their app accounts, such as GitHub or Slack.                         |
+| [`Draft`](https://cui.minsug.me/blocks/draft/)       | Shows an email or a chat message that the agent wrote, and lets the user edit it before it goes out. |
+| [`Artifact`](https://cui.minsug.me/blocks/artifact/) | Hands over what the agent made: documents, images, web pages, or pull requests.                      |
 
 Every block works in A2UI and json-render, and shows a placeholder while it streams. `Approval`, `Connect`, and `Draft` lock after the user answers, and shrink to one line once the agent sends the result.
 
@@ -90,7 +90,7 @@ What you get:
 
 ## Quick start
 
-1. Copy a block into your app. Until the first release, copy the folder, such as [`registry/approval`](registry/approval), and [build the packages it needs from a clone](https://cui-lilac.vercel.app/install/#before-the-first-release). After it:
+1. Copy a block into your app. Until the first release, copy the folder, such as [`registry/approval`](registry/approval), and [build the packages it needs from a clone](https://cui.minsug.me/install/#before-the-first-release). After it:
 
    ```sh
    npx @cuikit/cli add approval
@@ -104,8 +104,8 @@ What you get:
 
 3. Connect it to your renderer and tell the agent about it:
 
-   - [A2UI](https://cui-lilac.vercel.app/adapters/a2ui/): `createCatalog` from `@cuikit/a2ui`, then send `catalog.toJson()` to the agent.
-   - [json-render](https://cui-lilac.vercel.app/adapters/json-render/): `createRegistry` from `@cuikit/json-render`, and `createCatalog(...).prompt({ customRules })` for the agent.
+   - [A2UI](https://cui.minsug.me/adapters/a2ui/): `createCatalog` from `@cuikit/a2ui`, then send `catalog.toJson()` to the agent.
+   - [json-render](https://cui.minsug.me/adapters/json-render/): `createRegistry` from `@cuikit/json-render`, and `createCatalog(...).prompt({ customRules })` for the agent.
 
 ## How it fits together
 
@@ -121,9 +121,9 @@ You own the blocks: their source is copied into your app, so you and your coding
 
 ## Documentation
 
-- [Install](https://cui-lilac.vercel.app/install/): CLI options and updating a block
-- [Theming](https://cui-lilac.vercel.app/theming/): tokens, dark mode, and the optional theme
-- [A2UI](https://cui-lilac.vercel.app/adapters/a2ui/) and [json-render](https://cui-lilac.vercel.app/adapters/json-render/): streaming, events, and errors
+- [Install](https://cui.minsug.me/install/): CLI options and updating a block
+- [Theming](https://cui.minsug.me/theming/): tokens, dark mode, and the optional theme
+- [A2UI](https://cui.minsug.me/adapters/a2ui/) and [json-render](https://cui.minsug.me/adapters/json-render/): streaming, events, and errors
 - Block pages: props, events, states, and a live example in both renderers
 
 ## Contributing
