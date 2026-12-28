@@ -56,7 +56,7 @@ node <repository>/packages/cli/src/main.ts add approval --registry <repository>/
 | `--registry <path>` | Reads block sources from a local `registry` folder instead of GitHub   |
 | `--skip-install`    | Writes the packages to `package.json` but does not run an installation |
 
-The other options are in the [Install page](https://cui-lilac.vercel.app/install/#options) of the site. The tests in `packages/cli/src/add.test.ts` run the CLI as a process in a temporary app and do not use the network.
+The other options are in the [Install page](https://cui.minsug.me/install/#options) of the site. The tests in `packages/cli/src/add.test.ts` run the CLI as a process in a temporary app and do not use the network.
 
 ### Packages
 
