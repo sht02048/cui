@@ -1,0 +1,36 @@
+import ScrollTable from "../components/scroll-table.astro";
+
+export const components = { table: ScrollTable };
+
+## Opening and downloading
+
+The block does not open or download anything. Your app does that when it receives one of these events:
+
+| Event         | When                                                                       | Value            |
+| ------------- | -------------------------------------------------------------------------- | ---------------- |
+| `open`        | The user presses an item                                                   | `{ "index": 0 }` |
+| `download`    | The user presses the download button, which `page` and `pr` do not have    | `{ "index": 0 }` |
+| `downloadAll` | The user presses `Download all`, which needs two or more items to download | None             |
+
+`index` is the position in the `items` that the agent sent, starting at 0.
+
+The `url` of an item is for your app; the block does not show it. If the agent writes it, check it before you open it.
+
+## Formats
+
+Each item has a tile with its extension, a title, and one line with the name of the format and the `details` that the agent sent, such as `PDF · 4 pages · 1.2 MB`.
+
+| `format`                             | Tile                                          | Name of the format                           |
+| ------------------------------------ | --------------------------------------------- | -------------------------------------------- |
+| `pdf`, `docx`, `xlsx`, `csv`, `pptx` | `PDF`, `DOCX`, `XLSX`, `CSV`, `PPTX`          | PDF, Word document, Spreadsheet, CSV, Slides |
+| `md`                                 | `MD`                                          | Markdown                                     |
+| `image`, `video`, `archive`, `file`  | `extension`, or `IMG`, `VIDEO`, `ZIP`, `FILE` | Image, Video, Archive, File                  |
+| `page`, `pr`                         | `WEB`, `PR`                                   | Web page, Pull request                       |
+
+An `image` with a `previewUrl` shows that picture in place of the tile. If the picture does not load, the tile comes back. The browser loads the address as soon as the block is drawn, so if the agent writes it, limit where images may come from, for example with `img-src` in your Content Security Policy.
+
+## Progress and new versions
+
+While the agent works on the items, it sends `status: "making"`. The block then shows `Making…` with the titles and has no buttons.
+
+When the agent sends a new version in another block, it sets `superseded` to `true` on the old one, which fades and says `Updated below`. The old version can still be opened.

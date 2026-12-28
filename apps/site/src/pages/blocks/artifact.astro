@@ -1,6 +1,7 @@
 ---
 import "@cuikit/registry/theme.css";
 import "@cuikit/registry/artifact.css";
+import "../../styles/document.css";
 import "../../styles/reference.css";
 
 import { artifactDefinition } from "@cuikit/registry/artifact.schema";
@@ -8,6 +9,7 @@ import { artifactDefinition } from "@cuikit/registry/artifact.schema";
 import { ArtifactStage } from "../../artifact-stage/artifact-stage.tsx";
 import BlockReference from "../../components/block-reference.astro";
 import Page from "../../layouts/page.astro";
+import ArtifactNotes from "../../notes/artifact.mdx";
 
 const { name, guide } = artifactDefinition;
 ---
@@ -19,4 +21,7 @@ const { name, guide } = artifactDefinition;
   </header>
   <ArtifactStage client:load />
   <BlockReference definition={artifactDefinition} />
+  <section class="document">
+    <ArtifactNotes />
+  </section>
 </Page>

@@ -1,6 +1,7 @@
 ---
 import "@cuikit/registry/theme.css";
 import "@cuikit/registry/draft.css";
+import "../../styles/document.css";
 import "../../styles/reference.css";
 
 import { draftDefinition } from "@cuikit/registry/draft.schema";
@@ -8,6 +9,7 @@ import { draftDefinition } from "@cuikit/registry/draft.schema";
 import { DraftStage } from "../../draft-stage/draft-stage.tsx";
 import BlockReference from "../../components/block-reference.astro";
 import Page from "../../layouts/page.astro";
+import DraftNotes from "../../notes/draft.mdx";
 
 const { name, guide } = draftDefinition;
 ---
@@ -19,4 +21,7 @@ const { name, guide } = draftDefinition;
   </header>
   <DraftStage client:load />
   <BlockReference definition={draftDefinition} />
+  <section class="document">
+    <DraftNotes />
+  </section>
 </Page>

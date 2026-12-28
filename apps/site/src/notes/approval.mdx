@@ -1,0 +1,9 @@
+## After the user answers
+
+A click on a button sends its event and locks both buttons, so the user cannot answer twice. They stay locked until the agent sends the block again with another `status`.
+
+The approval then shrinks to one line with a mark, the result, and the title, for example `✓ Approved Deploy to production?`. The other results are `✕ Declined` and `– Expired`. The description is hidden. A screen reader announces the result without the mark.
+
+## Tone
+
+The agent sets `tone` to `danger` for an action that deletes something or is hard to undo. It never picks a color.

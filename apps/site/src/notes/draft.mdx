@@ -1,0 +1,35 @@
+import ScrollTable from "../components/scroll-table.astro";
+
+export const components = { table: ScrollTable };
+
+## Editing
+
+The user edits the recipient, the subject, and the body in the block itself. A `message` has a channel in place of the recipient and no subject.
+
+While the text differs from the draft, the block shows `Edited · Undo`, and `Undo` brings the draft back. `Send` is disabled while the recipient or the body is blank. If the agent sends another `to`, `subject`, or `body`, the new draft replaces what the user edited.
+
+## Sending
+
+The block does not send the text anywhere. Your app does that when it receives `send`, with the value of the event:
+
+```json
+{
+  "to": "tomas@example.com",
+  "subject": "Re: Launch notes",
+  "body": "Hi Tomas, here they are.",
+  "edited": true
+}
+```
+
+`edited` tells the agent whether the user changed its draft. A `message` has no `subject` in the value. `dismiss` has no value.
+
+After a click the block is locked, and it follows the `status` that comes next:
+
+| `status`   | What the user sees                                                                                       |
+| ---------- | -------------------------------------------------------------------------------------------------------- |
+| `pending`  | The draft. A draft with new text can be answered again, even if the user already answered the one before |
+| `answered` | One line: `✓ Sent Re: Launch notes`, with `· edited` if the user edited the text or `edited` is `true`   |
+| `declined` | One line: `Not sent Re: Launch notes`                                                                    |
+| `expired`  | One line: `– Expired` and the title, as in the [approval](/blocks/approval/)                             |
+
+The line names the recipient or the channel when there is no subject.

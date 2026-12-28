@@ -1,6 +1,7 @@
 ---
 import "@cuikit/registry/theme.css";
 import "@cuikit/registry/approval.css";
+import "../../styles/document.css";
 import "../../styles/reference.css";
 
 import { approvalDefinition } from "@cuikit/registry/approval.schema";
@@ -8,6 +9,7 @@ import { approvalDefinition } from "@cuikit/registry/approval.schema";
 import { ApprovalStage } from "../../approval-stage/approval-stage.tsx";
 import BlockReference from "../../components/block-reference.astro";
 import Page from "../../layouts/page.astro";
+import ApprovalNotes from "../../notes/approval.mdx";
 
 const { name, guide } = approvalDefinition;
 ---
@@ -19,4 +21,7 @@ const { name, guide } = approvalDefinition;
   </header>
   <ApprovalStage client:load />
   <BlockReference definition={approvalDefinition} />
+  <section class="document">
+    <ApprovalNotes />
+  </section>
 </Page>

@@ -1,0 +1,22 @@
+## Make your own block
+
+Call `defineBlock` in a schema file and `implementBlock` in a view file, as the [approval](https://github.com/sht02048/cui/tree/main/registry/approval) does, and pass the result to the adapter. The schema file has what the agent sees: the name, the guide, the props, the events, and an example. It does not import React, so a server can load it.
+
+`defineBlock` throws when a field of the guide is blank, `eventValues` names an event that is not in `events` or has a schema that cannot be written as JSON Schema, or the example does not match the props.
+
+An event can carry a value, such as the text that the user edited. Give the event a zod 4 schema in `eventValues`, and pass the value to `emit` in the view file. An event without a schema sends only its name:
+
+```ts
+export const replyDefinition = defineBlock({
+  // name, guide, props, and the other fields
+  events: ["send", "dismiss"],
+  eventValues: {
+    send: z.object({ text: z.string().describe("The text after the user's edits.") }),
+  },
+});
+
+emit("send", { text });
+emit("dismiss");
+```
+
+The agent sees the schema as JSON Schema in the description of the block. If a value does not match its schema, the block sends nothing and logs an error.

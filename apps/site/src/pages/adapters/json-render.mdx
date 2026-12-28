@@ -4,6 +4,9 @@ title: json-render
 description: Connect CUI blocks to json-render.
 ---
 
+import BlockStates from "../../notes/block-states.mdx";
+import OwnBlock from "../../notes/own-block.mdx";
+
 `@cuikit/json-render` turns a list of blocks into a json-render registry and its action handlers.
 
 ## Connect the blocks
@@ -24,7 +27,21 @@ const { registry, handlers } = createRegistry([approval], {
 </JSONUIProvider>;
 ```
 
+## Stream the spec
+
 Pass `loading` while the spec streams, for example `isStreaming` from `useUIStream`. Without it, every spec counts as complete, so a block that is still arriving shows the `invalid` line and calls `onError`.
+
+If you compile the stream yourself, start with an empty spec. Without `elements`, `Renderer` throws a `TypeError` as soon as `root` arrives:
+
+```ts
+import { createSpecStreamCompiler, type Spec } from "@json-render/core";
+
+const compiler = createSpecStreamCompiler<Spec>({ root: "", elements: {} });
+```
+
+<BlockStates />
+
+In json-render, `id` is the component id that the spec passes with the events. It is `undefined` when the spec binds no event of the block or the id cannot be resolved.
 
 ## Tell the agent
 
@@ -38,15 +55,21 @@ import { approvalDefinition } from "./blocks/approval/approval.schema";
 const prompt = createCatalog([approvalDefinition]).prompt({ customRules });
 ```
 
-`customRules` holds the rules for every CUI block. To add your own, pass `[...customRules, "Your rule."]`. The json-render tab of the [approval block](/blocks/approval/) shows the spec that the agent then sends.
+`customRules` holds the rules for every CUI block. To add your own, pass `[...customRules, "Your rule."]`. The prompt describes each block with its guide, its props, and its example. The json-render tab of the [approval block](/blocks/approval/) shows the spec that the agent then sends.
 
 ## Receive the answer
 
-json-render does not tell a component its own key, so the spec binds each event to the `cuiEvent` action and passes the event name and the component id as params. `catalog.prompt()` tells the agent to do this. If an event has no binding, the block sends nothing and logs an error. Both buttons stay locked until the agent sends the block again with another `status`.
+json-render does not tell a component its own key, so the spec binds each event to the `cuiEvent` action and passes the event name and the component id as params. `catalog.prompt()` tells the agent to do this. If an event has no binding, or its binding names another event, the block sends nothing and logs an error. Both buttons stay locked until the agent sends the block again with another `status`.
 
 Inside `repeat`, every item has the same key, so give each one its own id, for example `{ "$template": "approval-${id}" }`.
 
-A block of your own can send a value with an event, such as the text that the user edited: give the event a zod 4 schema in `eventValues` of `defineBlock`. `onEvent` then receives it as `value`. The block adds the value itself, so the spec binds the event as usual, and only the `handlers` from `createRegistry` can read it. If the value does not match the schema, the block sends nothing and logs an error.
+When an event carries a value, such as the text of a [draft](/blocks/draft/), `onEvent` receives it as `value`. An event without a value has no `value`.
+
+```json
+{ "event": "send", "componentId": "reply", "value": { "text": "See you at 3." } }
+```
+
+The block adds the value to the params of `cuiEvent`, so the spec binds the event as usual and does not write `value`. One that it writes is dropped, so `value` always comes from the user and matches the schema. Only the `handlers` from `createRegistry` can read it, so do not replace the `cuiEvent` handler with your own.
 
 ```ts
 const { registry, handlers } = createRegistry([reply], {
@@ -70,4 +93,8 @@ const mergedRegistry = { ...appRegistry, ...registry };
 const mergedHandlers = { ...appHandlers, ...handlers };
 ```
 
-Put at least two components of your app before the CUI blocks, and one that accepts children first: `merged.prompt()` builds its layout examples from the first two components. Pass `customRules` to it as well.
+Put at least two components of your app before the CUI blocks, and one that accepts children first: `merged.prompt()` builds its layout examples from the first two components, with the first one as the container. CUI blocks take no children, and those examples leave out their event bindings. Pass `customRules` to it as well.
+
+In json-render 0.24, `catalog.validate()` rejects bindings such as `{ "$state": "/title" }` when the catalog has only one component. Rendering is not affected, and a catalog with two or more components accepts them.
+
+<OwnBlock />
