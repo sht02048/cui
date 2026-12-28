@@ -105,7 +105,7 @@ What you get:
 3. Connect it to your renderer and tell the agent about it:
 
    - [A2UI](https://cui-lilac.vercel.app/adapters/a2ui/): `createCatalog` from `@cuikit/a2ui`, then send `catalog.toJson()` to the agent.
-   - [json-render](https://cui-lilac.vercel.app/adapters/json-render/): `createRegistry` from `@cuikit/json-render`, and `createCatalog(...).prompt()` for the agent.
+   - [json-render](https://cui-lilac.vercel.app/adapters/json-render/): `createRegistry` from `@cuikit/json-render`, and `createCatalog(...).prompt({ customRules })` for the agent.
 
 ## How it fits together
 

@@ -18,7 +18,7 @@ npx @cuikit/cli add approval
 
 ## Before the first release
 
-Copy a block folder, such as [`registry/approval`](https://github.com/sht02048/cui/tree/main/registry/approval), into your app. The block imports `@cuikit/core`, and your renderer needs its adapter. Build both from a clone of the repository, with Node 24 and pnpm:
+Copy a block folder, such as [`registry/approval`](https://github.com/sht02048/cui/tree/main/registry/approval), into your app. The block imports `@cuikit/core` and zod 4, and your renderer needs its adapter. Build the CUI packages from a clone of the repository, with Node 24 and pnpm:
 
 ```sh
 git clone https://github.com/sht02048/cui.git
@@ -28,13 +28,15 @@ pnpm --filter "./packages/*" run build
 pnpm --filter @cuikit/core --filter @cuikit/a2ui --filter @cuikit/json-render pack --pack-destination ../cui-packages
 ```
 
-Then install them in the folder of your app, with `cuikit-json-render` in place of `cuikit-a2ui` if you use json-render:
+Then install them in the folder of your app, with zod 4 and with `cuikit-json-render` in place of `cuikit-a2ui` if you use json-render:
 
 ```sh
-npm install ../cui-packages/cuikit-core-0.0.0.tgz ../cui-packages/cuikit-a2ui-0.0.0.tgz
+npm install ../cui-packages/cuikit-core-0.0.0.tgz ../cui-packages/cuikit-a2ui-0.0.0.tgz zod@4
 ```
 
-pnpm looks for the `@cuikit/core` that the adapter needs on npm, so point it at the same file in `pnpm-workspace.yaml` first:
+The paths here assume that your app is next to the `cui` folder.
+
+With pnpm, use `pnpm add` and the same files. It looks on npm for the `@cuikit/core` that the adapter needs, so first point it at the file in `pnpm-workspace.yaml`:
 
 ```yaml
 overrides:
