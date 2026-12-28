@@ -12,6 +12,8 @@ import { DEFINITION } from "../../../scripts/definition.ts";
 const dist = resolve(import.meta.dirname, "../dist");
 const registry = resolve(import.meta.dirname, "../../../registry");
 
+const PNG_RGB_WITHOUT_ALPHA = 2;
+
 const toFile = (path: string) => join(dist, path, "index.html");
 const readPage = (path: string) =>
   new DOMParser().parseFromString(readFileSync(toFile(path), "utf8"), "text/html");
@@ -63,11 +65,42 @@ describe("the mark", () => {
     expect(link?.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("has an orange favicon that is not a circle", () => {
+  it.each(paths)("is the lockup with the orange pill on %s", (path) => {
+    const drawing = readPage(path).querySelector('header a[href="/"] svg');
+
+    expect(drawing?.getAttribute("viewBox")).toBe("0 -721 3321 732");
+    expect(drawing?.querySelectorAll("circle")).toHaveLength(2);
+    expect(drawing?.querySelector("rect[rx]")?.getAttribute("fill")).toBe("#ff5800");
+  });
+
+  it("has a favicon with an orange pill and a rule for dark tabs", () => {
     const favicon = readFileSync(join(dist, "favicon.svg"), "utf8");
 
-    expect(favicon).not.toContain("<circle");
-    expect(favicon).toContain('fill="#ff5800"');
+    expect(favicon).toMatch(/<rect[^>]* rx="7"[^>]* fill="#ff5800"/);
+    expect(favicon).toMatch(
+      /@media \(prefers-color-scheme: dark\)\s*\{\s*circle\s*\{\s*fill:\s*#fcfcfc/,
+    );
+  });
+
+  it.each(paths)("has a home screen icon on %s", (path) => {
+    const link = readPage(path).querySelector('head link[rel="apple-touch-icon"]');
+
+    expect(link?.getAttribute("href")).toBe("/apple-touch-icon.png");
+  });
+
+  it("has a home screen icon of 180 by 180 pixels without transparency", () => {
+    const icon = readFileSync(join(dist, "apple-touch-icon.png"));
+    const [width, height, colorType] = [
+      icon.readUInt32BE(16),
+      icon.readUInt32BE(20),
+      icon.readUInt8(25),
+    ];
+
+    expect({ width, height, colorType }).toEqual({
+      width: 180,
+      height: 180,
+      colorType: PNG_RGB_WITHOUT_ALPHA,
+    });
   });
 });
 

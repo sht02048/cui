@@ -16,6 +16,8 @@ Read [`AGENTS.md`](AGENTS.md) for the working rules. Pull requests target `main`
 
 [`GLOSSARY.md`](GLOSSARY.md) defines block, part, runtime, adapter, and host.
 
+[`brand`](brand/README.md) has the logo files and the rules for using them.
+
 ### Block sources
 
 Each block is a folder in `registry` with three files, named after the folder. A block that would get too large can have more files, such as `registry/artifact/artifact-formats.ts`:

@@ -4,7 +4,6 @@
   --line: #e8e8e8;
   --paper: #fcfcfc;
   --wash: #f3f3f3;
-  --accent: #ff5800;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
@@ -71,18 +70,29 @@ a:hover {
 }
 
 .mark {
+  position: relative;
   display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 1rem;
-  font-weight: 600;
-  text-decoration: none;
+  padding: 0.125rem 0;
 }
 
 .mark svg {
-  width: 1rem;
-  height: 1rem;
-  fill: var(--accent);
+  width: auto;
+  height: 1.25rem;
+}
+
+@media (forced-colors: active) {
+  .mark svg :is(circle, path) {
+    fill: LinkText;
+  }
+}
+
+.mark span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .contents {
