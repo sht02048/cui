@@ -254,32 +254,35 @@ describe("the notes for host developers", () => {
   );
 });
 
-describe.each(["/install/", "/theming/", "/adapters/a2ui/", "/adapters/json-render/"])(
-  "the code blocks on %s",
-  (path) => {
-    const codes = [...readPage(path).querySelectorAll("main pre")];
+describe.each([
+  "/install/",
+  "/theming/",
+  "/adapters/a2ui/",
+  "/adapters/json-render/",
+  "/blocks/draft/",
+])("the code blocks on %s", (path) => {
+  const codes = [...readPage(path).querySelectorAll(".document pre")];
 
-    it("each have a label and a copy button with its name", () => {
-      const names = codes.map((code) => {
-        const block = code.closest(".code-block");
-        return {
-          label: block?.querySelector(".code-block-label")?.textContent ?? "",
-          button: block?.querySelector("button")?.getAttribute("aria-label"),
-        };
-      });
-
-      expect(names).not.toEqual([]);
-      expect(names.filter(({ label }) => label === "")).toEqual([]);
-      expect(names.filter(({ label, button }) => button !== `Copy ${label}`)).toEqual([]);
+  it("each have a label and a copy button with its name", () => {
+    const names = codes.map((code) => {
+      const block = code.closest(".code-block");
+      return {
+        label: block?.querySelector(".code-block-label")?.textContent ?? "",
+        button: block?.querySelector("button")?.getAttribute("aria-label"),
+      };
     });
 
-    it("are colored in the build", () => {
-      const plain = codes.filter((code) => code.querySelector('span[style*="color:"]') === null);
+    expect(names).not.toEqual([]);
+    expect(names.filter(({ label }) => label === "")).toEqual([]);
+    expect(names.filter(({ label, button }) => button !== `Copy ${label}`)).toEqual([]);
+  });
 
-      expect(plain).toEqual([]);
-    });
-  },
-);
+  it("are colored in the build", () => {
+    const plain = codes.filter((code) => code.querySelector('span[style*="color:"]') === null);
+
+    expect(plain).toEqual([]);
+  });
+});
 
 describe("the install page", () => {
   const page = readPage("/install/");
