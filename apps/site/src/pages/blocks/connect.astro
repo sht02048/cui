@@ -1,6 +1,7 @@
 ---
 import "@cuikit/registry/theme.css";
 import "@cuikit/registry/connect.css";
+import "../../styles/document.css";
 import "../../styles/reference.css";
 
 import { connectDefinition } from "@cuikit/registry/connect.schema";
@@ -8,6 +9,7 @@ import { connectDefinition } from "@cuikit/registry/connect.schema";
 import { ConnectStage } from "../../connect-stage/connect-stage.tsx";
 import BlockReference from "../../components/block-reference.astro";
 import Page from "../../layouts/page.astro";
+import ConnectNotes from "../../notes/connect.mdx";
 
 const { name, guide } = connectDefinition;
 ---
@@ -19,4 +21,7 @@ const { name, guide } = connectDefinition;
   </header>
   <ConnectStage client:load />
   <BlockReference definition={connectDefinition} />
+  <section class="document">
+    <ConnectNotes />
+  </section>
 </Page>

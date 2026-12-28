@@ -1,0 +1,24 @@
+import ScrollTable from "../components/scroll-table.astro";
+
+export const components = { table: ScrollTable };
+
+## Sign-in
+
+The block does not sign anyone in. It sends `connect`, your app opens the sign-in, and the block follows the `status` that comes next:
+
+| `status`     | What the user sees                                                                           |
+| ------------ | -------------------------------------------------------------------------------------------- |
+| `pending`    | The reason and `Connect`                                                                     |
+| `connecting` | A locked button that spins                                                                   |
+| `failed`     | `error` in place of the reason, or "Sign-in didn't finish" if there is none, and `Try again` |
+| `connected`  | One line: `✓ Connected GitHub · acme`. Without an `account`, the line ends after the service |
+
+A click locks the button until the `status` changes, so send `connecting` before a second `failed`.
+
+The permissions in `scopes` are folded below the card.
+
+## Icon
+
+The block has no brand logos. Pass the address of an icon as `iconUrl`. Without it, or when it does not load, the block shows the first letter of the service.
+
+The browser loads `iconUrl` as soon as the block is drawn. If the agent writes it, limit where images may come from, for example with `img-src` in your Content Security Policy.

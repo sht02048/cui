@@ -14,7 +14,34 @@ Run this in the folder of your app:
 npx @cuikit/cli add approval
 ```
 
-**CUI is a pre-release.** The packages are not on npm yet, so this command does not work until the first release. Until then, copy the [block source](https://github.com/sht02048/cui/tree/main/registry/approval) yourself.
+**CUI is a pre-release.** The packages are not on npm yet, so this command does not work until the first release. Until then, follow [Before the first release](#before-the-first-release).
+
+## Before the first release
+
+Copy a block folder, such as [`registry/approval`](https://github.com/sht02048/cui/tree/main/registry/approval), into your app. The block imports `@cuikit/core` and zod 4, and your renderer needs its adapter. Build the CUI packages from a clone of the repository, with Node 24 and pnpm:
+
+```sh
+git clone https://github.com/sht02048/cui.git
+cd cui
+pnpm install
+pnpm --filter "./packages/*" run build
+pnpm --filter @cuikit/core --filter @cuikit/a2ui --filter @cuikit/json-render pack --pack-destination ../cui-packages
+```
+
+Then install them in the folder of your app, with zod 4 and with `cuikit-json-render` in place of `cuikit-a2ui` if you use json-render:
+
+```sh
+npm install ../cui-packages/cuikit-core-0.0.0.tgz ../cui-packages/cuikit-a2ui-0.0.0.tgz zod@4
+```
+
+The paths here assume that your app is next to the `cui` folder.
+
+With pnpm, use `pnpm add` and the same files. It looks on npm for the `@cuikit/core` that the adapter needs, so first point it at the file in `pnpm-workspace.yaml`:
+
+```yaml
+overrides:
+  "@cuikit/core": file:../cui-packages/cuikit-core-0.0.0.tgz
+```
 
 ## What the command does
 
@@ -30,6 +57,18 @@ Then import the styles once in your app, and connect the block to [A2UI](/adapte
 import "./blocks/approval/approval.css";
 ```
 
+The view file imports `./approval.schema.js`. If your bundler does not resolve `.js` to a `.ts` file, remove the extension.
+
+## The files of a block
+
+A block is three files, and a larger one can have more, as the [artifact](/blocks/artifact/) does with its table of formats:
+
+| File                 | Content                                                                                   |
+| -------------------- | ----------------------------------------------------------------------------------------- |
+| `approval.schema.ts` | What the agent sees: name, guide, props, events, and an example. It does not import React |
+| `approval.tsx`       | The React component                                                                       |
+| `approval.css`       | The styles                                                                                |
+
 ## Options
 
 | Option              | Effect                                                                                                    |
@@ -41,8 +80,27 @@ import "./blocks/approval/approval.css";
 | `--css <variant>`   | `plain` or `layer`, which puts the block CSS in `@layer cui`. Default `plain`; `cuikit.json` remembers it |
 | `--skip-install`    | Writes the packages to `package.json` but does not install them                                           |
 
-You can add several names at once, for example `add approval theme`. The optional CSS files `theme` and `a2ui-bridge` are described in [Theming](/theming/).
+The names are `approval`, `artifact`, `connect`, and `draft` for the blocks, and `theme` and `a2ui-bridge` for the optional CSS files. You can add several at once, for example `add approval theme`. The optional CSS files `theme` and `a2ui-bridge` are described in [Theming](/theming/).
 
 ## Update a block
 
-Run `add` again with a newer version of the command. `cuikit.json` has a hash of each copied file, so the command can tell which files you changed. It keeps those, warns you, and updates the rest. Only `--force` replaces them. Commit `cuikit.json`.
+Run `add` again with a newer version of the command. `cuikit.json` has a hash of each copied file, so the command can tell which files you changed. It keeps those, warns you, and updates the rest. `--yes` does not change that; only `--force` replaces them. Commit `cuikit.json`.
+
+The command does not change the version of a CUI package that `package.json` already has. If that version differs from its own, it warns you, and you raise it yourself.
+
+## Run it from a coding agent
+
+A coding agent can run `npx @cuikit/cli add approval --yes --json` and read the result:
+
+```json
+{
+  "packageManager": "pnpm",
+  "copiedFiles": ["blocks/approval/approval.schema.ts"],
+  "keptFiles": [],
+  "addedPackages": [{ "name": "@cuikit/core", "version": "^0.1.0" }],
+  "warnings": [],
+  "errors": []
+}
+```
+
+`keptFiles` are the files that were not overwritten because you changed them. When `errors` is not empty, the exit code is not 0.

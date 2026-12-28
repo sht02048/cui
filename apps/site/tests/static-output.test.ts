@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { approvalDefinition } from "@cuikit/registry/approval.schema";
 import { artifactDefinition } from "@cuikit/registry/artifact.schema";
@@ -202,4 +202,54 @@ it("has a row for every field of an item on the artifact page", () => {
     "status",
     "superseded",
   ]);
+});
+
+describe("the slots on the theming page", () => {
+  const codes = readTexts(readPage("/theming/"), "main td code");
+
+  const readSlots = (block: string) => {
+    const folder = join(registry, block);
+    const views = readdirSync(folder).filter((file) => file.endsWith(".tsx"));
+    const source = views.map((file) => readFileSync(join(folder, file), "utf8")).join("\n");
+    return [...source.matchAll(/data-cui-slot="([^"]+)"/g)].map(([, slot = ""]) => slot);
+  };
+
+  it.each(listBlocks(registry))("are exactly those of the %s block", (block) => {
+    const listed = codes.filter((code) => code === block || code.startsWith(`${block}-`));
+
+    expect(readSlots(block)).toContain(block);
+    expect(new Set(listed)).toEqual(new Set(readSlots(block)));
+  });
+});
+
+describe("the notes for host developers", () => {
+  it.each([
+    { path: "/blocks/connect/", words: ["iconUrl", "Content Security Policy"] },
+    { path: "/blocks/draft/", words: ["Edited · Undo", "brings the draft back"] },
+    { path: "/blocks/artifact/", words: ["url", "check it before you open it"] },
+    { path: "/adapters/a2ui/", words: ["VALIDATION_FAILED", "RENDER_FAILED"] },
+    { path: "/adapters/a2ui/", words: ["updateComponents", "rejects a whole"] },
+    { path: "/adapters/json-render/", words: ["catalog.validate()", "0.24"] },
+    { path: "/adapters/json-render/", words: ["start with an empty spec", "elements"] },
+  ])("say $words in one paragraph on $path", ({ path, words }) => {
+    const paragraphs = readTexts(readPage(path), "main p");
+
+    expect(
+      paragraphs.filter((paragraph) => words.every((word) => paragraph.includes(word))),
+    ).not.toEqual([]);
+  });
+
+  it.each(["/adapters/a2ui/", "/adapters/json-render/"])(
+    "explain the block states, onError, and a block of your own on %s",
+    (path) => {
+      const page = readPage(path);
+
+      expect(readTexts(page, "main td code")).toEqual(
+        expect.arrayContaining(["streaming", "ready", "invalid"]),
+      );
+      expect(readTexts(page, "main p code")).toEqual(
+        expect.arrayContaining(["{ block, id, issues }", "defineBlock", "implementBlock"]),
+      );
+    },
+  );
 });

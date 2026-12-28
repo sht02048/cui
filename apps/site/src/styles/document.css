@@ -16,6 +16,12 @@
   font-weight: 500;
 }
 
+.document h3 {
+  margin: 2rem 0 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
 .document p,
 .document ul,
 .document ol {

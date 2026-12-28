@@ -56,7 +56,7 @@ node <repository>/packages/cli/src/main.ts add approval --registry <repository>/
 | `--registry <path>` | Reads block sources from a local `registry` folder instead of GitHub   |
 | `--skip-install`    | Writes the packages to `package.json` but does not run an installation |
 
-The other options are in the [README](README.md#add-blocks). The tests in `packages/cli/src/add.test.ts` run the CLI as a process in a temporary app and do not use the network.
+The other options are in the [Install page](https://cui-lilac.vercel.app/install/#options) of the site. The tests in `packages/cli/src/add.test.ts` run the CLI as a process in a temporary app and do not use the network.
 
 ### Packages
 
@@ -70,7 +70,7 @@ The published packages are ESM only. The build does not minify them, and they sh
 
 The home page is `src/pages/index.astro`, with its parts in `src/home`. It has its own header instead of the contents. The chat replay draws the approval, and the grid draws one live example of each block. Both use the A2UI adapter and the same messages as the pages of the blocks.
 
-The contents list every block that has a schema file in `registry`. The page of a block, `src/pages/blocks/<block>.astro`, is written by hand, because each block needs its own example conversation. That conversation and its controls are in `src/<block>-stage`, and `src/stage` has what every page shares: the frame, the previews in both renderers, and the messages; `BlockReference` fills in the props, the guide, and the events from the definition. `pnpm test` fails when a block has no page.
+The contents list every block that has a schema file in `registry`. The page of a block, `src/pages/blocks/<block>.astro`, is written by hand, because each block needs its own example conversation. That conversation and its controls are in `src/<block>-stage`, and `src/stage` has what every page shares: the frame, the previews in both renderers, and the messages; `BlockReference` fills in the props, the guide, and the events from the definition. What the definition does not say, such as what each status looks like, is in `src/notes/<block>.mdx`. `src/notes` also has the sections that both adapter pages share. `pnpm test` fails when a block has no page, or when the slots on the theming page differ from those in `registry`.
 
 The tests are in `apps/site/tests`. `static-output.test.ts` builds the site and reads the HTML. The files in `browser` run in Chromium with Playwright, against a fresh build. Install the browser once:
 

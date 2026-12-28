@@ -4,9 +4,12 @@ title: Theming
 description: Set the look of every CUI block with CSS custom properties.
 ---
 
+import ScrollTable from "../components/scroll-table.astro";
 import TokenTable from "../components/token-table.astro";
 
-To change the look of every block at once, set tokens. A block reads each one with a default, so you only set those that you want to change:
+export const components = { table: ScrollTable };
+
+CUI does not need a headless UI library, shadcn, or Tailwind. To change the look of every block at once, set tokens. A block reads each one with a default, so you only set those that you want to change:
 
 ```css
 :root {
@@ -19,7 +22,7 @@ To change the look of every block at once, set tokens. A block reads each one wi
 
 <TokenTable />
 
-The dark values come from the optional theme below. Blocks do not follow the color scheme of the system, so set dark values yourself, for example under `.dark`.
+The dark values come from the optional theme below. Blocks do not follow the color scheme of the system, so set dark values yourself, for example under `.dark`. That includes the `--cui-format-*` colors: their defaults are for a light tile. The tile of a pull request uses `--cui-foreground`.
 
 ## Optional theme
 
@@ -29,7 +32,7 @@ The commands below work after the first release; see [Install](/install/).
 npx @cuikit/cli add theme
 ```
 
-`theme.css` sets every token on `:root` and the dark colors on `.dark` and `[data-theme="dark"]`. Use it when your app has no colors of its own to map. Import it once in your app.
+[`theme.css`](https://github.com/sht02048/cui/blob/main/registry/theme/theme.css) sets every token on `:root` and the dark colors on `.dark` and `[data-theme="dark"]`. Use it when your app has no colors of its own to map. Import it once in your app.
 
 ## A2UI bridge
 
@@ -37,11 +40,11 @@ npx @cuikit/cli add theme
 npx @cuikit/cli add a2ui-bridge
 ```
 
-`a2ui-bridge.css` gives the A2UI Basic parts the colors, corners, and heading font of the `--cui-*` tokens, so they match the blocks next to them. It also sets `color-scheme` to `dark` under `.dark` and `[data-theme="dark"]`, and to `light` otherwise. Put the class or attribute on the root element, because A2UI computes some of its colors there.
+[`a2ui-bridge.css`](https://github.com/sht02048/cui/blob/main/registry/a2ui-bridge/a2ui-bridge.css) gives the A2UI Basic parts the colors, corners, and heading font of the `--cui-*` tokens, so they match the blocks next to them. It also sets `color-scheme` to `dark` under `.dark` and `[data-theme="dark"]`, and to `light` otherwise. Put the class or attribute on the root element, because A2UI computes some of its colors there.
 
 ## One block at a time
 
-Every selector in a block's CSS is inside `:where()`, so it has no specificity and any rule of yours wins:
+Edit the CSS file of the block, or leave it alone and style the block from your own CSS. Every selector in it is inside `:where()`, so it has no specificity and any rule of yours wins:
 
 ```css
 [data-cui-slot="approval"][data-cui-tone="danger"] {
@@ -50,3 +53,65 @@ Every selector in a block's CSS is inside `:where()`, so it has no specificity a
 ```
 
 If your app orders its CSS with cascade layers, add blocks with `--css layer` to get their CSS inside `@layer cui`. The two optional files stay out of the layer. Do not put the bridge in one yourself: the A2UI defaults are not in one, so they would win.
+
+## Names to select
+
+These attributes are stable. `data-cui-slot` names an element of a block. The outer element of every block also has `data-cui-state`: `streaming`, `ready`, or `invalid`.
+
+### Approval
+
+| Attribute         | Values                                                                                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `data-cui-slot`   | `approval` (the outer element), `approval-title`, `approval-description`, `approval-actions`, `approval-decline`, `approval-approve`, `approval-result`                                                      |
+|                   | `approval-placeholder`, `approval-placeholder-title`, `approval-placeholder-description`, `approval-placeholder-actions`, `approval-placeholder-action` (one for each button) while the state is `streaming` |
+|                   | `approval-result-mark` when the status is not `pending`                                                                                                                                                      |
+|                   | `approval-invalid` while the state is `invalid`                                                                                                                                                              |
+| `data-cui-status` | On the outer element when it is `ready`: `pending`, `answered`, `declined`, `expired`                                                                                                                        |
+| `data-cui-tone`   | On the outer element when it is `ready`: `default`, `danger`                                                                                                                                                 |
+
+`approval-result` is empty while the status is `pending`. It has to be on the page before its text changes, or a screen reader does not announce the change.
+
+### Connect
+
+| Attribute         | Values                                                                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `data-cui-slot`   | `connect` (the outer element), `connect-card` (the surface), `connect-title`, `connect-result`                                                         |
+|                   | `connect-icon`, `connect-icon-image`, `connect-reason` (also holds the error), `connect-button`, `connect-spinner` until the status is `connected`     |
+|                   | `connect-permissions`, `connect-permissions-summary`, `connect-permissions-mark`, `connect-permissions-list`, or `connect-note` when `scopes` is empty |
+|                   | `connect-result-mark` when the status is `connected`                                                                                                   |
+|                   | `connect-placeholder-icon`, `connect-placeholder-title`, `connect-placeholder-reason` while the state is `streaming`                                   |
+|                   | `connect-invalid` while the state is `invalid`                                                                                                         |
+| `data-cui-status` | On the outer element when it is `ready`: `pending`, `connecting`, `failed`, `connected`                                                                |
+| `data-cui-open`   | On `connect-permissions`: `true`, `false`                                                                                                              |
+
+### Draft
+
+| Attribute         | Values                                                                                                                                                      |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-cui-slot`   | `draft` (the outer element), `draft-title`, `draft-result`                                                                                                  |
+|                   | `draft-header`, `draft-kind`, `draft-paper` (the white surface), `draft-actions`, `draft-dismiss`, `draft-send`, `draft-note` while the status is `pending` |
+|                   | `draft-line` (the recipient or the subject), `draft-label`, `draft-field`, `draft-field-size` (hidden text that gives the field its height), `draft-input`  |
+|                   | `draft-edited`, `draft-undo` while the text differs from the draft                                                                                          |
+|                   | `draft-result-mark` when the status is `answered` or `expired`, `draft-result-edited`                                                                       |
+|                   | `draft-placeholder-kind`, `draft-placeholder-title`, `draft-placeholder-line` while the state is `streaming`                                                |
+|                   | `draft-invalid` while the state is `invalid`                                                                                                                |
+| `data-cui-status` | On the outer element when it is `ready`: `pending`, `answered`, `declined`, `expired`                                                                       |
+| `data-cui-kind`   | On the outer element when it is `ready`: `email`, `message`                                                                                                 |
+
+`draft-input` and `draft-field-size` need the same font, padding, and line height, or a field gets the wrong height.
+
+### Artifact
+
+| Attribute             | Values                                                                                                                                         |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data-cui-slot`       | `artifact` (the outer element), `artifact-card` (the surface), `artifact-note` (`Updated below`, or empty)                                     |
+|                       | `artifact-item`, `artifact-open` (the button that covers the item), `artifact-text`, `artifact-title`, `artifact-facts`, for each item         |
+|                       | `artifact-tile`, `artifact-fold` (its corner), `artifact-glyph`, `artifact-extension`, or `artifact-thumbnail`                                 |
+|                       | `artifact-download`, `artifact-download-icon`, or `artifact-open-mark` on a `page` or a `pr`                                                   |
+|                       | `artifact-header`, `artifact-download-all`, `artifact-list`, `artifact-list-item` when there are several items                                 |
+|                       | `artifact-making` in place of the items while the status is `making`                                                                           |
+|                       | `artifact-placeholder`, `artifact-placeholder-tile`, `artifact-placeholder-title`, `artifact-placeholder-facts` while the state is `streaming` |
+|                       | `artifact-invalid` while the state is `invalid`                                                                                                |
+| `data-cui-status`     | On the outer element when it is `ready`: `making`, `ready`                                                                                     |
+| `data-cui-superseded` | On the outer element when it is `ready`: `true`, `false`                                                                                       |
+| `data-cui-format`     | On `artifact-tile`: the `format` of the item                                                                                                   |

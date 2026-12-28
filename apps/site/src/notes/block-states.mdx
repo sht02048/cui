@@ -1,0 +1,23 @@
+import ScrollTable from "../components/scroll-table.astro";
+
+export const components = { table: ScrollTable };
+
+## Block states
+
+An adapter tells a block how much of it has arrived, and the view file decides what each state looks like:
+
+| State       | When                                                                                          | What the blocks show                   |
+| ----------- | --------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `streaming` | The agent is still sending, and a value in `requiredForRender` is missing or a value is wrong | A placeholder with `aria-busy`         |
+| `ready`     | The props are complete and valid                                                              | The block                              |
+| `invalid`   | The agent finished, and a value is missing or wrong, or the block threw                       | One line: "This block can't be shown." |
+
+`onError` receives `{ block, id, issues }`, once for the same error of the same block. Log it, or send it back to the agent so that the agent can correct the block:
+
+```json
+{
+  "block": "Approval",
+  "id": "root",
+  "issues": [{ "path": "/status", "message": "Required to show the block." }]
+}
+```
