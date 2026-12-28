@@ -187,6 +187,17 @@ test("marks the current page in the contents by color, without an underline", as
   expect(await readColor("Approval")).not.toBe(await readColor("Install"));
 });
 
+test("draws the mark in the link color of a high contrast theme", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active", colorScheme: "dark" });
+  const mark = page.getByRole("link", { name: "CUI", exact: true });
+  const linkColor = await mark.evaluate((link) => getComputedStyle(link).color);
+
+  for (const part of await mark.locator("circle, path").all()) {
+    await expect(part).toHaveCSS("fill", linkColor);
+  }
+  await expect(mark.locator("rect")).toHaveCSS("fill", "rgb(255, 88, 0)");
+});
+
 test("draws the mark without a border", async ({ page }) => {
   const mark = page.getByRole("link", { name: "CUI", exact: true });
   const borders = await mark.evaluate((link) =>

@@ -72,11 +72,18 @@ a:hover {
 .mark {
   position: relative;
   display: inline-flex;
+  padding: 0.125rem 0;
 }
 
 .mark svg {
   width: auto;
   height: 1.25rem;
+}
+
+@media (forced-colors: active) {
+  .mark svg :is(circle, path) {
+    fill: LinkText;
+  }
 }
 
 .mark span {

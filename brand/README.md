@@ -37,7 +37,7 @@ The app icon is the one place where the pill is not orange: on an Orange backgro
 
 ## Minimum size
 
-- Mark: 16px.
+- Mark: 16px, measured on the square canvas of the file.
 - Lockup: 16px tall.
 
 ## Do not
