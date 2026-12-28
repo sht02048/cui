@@ -4,6 +4,11 @@
   --line: #e8e8e8;
   --paper: #fcfcfc;
   --wash: #f3f3f3;
+  --punctuation: #9a9a9a;
+  --accent: #ff5800;
+  --accent-ink: #b23c00;
+  --accent-wash: #fff1e8;
+  --accent-paper: #fff7f2;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 

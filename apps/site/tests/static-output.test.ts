@@ -253,3 +253,84 @@ describe("the notes for host developers", () => {
     },
   );
 });
+
+describe.each([
+  "/install/",
+  "/theming/",
+  "/adapters/a2ui/",
+  "/adapters/json-render/",
+  "/blocks/draft/",
+])("the code blocks on %s", (path) => {
+  const codes = [...readPage(path).querySelectorAll(".document pre")];
+
+  it("each have a label and a copy button with its name", () => {
+    const names = codes.map((code) => {
+      const block = code.closest(".code-block");
+      return {
+        label: block?.querySelector(".code-block-label")?.textContent ?? "",
+        button: block?.querySelector("button")?.getAttribute("aria-label"),
+      };
+    });
+
+    expect(names).not.toEqual([]);
+    expect(names.filter(({ label }) => label === "")).toEqual([]);
+    expect(names.filter(({ label, button }) => button !== `Copy ${label}`)).toEqual([]);
+  });
+
+  it("are colored in the build", () => {
+    const plain = codes.filter((code) => code.querySelector('span[style*="color:"]') === null);
+
+    expect(plain).toEqual([]);
+  });
+});
+
+describe("the install page", () => {
+  const page = readPage("/install/");
+
+  it("says that CUI is a pre-release before the first code block", () => {
+    const [first] = page.querySelectorAll('[role="note"], .code-block');
+
+    expect(first?.textContent).toContain("Pre-release.");
+    expect(first?.querySelector("a")?.getAttribute("href")).toBe("#before-the-first-release");
+  });
+
+  it("has a tab for each package manager and shows npm without a script", () => {
+    const tabs = [...page.querySelectorAll('[role="tab"]')];
+    const shown = [...page.querySelectorAll('[role="tabpanel"]:not([hidden])')];
+
+    const managers = ["npm", "pnpm", "yarn", "bun"];
+
+    expect(tabs.map((tab) => tab.textContent.trim())).toEqual([...managers, ...managers]);
+    expect(shown.map((panel) => panel.querySelector("code")?.textContent)).toEqual([
+      "npx @cuikit/cli add approval",
+      expect.stringMatching(/^npm install /),
+    ]);
+  });
+
+  it("has three steps", () => {
+    expect(readTexts(page, "ol.steps > li > h3")).toEqual([
+      "Build the packages",
+      "Install them in your app",
+      "Copy a block",
+    ]);
+  });
+
+  it.each([
+    { manager: "pnpm", file: "pnpm-workspace.yaml" },
+    { manager: "yarn", file: "package.json" },
+    { manager: "bun", file: "package.json" },
+  ])("points $manager at the core package in $file before the command", ({ manager, file }) => {
+    const panel = page.querySelector(`#install-packages-${manager}`);
+
+    expect(panel && readTexts(panel, ".code-block-label")).toEqual([file, "Terminal"]);
+    expect(panel?.querySelector("pre code")?.textContent).toContain("cuikit-core-0.0.0.tgz");
+  });
+
+  it("draws the keys of a file in bold, quoted or not", () => {
+    const keys = page.querySelectorAll(
+      '#install-packages-pnpm [data-language="yaml"] span[style*="font-weight:600"]',
+    );
+
+    expect([...keys].map((key) => key.textContent.trim())).toEqual(["overrides", '"@cuikit/core"']);
+  });
+});

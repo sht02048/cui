@@ -72,6 +72,8 @@ The home page is `src/pages/index.astro`, with its parts in `src/home`. It has i
 
 The contents list every block that has a schema file in `registry`. The page of a block, `src/pages/blocks/<block>.astro`, is written by hand, because each block needs its own example conversation. That conversation and its controls are in `src/<block>-stage`, and `src/stage` has what every page shares: the frame, the previews in both renderers, and the messages; `BlockReference` fills in the props, the guide, and the events from the definition. What the definition does not say, such as what each status looks like, is in `src/notes/<block>.mdx`. `src/notes` also has the sections that both adapter pages share. `pnpm test` fails when a block has no page, or when the slots on the theming page differ from those in `registry`.
 
+Code blocks in MDX get their colors in the build, from the theme in `src/code-block/shiki-config.ts`. The label above a block comes from its language, or from a title such as ` ```yaml title="pnpm-workspace.yaml" `. The build fails when a language has no label. Every MDX file with a code block exports `components` with `pre: CodeBlock`.
+
 The tests are in `apps/site/tests`. `static-output.test.ts` builds the site and reads the HTML. The files in `browser` run in Chromium with Playwright, against a fresh build. Install the browser once:
 
 ```sh

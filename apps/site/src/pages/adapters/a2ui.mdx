@@ -4,8 +4,11 @@ title: A2UI
 description: Connect CUI blocks to an A2UI v1.0 renderer.
 ---
 
+import CodeBlock from "../../code-block/code-block.astro";
 import BlockStates from "../../notes/block-states.mdx";
 import OwnBlock from "../../notes/own-block.mdx";
+
+export const components = { pre: CodeBlock };
 
 `@cuikit/a2ui` turns a list of blocks into an A2UI catalog. It supports A2UI v1.0, and not v0.9.1 or earlier.
 
@@ -97,7 +100,7 @@ CUI defines props with zod 4, and A2UI uses its own copy of zod 3. The adapter p
 
 `@a2ui/react` lists `zod@^3.25.76` both as a dependency and as a peer dependency. In a project that has zod 4, pnpm reports an unmet peer and links `@a2ui/react` to zod 4, and then its types do not match those of `@a2ui/web_core`. Remove the peer in `pnpm-workspace.yaml`, so that `@a2ui/react` uses its own zod 3:
 
-```yaml
+```yaml title="pnpm-workspace.yaml"
 overrides:
   "@a2ui/react>zod:peer": "-"
 ```

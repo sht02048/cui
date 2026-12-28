@@ -1,0 +1,49 @@
+.document .steps {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.document .steps > li {
+  position: relative;
+  margin: 0;
+  padding: 0 0 1.25rem 2.75rem;
+  counter-increment: step;
+}
+
+.document .steps > li:last-child {
+  padding-bottom: 0;
+}
+
+.document .steps > li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.document .steps > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 2.25rem;
+  bottom: 0.5rem;
+  left: 0.875rem;
+  width: 1px;
+  background: var(--line);
+}
+
+.document .steps > li > h3 {
+  margin: 0 0 0.5rem;
+  line-height: 1.75rem;
+}
