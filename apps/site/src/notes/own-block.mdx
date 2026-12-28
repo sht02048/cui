@@ -1,3 +1,7 @@
+import CodeBlock from "../code-block/code-block.astro";
+
+export const components = { pre: CodeBlock };
+
 ## Make your own block
 
 Call `defineBlock` in a schema file and `implementBlock` in a view file, as the [approval](https://github.com/sht02048/cui/tree/main/registry/approval) does, and pass the result to the adapter. The schema file has what the agent sees: the name, the guide, the props, the events, and an example. It does not import React, so a server can load it.

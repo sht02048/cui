@@ -45,15 +45,6 @@
   white-space: nowrap;
 }
 
-.document pre {
-  margin: 0 0 1.25rem;
-  padding: 1rem 1.25rem;
-  border-radius: 0.75rem;
-  background: var(--wash);
-  line-height: 1.6;
-  overflow-x: auto;
-}
-
 .document .table-scroll {
   margin-bottom: 1.25rem;
 }

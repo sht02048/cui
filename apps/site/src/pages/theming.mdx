@@ -4,10 +4,11 @@ title: Theming
 description: Set the look of every CUI block with CSS custom properties.
 ---
 
+import CodeBlock from "../code-block/code-block.astro";
 import ScrollTable from "../components/scroll-table.astro";
 import TokenTable from "../components/token-table.astro";
 
-export const components = { table: ScrollTable };
+export const components = { pre: CodeBlock, table: ScrollTable };
 
 CUI does not need a headless UI library, shadcn, or Tailwind. To change the look of every block at once, set tokens. A block reads each one with a default, so you only set those that you want to change:
 

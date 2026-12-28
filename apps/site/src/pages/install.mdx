@@ -4,21 +4,61 @@ title: Install
 description: Copy a block into your app with the CUI command line tool.
 ---
 
+import CodeBlock from "../code-block/code-block.astro";
 import ScrollTable from "../components/scroll-table.astro";
+import Notice from "../install/notice.astro";
+import PackageManagerTabs from "../install/package-manager-tabs.astro";
+import Steps from "../install/steps.astro";
 
-export const components = { table: ScrollTable };
+export const components = { pre: CodeBlock, table: ScrollTable };
+
+<Notice>
+
+**Pre-release.** The packages are not on npm yet. Use [Before the first release](#before-the-first-release) until v0.1.
+
+</Notice>
 
 Run this in the folder of your app:
+
+<PackageManagerTabs id="add-approval" unreleased>
+<Fragment slot="npm">
 
 ```sh
 npx @cuikit/cli add approval
 ```
 
-**CUI is a pre-release.** The packages are not on npm yet, so this command does not work until the first release. Until then, follow [Before the first release](#before-the-first-release).
+</Fragment>
+<Fragment slot="pnpm">
+
+```sh
+pnpm dlx @cuikit/cli add approval
+```
+
+</Fragment>
+<Fragment slot="yarn">
+
+```sh
+yarn dlx @cuikit/cli add approval
+```
+
+</Fragment>
+<Fragment slot="bun">
+
+```sh
+bunx @cuikit/cli add approval
+```
+
+</Fragment>
+</PackageManagerTabs>
 
 ## Before the first release
 
-Copy a block folder, such as [`registry/approval`](https://github.com/sht02048/cui/tree/main/registry/approval), into your app. The block imports `@cuikit/core` and zod 4, and your renderer needs its adapter. Build the CUI packages from a clone of the repository, with Node 24 and pnpm:
+Build the CUI packages from a clone, install them in your app, then copy a block. You need Node 24 and pnpm.
+
+<Steps>
+<li>
+
+### Build the packages
 
 ```sh
 git clone https://github.com/sht02048/cui.git
@@ -28,20 +68,86 @@ pnpm --filter "./packages/*" run build
 pnpm --filter @cuikit/core --filter @cuikit/a2ui --filter @cuikit/json-render pack --pack-destination ../cui-packages
 ```
 
-Then install them in the folder of your app, with zod 4 and with `cuikit-json-render` in place of `cuikit-a2ui` if you use json-render:
+</li>
+<li>
+
+### Install them in your app
+
+The paths assume that your app is next to the `cui` folder. If you use json-render, use `cuikit-json-render` in place of `cuikit-a2ui`.
+
+<PackageManagerTabs id="install-packages">
+<Fragment slot="npm">
 
 ```sh
 npm install ../cui-packages/cuikit-core-0.0.0.tgz ../cui-packages/cuikit-a2ui-0.0.0.tgz zod@4
 ```
 
-The paths here assume that your app is next to the `cui` folder.
+</Fragment>
+<Fragment slot="pnpm">
 
-With pnpm, use `pnpm add` and the same files. It looks on npm for the `@cuikit/core` that the adapter needs, so first point it at the file in `pnpm-workspace.yaml`:
+pnpm looks on npm for the `@cuikit/core` that the adapter needs, so first point it at the file in `pnpm-workspace.yaml`:
 
-```yaml
+```yaml title="pnpm-workspace.yaml"
 overrides:
   "@cuikit/core": file:../cui-packages/cuikit-core-0.0.0.tgz
 ```
+
+Then install the packages:
+
+```sh
+pnpm add ../cui-packages/cuikit-core-0.0.0.tgz ../cui-packages/cuikit-a2ui-0.0.0.tgz zod@4
+```
+
+</Fragment>
+<Fragment slot="yarn">
+
+Yarn looks on npm for the `@cuikit/core` that the adapter needs, so first point it at the file in `package.json`:
+
+```json title="package.json"
+{
+  "resolutions": {
+    "@cuikit/core": "file:../cui-packages/cuikit-core-0.0.0.tgz"
+  }
+}
+```
+
+Then install the packages:
+
+```sh
+yarn add ../cui-packages/cuikit-core-0.0.0.tgz ../cui-packages/cuikit-a2ui-0.0.0.tgz zod@4
+```
+
+</Fragment>
+<Fragment slot="bun">
+
+Bun looks on npm for the `@cuikit/core` that the adapter needs, so first point it at the file in `package.json`:
+
+```json title="package.json"
+{
+  "overrides": {
+    "@cuikit/core": "file:../cui-packages/cuikit-core-0.0.0.tgz"
+  }
+}
+```
+
+Then install the packages:
+
+```sh
+bun add ../cui-packages/cuikit-core-0.0.0.tgz ../cui-packages/cuikit-a2ui-0.0.0.tgz zod@4
+```
+
+</Fragment>
+</PackageManagerTabs>
+
+</li>
+<li>
+
+### Copy a block
+
+Copy a block folder, such as [`registry/approval`](https://github.com/sht02048/cui/tree/main/registry/approval), into your app. The block imports `@cuikit/core` and zod 4, and your renderer needs its adapter.
+
+</li>
+</Steps>
 
 ## What the command does
 

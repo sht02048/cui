@@ -1,0 +1,58 @@
+---
+import "./package-manager-tabs.css";
+
+interface Props {
+  id: string;
+  unreleased?: boolean;
+}
+
+const MANAGERS = ["npm", "pnpm", "yarn", "bun"];
+const DEFAULT_MANAGER = "npm";
+
+const { id, unreleased = false } = Astro.props;
+const panel = (manager: string) => ({
+  id: `${id}-${manager}`,
+  role: "tabpanel" as const,
+  "aria-labelledby": `${id}-${manager}-tab`,
+  hidden: manager !== DEFAULT_MANAGER,
+});
+---
+
+<div class:list={["manager-tabs", { unreleased }]}>
+  <div class="manager-tabs-bar">
+    <div role="tablist" aria-label="Package manager">
+      {MANAGERS.map((manager) => (
+        <button
+          type="button"
+          role="tab"
+          id={`${id}-${manager}-tab`}
+          aria-controls={`${id}-${manager}`}
+          aria-selected={manager === DEFAULT_MANAGER ? "true" : "false"}
+          tabindex={manager === DEFAULT_MANAGER ? 0 : -1}
+          data-manager={manager}
+        >
+          {manager}
+        </button>
+      ))}
+    </div>
+    {unreleased && <span class="manager-tabs-badge">After the first release</span>}
+  </div>
+  <div {...panel("npm")}>
+    <slot name="npm" />
+  </div>
+  <div {...panel("pnpm")}>
+    <slot name="pnpm" />
+  </div>
+  <div {...panel("yarn")}>
+    <slot name="yarn" />
+  </div>
+  <div {...panel("bun")}>
+    <slot name="bun" />
+  </div>
+</div>
+
+<script>
+  import { connectPackageManagerTabs } from "./connect-package-manager-tabs.ts";
+
+  connectPackageManagerTabs();
+</script>

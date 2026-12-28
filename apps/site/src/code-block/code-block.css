@@ -1,0 +1,82 @@
+.code-block {
+  margin: 0 0 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: #ffffff;
+}
+
+.code-block:has(pre:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.code-block-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0.375rem 0.25rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.code-block-label {
+  color: var(--subtle);
+  font-size: 0.75rem;
+}
+
+.code-block-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.code-block button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 0.375rem;
+  background: none;
+  color: var(--subtle);
+  cursor: pointer;
+}
+
+.code-block button:hover {
+  background: var(--wash);
+  color: var(--ink);
+}
+
+.code-block button[data-outcome="failed"] {
+  color: var(--accent-ink);
+}
+
+.code-block button:not([data-outcome="copied"]) .code-block-check,
+.code-block button[data-outcome="copied"] .code-block-copy {
+  display: none;
+}
+
+.code-block pre {
+  margin: 0;
+  padding: 0.875rem 1rem;
+  border-radius: 0 0 0.75rem 0.75rem;
+  line-height: 1.6;
+}
+
+.code-block pre:focus-visible {
+  outline: none;
+}
+
+.code-block pre[data-fade] {
+  mask-image: linear-gradient(to right, #000000 calc(100% - 3rem), transparent);
+}
+
+.code-block pre code {
+  display: block;
+  width: max-content;
+}

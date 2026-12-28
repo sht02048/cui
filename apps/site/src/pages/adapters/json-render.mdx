@@ -4,8 +4,11 @@ title: json-render
 description: Connect CUI blocks to json-render.
 ---
 
+import CodeBlock from "../../code-block/code-block.astro";
 import BlockStates from "../../notes/block-states.mdx";
 import OwnBlock from "../../notes/own-block.mdx";
+
+export const components = { pre: CodeBlock };
 
 `@cuikit/json-render` turns a list of blocks into a json-render registry and its action handlers.
 
