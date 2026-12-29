@@ -17,6 +17,7 @@ const INSTALL_COMMAND = "npx @cuikit/cli add approval";
 ---
 
 <Base title="Chat UI blocks for AI agents" description={DEFINITION}>
+  <link slot="head" rel="expect" href="#content" blocking="render" />
   <div class="home">
     <header class="home-header">
       <Mark />
@@ -26,7 +27,7 @@ const INSTALL_COMMAND = "npx @cuikit/cli add approval";
         <a href="https://github.com/sht02048/cui">GitHub</a>
       </nav>
     </header>
-    <main>
+    <main id="content">
       <section class="hero">
         <div>
           <h1>

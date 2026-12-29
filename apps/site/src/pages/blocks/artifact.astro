@@ -15,6 +15,7 @@ const { name, guide } = artifactDefinition;
 ---
 
 <Page title={name} description={guide.does}>
+  <link slot="head" rel="expect" href="#content" blocking="render" />
   <header class="lede">
     <h1>{name}</h1>
     <p>{guide.does}</p>

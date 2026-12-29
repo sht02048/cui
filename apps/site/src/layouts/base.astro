@@ -23,6 +23,7 @@ const { title, description } = Astro.props;
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script is:inline type="speculationrules" set:html={JSON.stringify(PRERENDER_ON_HOVER)} />
     <title>{`${title} · CUI`}</title>
+    <slot name="head" />
   </head>
   <body>
     <slot />

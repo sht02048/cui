@@ -5,6 +5,7 @@ import { useCallback, useMemo, useState } from "react";
 import { toApprovalMessage } from "../approval-stage/message.ts";
 import { findAnswer, toSentApproval } from "../approval-stage/scenario.ts";
 import { A2uiPreview } from "../stage/a2ui-preview.tsx";
+import { CardPlace } from "../stage/card-place.tsx";
 
 export function LiveApproval() {
   const [status, setStatus] = useState<AnswerStatus>("pending");
@@ -19,6 +20,8 @@ export function LiveApproval() {
   );
 
   return (
-    <A2uiPreview block={approval} message={message} streaming={false} onEvent={answerAsAgent} />
+    <CardPlace block={approval} isFirstCard={status === "pending"}>
+      <A2uiPreview block={approval} message={message} streaming={false} onEvent={answerAsAgent} />
+    </CardPlace>
   );
 }

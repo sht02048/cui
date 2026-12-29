@@ -1,0 +1,39 @@
+[data-first-card="Approval"] {
+  min-height: 9.0625rem;
+}
+
+[data-first-card="Artifact"] {
+  min-height: 5rem;
+}
+
+[data-first-card="Connect"] {
+  min-height: 6.0625rem;
+}
+
+[data-first-card="Draft"] {
+  min-height: 31.75rem;
+}
+
+@container (width < 23.5rem) {
+  [data-first-card="Draft"] {
+    min-height: 35.8125rem;
+  }
+}
+
+@container (width < 20rem) {
+  [data-first-card="Draft"] {
+    min-height: 38.75rem;
+  }
+}
+
+@container (width < 18rem) {
+  [data-first-card="Connect"] {
+    min-height: 7.375rem;
+  }
+}
+
+@container (width < 17rem) {
+  [data-first-card="Draft"] {
+    min-height: 45.3125rem;
+  }
+}
