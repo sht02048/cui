@@ -12,6 +12,37 @@
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.15s;
+}
+
+::view-transition-group(sidebar),
+::view-transition-new(sidebar) {
+  animation-name: none;
+}
+
+::view-transition-old(sidebar) {
+  display: none;
+}
+
+::view-transition-new(sidebar):only-child {
+  animation-name: revert;
+}
+
+::view-transition-old(sidebar):only-child {
+  display: revert;
+}
+
 *,
 *::before,
 *::after {
@@ -72,6 +103,7 @@ a:hover {
   position: sticky;
   top: 6rem;
   align-self: start;
+  view-transition-name: sidebar;
 }
 
 .mark {
