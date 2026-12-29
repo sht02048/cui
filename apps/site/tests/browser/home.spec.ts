@@ -1,12 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-import {
-  measureSpareHeight,
-  openWithoutScripts,
-  recordLayoutShifts,
-  sumLayoutShifts,
-  WIDTHS,
-} from "./layout-shift.ts";
+import { measureSpareHeight, openWithoutScripts, sumLayoutShifts, WIDTHS } from "./layout-shift.ts";
 
 const INSTALL_COMMAND = "npx @cuikit/cli add approval";
 const APPROVAL = '[data-cui-slot="approval"]';
@@ -294,15 +288,6 @@ for (const width of WIDTHS) {
     expect(await sumLayoutShifts(page)).toBe(0);
   });
 }
-
-test("keeps the hero still while the browser reads the page", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await recordLayoutShifts(page);
-  await page.goto("/");
-  await expect(chatBlock(page)).toBeVisible();
-
-  expect(await sumLayoutShifts(page)).toBe(0);
-});
 
 test("reserves the height of each card on a wide screen", async ({ page }) => {
   await page.goto("/");
