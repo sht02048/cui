@@ -9,6 +9,7 @@ import { toApprovalMessage } from "../approval-stage/message.ts";
 import { findAnswer, SCENARIOS, toSentApproval } from "../approval-stage/scenario.ts";
 import { A2uiPreview } from "../stage/a2ui-preview.tsx";
 import { findTimedStep, hasReached, type Moment } from "./moments.ts";
+import { usePrerendering } from "./use-prerendering.ts";
 import { useReducedMotion } from "./use-reduced-motion.ts";
 
 const { userMessage, agentMessage } = SCENARIOS.default;
@@ -36,6 +37,7 @@ export function ChatReplay() {
 
 function Conversation({ onReplay }: { onReplay: () => void }) {
   const reducedMotion = useReducedMotion();
+  const prerendering = usePrerendering();
   const [played, setPlayed] = useState<Moment>("asked");
   const [status, setStatus] = useState<AnswerStatus>("pending");
   const moment = reducedMotion && !hasReached(played, "waiting") ? "waiting" : played;
@@ -43,12 +45,12 @@ function Conversation({ onReplay }: { onReplay: () => void }) {
 
   useEffect(() => {
     const next = findTimedStep(moment);
-    if (next === undefined) {
+    if (next === undefined || prerendering) {
       return undefined;
     }
     const timer = setTimeout(() => setPlayed(next.moment), next.delay);
     return () => clearTimeout(timer);
-  }, [moment]);
+  }, [moment, prerendering]);
 
   const message = useMemo(
     () =>
