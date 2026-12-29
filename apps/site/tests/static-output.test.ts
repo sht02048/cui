@@ -29,6 +29,8 @@ const groups = [...readPage("/what-is-cui/").querySelectorAll("nav section")].ma
   })),
 }));
 
+const paths = ["/", ...groups.flatMap(({ links }) => links.map(({ path }) => path))];
+
 describe("the contents", () => {
   it("list the documentation pages in order", () => {
     expect(groups.map(({ title, links }) => [title, links.map(({ label }) => label)])).toEqual([
@@ -54,9 +56,35 @@ describe("the contents", () => {
   });
 });
 
-describe("the mark", () => {
-  const paths = ["/", ...groups.flatMap(({ links }) => links.map(({ path }) => path))];
+describe.each(paths)("the way to the next page on %s", (path) => {
+  const page = readPage(path);
 
+  const readScript = (script: HTMLScriptElement) => {
+    const source = script.getAttribute("src");
+    return source === null ? script.textContent : readFileSync(join(dist, source), "utf8");
+  };
+
+  it("does not wait for a stylesheet", () => {
+    expect(page.querySelectorAll('link[rel~="stylesheet"]')).toHaveLength(0);
+    expect(page.querySelectorAll("head style").length).toBeGreaterThan(0);
+  });
+
+  it("has the script that fetches the pages of visible links", () => {
+    const scripts = [...page.querySelectorAll<HTMLScriptElement>('script[type="module"]')];
+
+    expect(scripts.map(readScript)).toContainEqual(expect.stringContaining("astroPrefetch"));
+  });
+
+  it("draws the page of a link in advance only when the pointer is on it", () => {
+    const rules = [...page.querySelectorAll('head script[type="speculationrules"]')];
+
+    expect(rules.map((script): unknown => JSON.parse(script.textContent))).toEqual([
+      { prerender: [{ where: { href_matches: "/*" }, eagerness: "moderate" }] },
+    ]);
+  });
+});
+
+describe("the mark", () => {
   it.each(paths)("is named by its text and hides its drawing on %s", (path) => {
     const link = readPage(path).querySelector('header a[href="/"]');
 

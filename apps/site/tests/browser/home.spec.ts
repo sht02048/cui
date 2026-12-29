@@ -55,6 +55,24 @@ test.describe("the chat replay", () => {
     await expect(chatBlock(page).getByRole("button")).toHaveText(["Not now", "Deploy"]);
   });
 
+  test("waits until a page drawn in advance is shown", async ({ page }) => {
+    await page.addInitScript(() => {
+      let prerendering = true;
+      Object.defineProperty(document, "prerendering", { get: () => prerendering });
+      document.addEventListener("prerenderingchange", () => (prerendering = false), {
+        capture: true,
+      });
+    });
+    await page.reload();
+    await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
+    await page.clock.runFor(5_000);
+    await expect(chat(page).getByText("Ship the pricing page.")).toBeVisible();
+    await expect(chat(page).getByText("The build passed.")).toHaveCount(0);
+
+    await page.evaluate(() => document.dispatchEvent(new Event("prerenderingchange")));
+    await playUntilVisible(page, waitingBlock(page));
+  });
+
   for (const { button, result, reply } of [
     { button: "Deploy", result: "Approved", reply: "Deploying. I'll tell you when it's live." },
     { button: "Not now", result: "Declined", reply: "OK, I won't deploy." },

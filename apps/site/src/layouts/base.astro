@@ -6,6 +6,10 @@ interface Props {
   description: string;
 }
 
+const PRERENDER_ON_HOVER = {
+  prerender: [{ where: { href_matches: "/*" }, eagerness: "moderate" }],
+};
+
 const { title, description } = Astro.props;
 ---
 
@@ -17,6 +21,7 @@ const { title, description } = Astro.props;
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script is:inline type="speculationrules" set:html={JSON.stringify(PRERENDER_ON_HOVER)} />
     <title>{`${title} · CUI`}</title>
   </head>
   <body>
