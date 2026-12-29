@@ -1,5 +1,13 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
+import {
+  measureSpareHeight,
+  openWithoutScripts,
+  recordLayoutShifts,
+  sumLayoutShifts,
+  WIDTHS,
+} from "./layout-shift.ts";
+
 const INSTALL_COMMAND = "npx @cuikit/cli add approval";
 const APPROVAL = '[data-cui-slot="approval"]';
 
@@ -267,4 +275,42 @@ test("shortens an answered line that is wider than its cell", async ({ page }) =
 
   const block = await liveBlock(page, "Approval", "approval").boundingBox();
   expect(block?.width).toBeLessThanOrEqual(320 - 2 * (16 + 1 + 16 + 16));
+});
+
+for (const width of WIDTHS) {
+  test(`keeps the page still while the cards load at ${width}px`, async ({ page }) => {
+    const releaseScripts = await openWithoutScripts(page, "/", width);
+    await expect(cells(page)).toHaveCount(BLOCKS.length);
+    const readCells = () => Promise.all(BLOCKS.map(({ name }) => cell(page, name).boundingBox()));
+    const before = await readCells();
+
+    releaseScripts();
+    await expect(chatBlock(page)).toBeVisible();
+    for (const { name, slot } of BLOCKS) {
+      await expect(liveBlock(page, name, slot)).toBeVisible();
+    }
+
+    expect(await readCells()).toEqual(before);
+    expect(await sumLayoutShifts(page)).toBe(0);
+  });
+}
+
+test("keeps the hero still while the browser reads the page", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await recordLayoutShifts(page);
+  await page.goto("/");
+  await expect(chatBlock(page)).toBeVisible();
+
+  expect(await sumLayoutShifts(page)).toBe(0);
+});
+
+test("reserves the height of each card on a wide screen", async ({ page }) => {
+  await page.goto("/");
+
+  for (const { name, slot } of BLOCKS) {
+    const spare = await measureSpareHeight(liveBlock(page, name, slot));
+
+    expect(spare, name).toBeGreaterThanOrEqual(0);
+    expect(spare, name).toBeLessThan(1);
+  }
 });

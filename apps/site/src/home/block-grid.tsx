@@ -5,7 +5,6 @@ import { type ComponentType, useState } from "react";
 
 import { type Host, HOSTS, toHostAttributes } from "../stage/hosts.ts";
 import { SegmentedControl } from "../stage/segmented-control.tsx";
-import { useHydrated } from "../stage/use-hydrated.ts";
 import { LiveApproval } from "./live-approval.tsx";
 import { LiveArtifact } from "./live-artifact.tsx";
 import { LiveConnect } from "./live-connect.tsx";
@@ -46,7 +45,6 @@ const CELLS: readonly Cell[] = [
 ];
 
 export function BlockGrid() {
-  const hydrated = useHydrated();
   const [host, setHost] = useState<Host>("light");
 
   return (
@@ -62,7 +60,9 @@ export function BlockGrid() {
         {CELLS.map(({ name, summary, docs, Example }) => (
           <figure key={name} className="cell">
             <div className="cell-host" {...toHostAttributes(host)}>
-              <div className="cell-block">{hydrated && <Example />}</div>
+              <div className="cell-block">
+                <Example />
+              </div>
             </div>
             <figcaption>
               <div>

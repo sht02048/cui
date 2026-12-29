@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { type ConnectOptions, SIGN_IN_TIME, toConnectMessage } from "../connect-stage/scenario.ts";
 import { A2uiPreview } from "../stage/a2ui-preview.tsx";
+import { CardPlace } from "../stage/card-place.tsx";
 
 export function LiveConnect() {
   const [status, setStatus] = useState<ConnectOptions["status"]>("pending");
@@ -21,5 +22,9 @@ export function LiveConnect() {
   );
   const signInAsHost = useCallback(() => setStatus("connecting"), []);
 
-  return <A2uiPreview block={connect} message={message} streaming={false} onEvent={signInAsHost} />;
+  return (
+    <CardPlace block={connect} message={message}>
+      <A2uiPreview block={connect} message={message} streaming={false} onEvent={signInAsHost} />
+    </CardPlace>
+  );
 }

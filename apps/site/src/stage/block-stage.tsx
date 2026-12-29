@@ -8,6 +8,7 @@ import { type ReactNode, useCallback, useState } from "react";
 import { withSurface } from "./a2ui-messages.ts";
 import { A2uiPreview } from "./a2ui-preview.tsx";
 import { ActionLog, type SentAction } from "./action-log.tsx";
+import { CardPlace } from "./card-place.tsx";
 import { type Host, HOSTS, toHostAttributes } from "./hosts.ts";
 import { JsonRenderPreview } from "./json-render-preview.tsx";
 import type { BlockMessage } from "./preview.ts";
@@ -81,7 +82,7 @@ export function BlockStage({
           <div className="chat">
             <p className="chat-user">{userMessage}</p>
             <p className="chat-agent">{agentMessage}</p>
-            {hydrated && (
+            <CardPlace block={block} message={message}>
               <Preview
                 key={`${renderer} ${state}`}
                 block={block}
@@ -89,7 +90,7 @@ export function BlockStage({
                 streaming={state === "streaming"}
                 onEvent={logEvent}
               />
-            )}
+            </CardPlace>
             {reply !== undefined && <p className="chat-agent">{reply}</p>}
             {nextTurn !== undefined && (
               <>

@@ -1,5 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
+import { measureSpareHeight, openWithoutScripts, sumLayoutShifts, WIDTHS } from "./layout-shift.ts";
+
 const RENDERERS = ["A2UI", "json-render"] as const;
 
 const choose = (page: Page, control: string, option: string) =>
@@ -187,4 +189,36 @@ test("keeps the record on one line and never cuts off that it was edited", async
 
   expect(record?.height).toBeLessThan(44);
   expect((end?.x ?? 0) + (end?.width ?? 0)).toBeLessThan((record?.x ?? 0) + (record?.width ?? 0));
+});
+
+for (const width of WIDTHS) {
+  test(`keeps the page still while the card loads at ${width}px`, async ({ page }) => {
+    const releaseScripts = await openWithoutScripts(page, "/blocks/draft/", width);
+    const log = page.getByRole("heading", { name: "Sent actions" });
+    await expect(block(page)).toHaveCount(0);
+    const before = await log.boundingBox();
+
+    releaseScripts();
+    await expect(block(page)).toBeVisible();
+
+    expect(await log.boundingBox()).toEqual(before);
+    expect(await sumLayoutShifts(page)).toBe(0);
+  });
+}
+
+test("reserves the height of the card on a wide screen", async ({ page }) => {
+  const spare = await measureSpareHeight(block(page));
+
+  expect(spare).toBeGreaterThanOrEqual(0);
+  expect(spare).toBeLessThan(1);
+});
+
+test("closes the space of the card after the answer", async ({ page }) => {
+  await block(page).getByRole("button", { name: "Send" }).click();
+
+  const reply = page.getByText("Sent.", { exact: true });
+  await expect(reply).toBeVisible();
+  const [record, answer] = await Promise.all([block(page).boundingBox(), reply.boundingBox()]);
+
+  expect((answer?.y ?? Number.POSITIVE_INFINITY) - (record?.y ?? 0)).toBeLessThan(60);
 });

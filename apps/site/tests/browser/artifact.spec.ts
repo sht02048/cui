@@ -1,5 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { measureSpareHeight, openWithoutScripts, sumLayoutShifts, WIDTHS } from "./layout-shift.ts";
+
 const RENDERERS = ["A2UI", "json-render"] as const;
 
 const choose = (page: Page, control: string, option: string) =>
@@ -125,4 +127,26 @@ test("keeps a long title on one line on a narrow phone", async ({ page }) => {
     expect((await card.boundingBox())?.height).toBeLessThan(90);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+for (const width of WIDTHS) {
+  test(`keeps the page still while the card loads at ${width}px`, async ({ page }) => {
+    const releaseScripts = await openWithoutScripts(page, "/blocks/artifact/", width);
+    const log = page.getByRole("heading", { name: "Sent actions" });
+    await expect(block(page)).toHaveCount(0);
+    const before = await log.boundingBox();
+
+    releaseScripts();
+    await expect(block(page)).toBeVisible();
+
+    expect(await log.boundingBox()).toEqual(before);
+    expect(await sumLayoutShifts(page)).toBe(0);
+  });
+}
+
+test("reserves the height of the card on a wide screen", async ({ page }) => {
+  const spare = await measureSpareHeight(block(page));
+
+  expect(spare).toBeGreaterThanOrEqual(0);
+  expect(spare).toBeLessThan(1);
 });

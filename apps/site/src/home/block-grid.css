@@ -44,8 +44,13 @@
 }
 
 .cell-block {
+  container-type: inline-size;
   width: 100%;
   max-width: 24rem;
+}
+
+.cell-block [data-first-card="Artifact"] {
+  min-height: 17.375rem;
 }
 
 .cell figcaption {
