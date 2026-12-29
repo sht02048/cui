@@ -10,7 +10,7 @@ const ignoreEvent = () => {};
 
 export function LiveArtifact() {
   return (
-    <CardPlace block={artifact} message={message}>
+    <CardPlace block={artifact} isFirstCard>
       <A2uiPreview block={artifact} message={message} streaming={false} onEvent={ignoreEvent} />
     </CardPlace>
   );

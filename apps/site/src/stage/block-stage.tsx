@@ -54,6 +54,7 @@ export function BlockStage({
   children,
 }: BlockStageProps) {
   const hydrated = useHydrated();
+  const [firstMessage] = useState(message);
   const [view, setView] = useState<(typeof VIEWS)[number]>("Preview");
   const [renderer, setRenderer] = useState<Renderer>("A2UI");
   const [host, setHost] = useState<Host>("light");
@@ -82,7 +83,7 @@ export function BlockStage({
           <div className="chat">
             <p className="chat-user">{userMessage}</p>
             <p className="chat-agent">{agentMessage}</p>
-            <CardPlace block={block} message={message}>
+            <CardPlace block={block} isFirstCard={message === firstMessage}>
               <Preview
                 key={`${renderer} ${state}`}
                 block={block}

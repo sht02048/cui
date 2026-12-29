@@ -24,7 +24,7 @@ export function LiveDraft() {
   }, []);
 
   return (
-    <CardPlace block={draft} message={message}>
+    <CardPlace block={draft} isFirstCard={status === "pending"}>
       <A2uiPreview block={draft} message={message} streaming={false} onEvent={answerAsAgent} />
     </CardPlace>
   );

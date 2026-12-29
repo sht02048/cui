@@ -26,6 +26,12 @@
   }
 }
 
+@container (width < 18rem) {
+  [data-first-card="Connect"] {
+    min-height: 7.375rem;
+  }
+}
+
 @container (width < 17rem) {
   [data-first-card="Draft"] {
     min-height: 45.3125rem;

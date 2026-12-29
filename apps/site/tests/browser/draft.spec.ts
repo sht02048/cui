@@ -213,12 +213,22 @@ test("reserves the height of the card on a wide screen", async ({ page }) => {
   expect(spare).toBeLessThan(1);
 });
 
-test("closes the space of the card after the answer", async ({ page }) => {
-  await block(page).getByRole("button", { name: "Send" }).click();
-
+test("closes the space of the card after the answer, also after a look at the message", async ({
+  page,
+}) => {
   const reply = page.getByText("Sent.", { exact: true });
-  await expect(reply).toBeVisible();
-  const [record, answer] = await Promise.all([block(page).boundingBox(), reply.boundingBox()]);
+  const measureGap = async () => {
+    const [record, answer] = await Promise.all([block(page).boundingBox(), reply.boundingBox()]);
+    return (answer?.y ?? Number.POSITIVE_INFINITY) - (record?.y ?? 0) - (record?.height ?? 0);
+  };
 
-  expect((answer?.y ?? Number.POSITIVE_INFINITY) - (record?.y ?? 0)).toBeLessThan(60);
+  await block(page).getByRole("button", { name: "Send" }).click();
+  await expect(reply).toBeVisible();
+  expect(await measureGap()).toBeLessThan(20);
+
+  await choose(page, "view", "json-render");
+  await expect(block(page)).toHaveCount(0);
+  await choose(page, "view", "Preview");
+  await expect(block(page)).toBeVisible();
+  expect(await measureGap()).toBeLessThan(20);
 });

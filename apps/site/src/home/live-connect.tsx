@@ -23,7 +23,7 @@ export function LiveConnect() {
   const signInAsHost = useCallback(() => setStatus("connecting"), []);
 
   return (
-    <CardPlace block={connect} message={message}>
+    <CardPlace block={connect} isFirstCard={status === "pending"}>
       <A2uiPreview block={connect} message={message} streaming={false} onEvent={signInAsHost} />
     </CardPlace>
   );

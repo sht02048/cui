@@ -20,7 +20,7 @@ export function LiveApproval() {
   );
 
   return (
-    <CardPlace block={approval} message={message}>
+    <CardPlace block={approval} isFirstCard={status === "pending"}>
       <A2uiPreview block={approval} message={message} streaming={false} onEvent={answerAsAgent} />
     </CardPlace>
   );
