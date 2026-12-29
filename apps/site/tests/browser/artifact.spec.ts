@@ -1,14 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { choose } from "./controls.ts";
 import { measureSpareHeight, openWithoutScripts, sumLayoutShifts, WIDTHS } from "./layout-shift.ts";
 
 const RENDERERS = ["A2UI", "json-render"] as const;
-
-const choose = (page: Page, control: string, option: string) =>
-  page
-    .getByRole("radiogroup", { name: control, exact: true })
-    .getByRole("radio", { name: option, exact: true })
-    .check();
 
 const block = (page: Page) => page.locator('[data-cui-slot="artifact"]');
 const extension = (page: Page) => page.locator('[data-cui-slot="artifact-extension"]');
