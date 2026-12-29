@@ -4,7 +4,12 @@ import { setTimeout as wait } from "node:timers/promises";
 
 import { expect, test } from "@playwright/test";
 
-import { recordLayoutShifts, sumLayoutShifts, WIDTHS } from "./layout-shift.ts";
+import {
+  recordLayoutShifts,
+  sumLayoutShifts,
+  TALL_ENOUGH_FOR_EVERY_PAGE,
+  WIDTHS,
+} from "./layout-shift.ts";
 
 const CHUNK_SIZE = 1500;
 const CHUNK_DELAY = 20;
@@ -50,7 +55,7 @@ for (const { path, cards } of PAGES) {
     }) => {
       const server = createSlowServer(baseURL ?? "").listen(0);
       await once(server, "listening");
-      await page.setViewportSize({ width, height: 900 });
+      await page.setViewportSize({ width, height: TALL_ENOUGH_FOR_EVERY_PAGE });
       await recordLayoutShifts(page);
 
       await page.goto(`http://localhost:${readPort(server)}${path}`);

@@ -2,7 +2,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 
 export const WIDTHS = [1440, 390];
 
-const TALL_ENOUGH_FOR_THE_HOME_PAGE = 5000;
+export const TALL_ENOUGH_FOR_EVERY_PAGE = 5000;
 
 declare global {
   var layoutShifts: number[];
@@ -31,7 +31,7 @@ const hasPaintedWholePage = (page: Page) =>
 
 export async function openWithoutScripts(page: Page, path: string, width: number) {
   const { promise: released, resolve: releaseScripts } = Promise.withResolvers<void>();
-  await page.setViewportSize({ width, height: TALL_ENOUGH_FOR_THE_HOME_PAGE });
+  await page.setViewportSize({ width, height: TALL_ENOUGH_FOR_EVERY_PAGE });
   await recordLayoutShifts(page);
   await page.route("**/*.js", async (route) => {
     await released;
