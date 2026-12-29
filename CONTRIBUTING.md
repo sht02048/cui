@@ -74,6 +74,8 @@ The contents list every block that has a schema file in `registry`. The page of 
 
 Every page has its CSS in the HTML. The browser fetches the pages of visible links, and Chromium also draws the page of a link in advance while the pointer is on it. The scripts of that page run before the reader sees it, so motion that starts on its own has to wait, as the chat replay does with `usePrerendering`.
 
+A change of page is a CSS view transition, set up at the top of `src/styles/page.css`: the page fades in 0.15 seconds, and the contents stay in place. It is off with reduced motion, and a browser without cross-document view transitions changes the page at once.
+
 Code blocks in MDX get their colors in the build, from the theme in `src/code-block/shiki-config.ts`. The label above a block comes from its language, or from a title such as ` ```yaml title="pnpm-workspace.yaml" `. The build fails when a language has no label. Every MDX file with a code block exports `components` with `pre: CodeBlock`.
 
 The tests are in `apps/site/tests`. `static-output.test.ts` builds the site and reads the HTML. The files in `browser` run in Chromium with Playwright, against a fresh build. Install the browser once:

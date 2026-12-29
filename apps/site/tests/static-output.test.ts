@@ -84,6 +84,25 @@ describe.each(paths)("the way to the next page on %s", (path) => {
   });
 });
 
+describe("the change to the next page", () => {
+  const readStyles = (path: string) => readTexts(readPage(path), "style").join("\n");
+
+  it.each(paths)("is a view transition on %s", (path) => {
+    expect(readStyles(path)).toMatch(/@view-transition\s*\{\s*navigation:\s*auto/);
+  });
+
+  it.each(paths)("is instant with reduced motion on %s", (path) => {
+    expect(readStyles(path)).toMatch(
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{\s*@view-transition\s*\{\s*navigation:\s*none/,
+    );
+  });
+
+  it.each(paths.filter((path) => path !== "/"))("keeps the contents in place on %s", (path) => {
+    expect(readPage(path).querySelectorAll("header.sidebar")).toHaveLength(1);
+    expect(readStyles(path)).toMatch(/\.sidebar\s*\{[^}]*view-transition-name:\s*sidebar/);
+  });
+});
+
 describe("the mark", () => {
   it.each(paths)("is named by its text and hides its drawing on %s", (path) => {
     const link = readPage(path).querySelector('header a[href="/"]');
